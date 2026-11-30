@@ -16,8 +16,8 @@ sys.path.insert(0, CORE)
 os.environ.setdefault("COMPLIANCE_JWT_SECRET", "test-secret-not-for-production")
 os.environ.setdefault("COMPLIANCE_SECRET_KEY", "aGVsbG8td29ybGQtdGhpcy1pcy1hLXRlc3Qta2V5LTMyYnl0ZXM=")
 
-from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 SAMPLE_CSV = (
     b"Ref,Question,Category\n"
@@ -71,7 +71,6 @@ def test_questionnaire_upload_and_answers():
         # the unmatched question is flagged
         unmatched = [a for a in answers if not a.get("matched_controls")]
         assert unmatched and unmatched[0]["review_flag"] == "NEEDS_HUMAN_REVIEW"
-        return True
 
 
 def test_questionnaire_rejects_oversize_and_bad_type():
@@ -84,7 +83,6 @@ def test_questionnaire_rejects_oversize_and_bad_type():
         r = c.post("/api/clients/%s/questionnaires/upload" % cid, headers=h,
                    files={"file": ("x.csv", io.BytesIO(b""), "text/csv")})
         assert r.status_code == 400, r.text
-        return True
 
 
 def test_questionnaire_answer_edit_clears_review():
@@ -105,7 +103,6 @@ def test_questionnaire_answer_edit_clears_review():
         patched = [a for a in r.json()["answers"] if a["row"] == row][0]
         assert patched["draft"] == "Our CISO approved this."
         assert patched["review_flag"] == ""
-        return True
 
 
 def test_questionnaire_export_md_and_csv():
@@ -122,7 +119,6 @@ def test_questionnaire_export_md_and_csv():
         r = c.get("/api/clients/%s/questionnaires/%s/export?fmt=csv" % (cid, qid), headers=h)
         assert r.status_code == 200
         assert "matched_controls" in r.text
-        return True
 
 
 def test_questionnaire_tenant_isolation():
@@ -133,7 +129,6 @@ def test_questionnaire_tenant_isolation():
         qid = c.post("/api/clients/%s/questionnaires/upload" % cid, headers=h1,
                      files={"file": ("v.csv", io.BytesIO(SAMPLE_CSV), "text/csv")}).json()["id"]
         assert c.get("/api/clients/%s/questionnaires/%s" % (cid, qid), headers=h2).status_code == 404
-        return True
 
 
 # ------------------------------------------------------------- policies
@@ -158,21 +153,39 @@ def test_policy_publish_version_and_acceptance():
         current = [p for p in listing if p["policy_id"] == "pssi" and p["is_current"]]
         assert len(current) == 1, "expected exactly one current version"
 
-        # acknowledge
+        # acknowledge -- IDENTITY IS THE AUTHENTICATED USER, not a body field.
+        #
+        # This assertion previously posted person_email and expected it to be stored. That
+        # was the defect: any member could file an acceptance as a colleague. The body now
+        # carries only CONTEXT (method, locale); the user comes from the bearer token. The
+        # test therefore asserts the acceptance is bound to the caller and that the old
+        # field is REJECTED rather than silently ignored.
         doc_id = current[0]["id"]
         r = c.post("/api/clients/%s/policies/%s/acknowledge" % (cid, doc_id), headers=h,
-                   json={"person_email": "emp@acme.ma", "person_name": "Employee"})
+                   json={"method": "web", "locale": "fr"})
         assert r.status_code == 201, r.text
+        body = r.json()
+        assert body["user_id"], "acceptance must name the authenticated user"
+        assert body["accepted_version"] == 2, "bound to the exact version accepted"
+        assert len(body["content_sha256"]) == 64
+        assert body["hash_matches_current"] is True
+        assert "not a qualified electronic signature" in body["legal_note"]
+
+        # A body-supplied identity is now a validation error, not a stored claim.
+        spoof = c.post("/api/clients/%s/policies/%s/acknowledge" % (cid, doc_id), headers=h,
+                       json={"person_email": "ceo@acme.ma"})
+        assert spoof.status_code == 422, (
+            "person_email must be rejected so a client cannot believe it had effect"
+        )
 
         # duplicate acknowledgement is idempotent
         r2 = c.post("/api/clients/%s/policies/%s/acknowledge" % (cid, doc_id), headers=h,
-                    json={"person_email": "emp@acme.ma"})
-        assert r2.json()["already_acknowledged"] is True
+                    json={})
+        assert r2.json()["already_accepted"] is True
 
         acc = c.get("/api/clients/%s/policies/%s/acceptance" % (cid, doc_id), headers=h).json()
         assert acc["acknowledged"] == 1
         assert acc["expected"] == 40
-        return True
 
 
 def test_policy_body_is_client_specific():
@@ -185,7 +198,6 @@ def test_policy_body_is_client_specific():
         d = c.get("/api/clients/%s/policies/%s" % (cid, doc["id"]), headers=h).json()
         assert "Atlas Software SARL" in d["body"]
         assert "{{COMPANY}}" not in d["body"]
-        return True
 
 
 # --------------------------------------------------------- drift channels
@@ -202,7 +214,6 @@ def test_drift_channel_requires_https():
         r = c.post("/api/clients/%s/drift-alerts" % cid, headers=h,
                    json={"channel": "email", "target": "soc@acme.ma"})
         assert r.status_code == 201, r.text
-        return True
 
 
 def test_drift_channel_target_masked():
@@ -215,7 +226,6 @@ def test_drift_channel_target_masked():
         listing = c.get("/api/clients/%s/drift-alerts" % cid, headers=h).json()
         assert listing
         assert "SECRETVALUE" not in json.dumps(listing), listing
-        return True
 
 
 # ------------------------------------------------------------- dossier
@@ -249,7 +259,6 @@ def test_audit_dossier_is_valid_zip_with_manifest():
         assert "not a certification" in readme.lower()
         # regulatory annexes present for a Moroccan-context client
         assert any(n.startswith("regulatory/") for n in names)
-        return True
 
 
 def test_dossier_available_to_readonly_auditor():
@@ -257,26 +266,64 @@ def test_dossier_available_to_readonly_auditor():
     with TestClient(app) as c:
         h = _reg(c, "z2@acme.ma")
         cid = _client(c, h, "Audit Exp SARL")
-        # Issue an auditor share token
+        # Issue an auditor share token and EXCHANGE it (v12: never in a URL).
         tok = c.post("/api/clients/%s/auditor-shares" % cid, headers=h,
                      json={"label": "auditor", "hours": 24}).json()["token"]
-        v = c.get("/api/auditor/%s" % tok)
-        assert v.status_code == 200
+        # The exchange sets an HttpOnly session cookie, so assert on the exchange itself and
+        # then explicitly clear the jar -- the rest of this test depends on being unauthenticated.
+        exch = c.post("/api/auditor/exchange", json={"token": tok})
+        assert exch.status_code == 200, exch.text
+        c.cookies.clear()
         # The share token grants read of the auditor view, not the dossier route
-        # (which requires a session). Verify the read-only role cannot write.
+        # (which requires a session).
+        #
+        # The cookie MUST be cleared for this to test what it claims. Login now sets an
+        # httpOnly session cookie, so the client was still authenticated despite dropping
+        # the Authorization header -- and the request correctly failed the CSRF check with
+        # 403 rather than the 401 this line asserts. Clearing makes the call genuinely
+        # credential-less, which is the condition the docstring describes.
+        c.cookies.clear()
         role_test = c.put("/api/clients/%s/frameworks/iso-27001-2022/controls/A.5.15" % cid,
                           json={"state": "implemented"})
         assert role_test.status_code == 401  # no credentials at all
-        return True
+
+        # AND the share token itself must not grant write, even when presented. This is the
+        # property the test is named for, and it was previously only implied.
+        write_with_share = c.put(
+            "/api/clients/%s/frameworks/iso-27001-2022/controls/A.5.15" % cid,
+            json={"state": "implemented"},
+            headers={"Authorization": "Bearer " + tok, "X-Requested-With": "XMLHttpRequest"},
+        )
+        assert write_with_share.status_code in (401, 403), (
+            "an auditor share token was accepted as a write credential: %s"
+            % write_with_share.status_code
+        )
 
 
 def test_dossier_tenant_isolation():
+    """Tenant B must not reach tenant A's audit dossier.
+
+    FOUND BY INDEPENDENT VERIFICATION: this test ended with `return True`. pytest treats
+    a bare return as a pass, so the test reported success unconditionally -- a tenant
+    isolation check that could not fail, guarding one of the most sensitive reads in the
+    product. The assert above it was real, but nothing forced it to be reached, and the
+    return made the function's intent ("returns a bool") diverge from pytest's contract.
+
+    The last line is now a positive control: tenant A reading its OWN dossier must
+    succeed. Without that, a bug that 404s every dossier would satisfy the isolation
+    assertion and look like correct scoping.
+    """
     with TestClient(app) as c:
         h1 = _reg(c, "z3a@acme.ma", "ZA Co")
         h2 = _reg(c, "z3b@other.ma", "ZB Co")
         cid = _client(c, h1, "Secret Dossier SARL")
+
+        # Cross-tenant read is a 404, not a 403: the record must not be enumerable.
         assert c.get("/api/clients/%s/audit-dossier" % cid, headers=h2).status_code == 404
-        return True
+
+        # Positive control: the owning tenant CAN read it. This is what makes the
+        # assertion above meaningful.
+        assert c.get("/api/clients/%s/audit-dossier" % cid, headers=h1).status_code == 200
 
 
 if __name__ == "__main__":

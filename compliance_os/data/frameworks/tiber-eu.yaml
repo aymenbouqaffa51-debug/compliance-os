@@ -1,0 +1,19 @@
+id: tiber-eu
+name: TIBER-EU Framework
+version: '2025'
+locale: en
+authority: European Central Bank / European System of Central Banks
+source_url: https://www.ecb.europa.eu/paym/cyber-resilience/tiber-eu/html/index.en.html
+description: Threat Intelligence-Based Ethical Red Teaming framework for financial entities. Reference
+  entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: eu
+catalogue_type: reference
+sector: financial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Central Bank / European System of Central Banks

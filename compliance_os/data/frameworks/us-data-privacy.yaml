@@ -1,0 +1,130 @@
+id: us-data-privacy
+name: US Data Privacy — lois étatiques consolidées
+version: 2026 state patchwork
+locale: en
+authority: États américains (CCPA/CPRA, VA, CO, CT, UT, TX, OR, …)
+source_url: ''
+description: Obligations communes aux principales lois étatiques américaines de protection des données,
+  consolidées au niveau des obligations de fond plutôt que dupliquées par État. Couvre les droits des
+  personnes concernées, les avis de confidentialité, les contrats avec les sous-traitants et les évaluations
+  d'impact.
+disclaimer: Les lois étatiques diffèrent sur les seuils d'applicabilité, les délais et les définitions.
+  Cette consolidation sert la préparation opérationnelle ; la qualification par État relève d'un conseil
+  juridique.
+controls:
+- id: USDP-1
+  title: Avis de confidentialité complet
+  ref: USDP-1
+  theme: Obligation commune — Transparence
+  objective: Un avis de confidentialité accessible décrit les catégories de données collectées, les finalités,
+    les destinataires, la durée de conservation et les droits des personnes, et il est mis à jour lors
+    de tout changement de pratique.
+  weight: 3.5
+  evidence:
+  - Avis publié avec date de dernière mise à jour
+  - Historique des versions de l'avis
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: USDP-2
+  title: Droits d'accès, de suppression et de portabilité
+  ref: USDP-2
+  theme: Obligation commune — Droits
+  objective: Les personnes peuvent demander l'accès, la correction, la suppression et une copie portable
+    de leurs données, et les demandes sont traitées dans le délai légal avec une vérification d'identité
+    proportionnée.
+  weight: 4.0
+  evidence:
+  - Procédure de traitement des demandes
+  - Registre des demandes avec délais de réponse
+  - Preuve de vérification d'identité
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: USDP-3
+  title: Droit d'opposition à la vente et au ciblage publicitaire
+  ref: USDP-3
+  theme: Obligation commune — Opt-out
+  objective: Un mécanisme permet de refuser la vente ou le partage de données à des fins de publicité
+    comportementale, et le signal d'opposition du navigateur est respecté.
+  weight: 3.5
+  evidence:
+  - Mécanisme d'opt-out opérationnel
+  - Preuve de respect du signal d'opposition navigateur
+  - Lien de refus visible sur le site
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: USDP-4
+  title: Minimisation et limitation de la finalité
+  ref: USDP-4
+  theme: Obligation commune — Limitation
+  objective: La collecte est limitée aux données raisonnablement nécessaires à la finalité déclarée, et
+    un usage ultérieur incompatible fait l'objet d'une nouvelle base légale documentée.
+  weight: 3.5
+  evidence:
+  - Cartographie collecte vers finalité
+  - Justification par catégorie de données
+  maps_to:
+  - A.5.34
+  - MA09-08-12
+- id: USDP-5
+  title: Contrats avec les sous-traitants
+  ref: USDP-5
+  theme: Obligation commune — Tiers
+  objective: Chaque sous-traitant est lié par un contrat écrit qui limite son usage des données, impose
+    des mesures de sécurité, prévoit l'assistance aux demandes de droits et autorise la vérification.
+  weight: 4.0
+  evidence:
+  - Contrats sous-traitants signés
+  - Registre des sous-traitants avec données traitées
+  - Clause d'assistance aux demandes de droits
+  maps_to:
+  - A.5.19
+  - MA09-08-03
+- id: USDP-6
+  title: Évaluation d'impact des traitements à risque
+  ref: USDP-6
+  theme: Obligation commune — DPIA
+  objective: Une évaluation d'impact est réalisée avant un traitement présentant un risque élevé (profilage,
+    données sensibles, décision automatisée) et documente les mesures d'atténuation retenues.
+  weight: 4.0
+  evidence:
+  - Évaluations d'impact documentées
+  - Critères de déclenchement d'une évaluation
+  maps_to:
+  - A.5.8
+  - MA09-08-12
+- id: USDP-7
+  title: Sécurité et notification d'incident
+  ref: USDP-7
+  theme: Obligation commune — Sécurité
+  objective: Des mesures techniques et organisationnelles proportionnées protègent les données, et une
+    violation est notifiée aux personnes et à l'autorité compétente dans les délais prévus par chaque
+    loi applicable.
+  weight: 4.0
+  evidence:
+  - Mesures de sécurité documentées
+  - Procédure de notification avec délais par État
+  - Registre des violations évaluées
+  maps_to:
+  - A.5.26
+  - A.8.24
+  - MA05-20-07
+- id: USDP-8
+  title: Non-discrimination des personnes exerçant leurs droits
+  ref: USDP-8
+  theme: Obligation commune — Protection
+  objective: Une personne qui exerce ses droits ne subit ni refus de service, ni tarification différente,
+    ni dégradation de qualité, sauf exception expressément prévue par la loi.
+  weight: 2.5
+  evidence:
+  - Politique écrite de non-discrimination
+  - Preuve de contrôle sur le parcours client
+  maps_to:
+  - MA09-08-08
+granularity: obligation
+category: privacy
+catalogue_type: curated
+region: us
+jurisdiction: United States (state privacy statutes, e.g. CCPA/CPRA)

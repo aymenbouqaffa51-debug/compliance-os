@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: aspnet-stack-trace
+info:
+  name: ASP.NET stack trace exposed
+  severity: medium
+  category: configuration
+  description: A .NET exception trace is returned to the client. It discloses assembly versions, namespaces
+    and absolute application paths.
+  tags:
+  - debug
+  - aspnet
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: System.NullReferenceException
+  - kind: body_contains
+    value: at ASP.
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Set customErrors mode=RemoteOnly and disable the developer exception page in production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

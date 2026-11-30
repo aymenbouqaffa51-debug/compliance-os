@@ -1,0 +1,19 @@
+id: nist-800-53-5-2-0
+name: NIST SP 800-53 Release 5.2.0 — Security and Privacy Controls
+version: 5.2.0 (2025-08-27)
+authority: NIST — National Institute of Standards and Technology
+category: government
+region: us
+sector: federal information systems
+source_url: https://csrc.nist.gov/news/2025/nist-releases-revision-to-sp-800-53-controls
+description: NIST SP 800-53 Release 5.2.0 updates selected controls and discussions, including software-update
+  and patch management requirements.
+disclaimer: Reference-only in this release. The existing curated SP 800-53 Rev. 5 summary is a subset
+  and is not asserted to cover all Release 5.2.0 changes.
+coverage_note: Current release 5.2.0; reference metadata only until the curated set is validated against
+  the release delta.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: NIST — National Institute of Standards and Technology

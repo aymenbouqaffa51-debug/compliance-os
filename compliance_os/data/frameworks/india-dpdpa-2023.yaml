@@ -1,0 +1,176 @@
+id: india-dpdpa-2023
+name: India Digital Personal Data Protection Act 2023 - provision-level selection
+version: '2023'
+locale: en
+authority: Ministry of Electronics and Information Technology - India
+source_url: https://www.meity.gov.in/data-protection-framework
+description: Provision-level selection from India's Digital Personal Data Protection Act 2023, covering
+  notice, consent and legitimate uses, fiduciary duties, data principal rights, security, breach intimation
+  and transfer.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: DPDPA-NOTICE
+  title: Notice to the Data Principal
+  ref: Section 5
+  theme: Notice
+  objective: Before consent is sought, the Data Principal is given a notice stating the personal data,
+    the purpose, and how to exercise rights and complain.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notice as presented at each collection point
+  - Statement of the purpose per item of data
+  - Published route to the Data Protection Board for complaint
+  maps_to:
+  - A.5.34
+- id: DPDPA-CONSENT
+  title: Consent and its withdrawal
+  ref: Section 6
+  theme: Consent
+  objective: Consent is free, specific, informed, unconditional and unambiguous, limited to the stated
+    purpose, and withdrawal is as easy as giving it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Consent request wording per purpose
+  - Consent artefact, such as an audited consent log
+  - Evidence a withdrawal was processed and processing stopped
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: DPDPA-LEGIT
+  title: Legitimate uses
+  ref: Section 7
+  theme: Lawful basis
+  objective: Where processing relies on a legitimate use rather than consent, the specific use is recorded
+    and the basis relied on is documented for that activity.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Register of processing activities relying on legitimate use
+  - Statement of the basis for each such activity
+  - Evidence the processing stayed within the recorded use
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: DPDPA-FIDUCIARY
+  title: General obligations of a Data Fiduciary
+  ref: Section 8
+  theme: Fiduciary duties
+  objective: The Data Fiduciary is responsible for compliance, keeps data accurate and secure, and erases
+    it on withdrawal or when the purpose is served, unless retention is required by law.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Fiduciary obligation register with the owner of each
+  - Erasure evidence for a withdrawal or a completed purpose
+  - Statement of any legal retention obligation relied on
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - MA09-08-07
+- id: DPDPA-RIGHTS
+  title: Rights of the Data Principal
+  ref: Sections 11-14
+  theme: Data principal rights
+  objective: The Data Principal can access, correct, erase and nominate, and the routes work within the
+    timeframes the Act sets.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Rights procedure with the response timeframe
+  - Request log showing receipt and response
+  - Nomination mechanism and a recorded example
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: DPDPA-GRIEVANCE
+  title: Grievance redressal
+  ref: Section 13
+  theme: Redressal
+  objective: A readily available grievance redressal mechanism exists, and a complaint is resolved before
+    the Data Principal may escalate to the Board.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Published grievance channel and the named officer
+  - Complaint register with resolution dates
+  - Evidence of a resolution communicated to the complainant
+  maps_to:
+  - A.5.5
+  - A.5.26
+- id: DPDPA-SECURITY
+  title: Security safeguards
+  ref: Section 8(5)
+  theme: Security
+  objective: Reasonable technical and organisational measures protect personal data, and the measures
+    are reviewed as the processing changes.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Measure inventory with the risk rationale
+  - Evidence the measures operate in practice
+  - Record of the last review after a change
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - MA09-08-06
+- id: DPDPA-BREACH
+  title: Intimation of a personal data breach
+  ref: Section 8(6)
+  theme: Breach
+  objective: A personal data breach is intimated to the Board and to each affected Data Principal, with
+    the detail the rules require.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Breach procedure naming the Board and Data Principal notifications
+  - Breach register showing the intimation dates
+  - Template covering the detail the rules require
+  maps_to:
+  - A.5.25
+  - A.5.26
+  - MA05-20-07
+- id: DPDPA-CONSENT-MANAGER
+  title: Consent Manager interface
+  ref: Section 6(7)
+  theme: Consent
+  objective: Where a Consent Manager is used, the arrangement is recorded, the Manager is registered,
+    and the fiduciary can show consent it relied on.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Consent Manager arrangement and registration reference
+  - Consent records obtainable through the Manager
+  - Evidence of a withdrawal propagated to the fiduciary
+  maps_to:
+  - A.5.19
+  - A.5.34
+- id: DPDPA-TRANSFER
+  title: Transfer of personal data outside India
+  ref: Section 16
+  theme: Transfers
+  objective: Personal data is transferred outside India only subject to the conditions the Government
+    notifies, and the fiduciary records the destination and the basis.
+  applicability: conditional
+  condition: client.transfers_abroad
+  weight: 3.0
+  evidence:
+  - Transfer register naming destination and basis
+  - Reference to the notified condition applied
+  - Record of the last review of the transfer position
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+category: privacy
+region: us
+catalogue_type: curated
+sector: privacy
+granularity: provision (10 provisions of the DPDPA 2023)
+coverage_note: The DPDPA 2023 commenced in stages, with substantive obligations following the rules notified
+  under it. This selection keeps ten provisions that create an operational duty; it is not the Act's text
+  and the rules should be checked for the current commencement position.
+jurisdiction: Ministry of Electronics and Information Technology - India

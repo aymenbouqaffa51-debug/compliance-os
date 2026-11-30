@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: referrer-policy-missing
+info:
+  name: Referrer-Policy absent
+  severity: low
+  category: configuration
+  description: No Referrer-Policy is sent, so full URLs -- including tokens placed in query strings
+    and internal paths -- leak to third-party sites in the Referer header.
+  tags:
+  - headers
+  - browser
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header_absent
+    name: referrer-policy
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: 'Send Referrer-Policy: strict-origin-when-cross-origin (or no-referrer where it fits),
+  and stop putting secrets in query strings.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,155 @@
+id: owasp-masvs
+name: OWASP Mobile Application Security Verification Standard (MASVS) v2.1
+version: '2.1'
+locale: en
+authority: OWASP Foundation
+source_url: https://mas.owasp.org/MASVS/
+description: Control-group level selection from OWASP MASVS v2.1, covering storage, cryptography, authentication,
+  network communication, platform interaction, code quality, resilience and privacy for mobile applications.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: MASVS-STORAGE
+  title: Local storage of sensitive data
+  ref: MASVS-STORAGE
+  theme: MASVS - Storage
+  objective: Sensitive data written by the application to local storage is minimised, protected at rest,
+    and removed when it is no longer needed.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.0
+  evidence:
+  - Inventory of local storage locations and the data each holds
+  - Evidence of encryption or keychain use for sensitive values
+  - Deletion behaviour on logout or uninstall
+  maps_to:
+  - A.8.10
+  - A.8.24
+  - MA09-08-06
+- id: MASVS-CRYPTO
+  title: Cryptographic practice in the application
+  ref: MASVS-CRYPTO
+  theme: MASVS - Cryptography
+  objective: The application uses current algorithms through platform providers, with keys generated and
+    stored by the platform rather than embedded in the build.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.0
+  evidence:
+  - Algorithm inventory with key size per use
+  - Evidence keys live in platform keystores
+  - Record that no key material ships inside the artefact
+  maps_to:
+  - A.8.24
+  - A.8.5
+- id: MASVS-AUTH
+  title: Authentication and session lifecycle
+  ref: MASVS-AUTH
+  theme: MASVS - Authentication
+  objective: Authentication is enforced server-side, sessions have a defined lifetime, and remote or biometric
+    authentication falls back to a documented method rather than to nothing.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.5
+  evidence:
+  - Authentication flow description showing the server-side check
+  - Session timeout and renewal configuration
+  - Fallback behaviour for biometric failure
+  maps_to:
+  - A.5.15
+  - A.8.5
+  - MA05-20-11
+- id: MASVS-NETWORK
+  title: Network communication
+  ref: MASVS-NETWORK
+  theme: MASVS - Network
+  objective: All traffic to the backend is encrypted and the certificate is validated, with any pinning
+    or trust-anchor exception documented and justified.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.0
+  evidence:
+  - Endpoint inventory with scheme per endpoint
+  - TLS validation configuration
+  - List of any trust-anchor exceptions and why they exist
+  maps_to:
+  - A.8.20
+  - A.8.21
+  - A.8.24
+- id: MASVS-PLATFORM
+  title: Platform interaction and inter-process exposure
+  ref: MASVS-PLATFORM
+  theme: MASVS - Platform Interaction
+  objective: Components the application exposes to other apps are the ones it intends to expose, and incoming
+    data is parsed defensively.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.0
+  evidence:
+  - Manifest export of exported components with the reason for each
+  - Input validation approach for external intents or links
+  - Evidence the exported surface was reviewed for this release
+  maps_to:
+  - A.8.26
+  - A.8.28
+  - A.8.20
+- id: MASVS-CODE
+  title: Code quality and build settings
+  ref: MASVS-CODE
+  theme: MASVS - Code
+  objective: The release is built from reviewed source with current platform targets, debug facilities
+    disabled, and no unnecessary permissions requested.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 3.5
+  evidence:
+  - Permission list with the justification for each
+  - Build configuration showing debuggable and target settings
+  - Review record for the release revision
+  maps_to:
+  - A.8.28
+  - A.8.9
+  - A.8.32
+- id: MASVS-RESILIENCE
+  title: Resilience against reverse engineering and tampering
+  ref: MASVS-RESILIENCE
+  theme: MASVS - Resilience
+  objective: The application detects or resists tampering to the degree the risk justifies, and the protection
+    does not rely on a single check that is trivially bypassed.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 3.0
+  evidence:
+  - Statement of the tampering threat and the protection chosen
+  - Evidence the protection is active in the released build
+  - Record of the last attempt to bypass it
+  maps_to:
+  - A.8.28
+  - A.8.8
+- id: MASVS-PRIVACY
+  title: Privacy of user data handled by the application
+  ref: MASVS-PRIVACY
+  theme: MASVS - Privacy
+  objective: The application collects only the personal data it needs, tells the user what it collects,
+    and gives a way to withdraw or delete it.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 4.0
+  evidence:
+  - Data collection inventory with purpose per item
+  - Consent or notice surface as presented to the user
+  - Deletion or withdrawal path and evidence it works
+  maps_to:
+  - A.5.34
+  - A.8.11
+  - MA09-08-08
+category: software
+region: global
+catalogue_type: curated
+sector: application security
+granularity: control group (8 MASVS v2.1 groups, one control each)
+coverage_note: The MASVS publishes control groups with detailed verification requirements, tested through
+  the MAS testing guide and weakness enumeration. This selection keeps one control per group, so readiness
+  shows which groups have been addressed rather than how many individual requirements pass.
+jurisdiction: OWASP Foundation

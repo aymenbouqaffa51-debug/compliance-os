@@ -1,0 +1,17 @@
+# Development and test dependencies.
+#
+# Kept separate from the two runtime requirement files so a production image does
+# not carry a test client. Install both for a working checkout:
+#
+#   pip install -r requirements.txt -r backend/requirements.txt -r requirements-dev.txt
+#
+# httpx is not optional here: starlette's TestClient is built on it, and the
+# router-level tests (tests/test_throttle.py) use TestClient deliberately so that a
+# missing import in an auth path fails in CI rather than returning 500 in
+# production. Without httpx those tests error at collection and the guard is lost.
+pyyaml>=6.0
+pytest>=8.0
+httpx>=0.27
+
+# PEP 517 build backend for editable installation (`pip install -e .`).
+setuptools>=68

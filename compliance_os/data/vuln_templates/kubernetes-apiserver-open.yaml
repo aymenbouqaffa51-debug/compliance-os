@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: kubernetes-apiserver-open
+info:
+  name: Kubernetes API server unauthenticated
+  severity: critical
+  category: panel
+  description: The Kubernetes API server answers /api/v1 without credentials. With anonymous access
+    enabled the cluster inventory, and often secrets in permissive setups, is readable.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/v1
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"APIVersions"'
+  - kind: body_contains
+    value: '"versions"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Set --anonymous-auth=false, require RBAC for the anonymous group, and never expose the
+  API server port directly to the internet.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

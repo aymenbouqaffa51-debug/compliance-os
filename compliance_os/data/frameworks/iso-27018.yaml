@@ -1,0 +1,493 @@
+id: iso-27018
+name: ISO/IEC 27018:2019 (withdrawn legacy control summary)
+version: 2019 (withdrawn; superseded by 2025 edition)
+locale: en
+authority: ISO/IEC 27018:2019
+source_url: https://www.iso.org/standard/76559.html
+description: 'Controls for an organisation that processes personal data on behalf of a customer inside
+  a public cloud. ISO/IEC 27018 extends ISO/IEC 27002 with processor-specific duties: act only on instruction,
+  disclose sub-processors, tell the customer where the data is and who can reach it, notify the customer
+  of a breach rather than the data subject, return or delete on exit, and never mine the data for its
+  own purposes. Use it when a client is a processor, or when it buys from a processor and must check the
+  answer. The 2019 edition was withdrawn in August 2025 and superseded by ISO/IEC 27018:2025, listed separately
+  as reference-only.'
+disclaimer: This file does not reproduce ISO text under copyright. Each entry is an operational restatement
+  written for assessment. The clause references follow the extended Annex A of ISO/IEC 27018:2019. It
+  is not a certification and not a legal opinion; where the EU General Data Protection Regulation or Moroccan
+  law 09-08 applies, the stricter obligation governs. This legacy summary does not establish coverage
+  of the 2025 edition.
+controls:
+- id: ISO27018-1
+  title: Processor status is established and the customer remains the controller
+  ref: A.5.1.1
+  theme: General
+  objective: The organisation knows, for each service, whether it acts as a processor or as a controller,
+    and the customer's instruction is the only basis for processing.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Service register with the role held for each service and the customer named
+  - Signed data processing agreement for each customer whose data is processed
+  - Written instruction, ticket or configuration record authorising the current processing
+  guidance: A processor that starts deciding purposes has become a controller without noticing. The instruction
+    trail is what keeps the role clean.
+  maps_to:
+  - A.5.23
+  - A.5.34
+- id: ISO27018-2
+  title: PII inventory limited to what the customer instructed
+  ref: A.8.1.1
+  theme: Assets and PII
+  objective: The PII held for each customer is inventoried by category and source, and the inventory shows
+    no category the customer did not supply or authorise.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - PII inventory per customer listing field name, category, source and purpose
+  - Comparison of the inventory against the current database schema
+  - Record of the last review removing fields no longer required
+  guidance: Free-text fields and logs collect PII nobody planned for. Include them in the sweep or the
+    inventory is a description of the schema rather than of the data.
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - A.5.34
+- id: ISO27018-3
+  title: Purpose limitation on the processor's own use of PII
+  ref: A.8.2.1
+  theme: Purpose
+  objective: PII is processed only for the purposes the customer set, and any other use, including service
+    improvement, requires documented authorisation.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Purpose statement per processing activity, tied to the customer instruction
+  - Authorisation record for any secondary use such as analytics or product improvement
+  - Data flow diagram showing where data leaves the instructed path
+  guidance: Secondary use is usually introduced by a well-meaning feature, not by policy. Ask what the
+    last new feature did with customer data and find the authorisation.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27018-4
+  title: No use of PII for marketing or advertising without authorisation
+  ref: A.8.2.2
+  theme: Purpose
+  objective: The processor does not use customer PII, and does not allow it to be used, for marketing
+    or advertising purposes unless the customer has authorised that in writing.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Contract clause prohibiting marketing use, or the written authorisation permitting it
+  - Confirmation that no advertising identifier or audience export includes customer PII
+  - Record of the last check of the analytics and advertising tooling in use
+  guidance: The risk sits in third-party tags loaded on a customer-facing page. List the tags and confirm
+    none receives a field that identifies a person.
+  maps_to:
+  - A.5.34
+- id: ISO27018-5
+  title: PII is not retained beyond the customer's instruction
+  ref: A.8.2.3
+  theme: Retention
+  objective: Retention periods are applied as the customer defined them, and data past its period is deleted
+    rather than kept because deletion was inconvenient.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Retention schedule per data category with the deletion mechanism named
+  - Deletion job history or export showing records removed in the period
+  - Sample query proving a record past its retention date is absent
+  guidance: Soft-delete flags mean the row is still there. State whether the retention evidence covers
+    the soft-deleted copy or only the live one.
+  maps_to:
+  - A.8.10
+  - A.5.33
+- id: ISO27018-6
+  title: Return of PII in a usable format at the customer's request
+  ref: A.8.1.2
+  theme: Return and deletion
+  objective: On request, the customer receives its PII in an agreed, machine-readable format within the
+    agreed time, without the processor holding a copy back.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Contract clause stating the export format, scope and delivery time
+  - Completed export record for the last customer that requested one
+  - Verification note confirming the export matched the record count in the source
+  guidance: Prove the export opens and matches the source count. An export nobody has used is a promise,
+    not a capability.
+  maps_to:
+  - A.5.11
+  - A.5.34
+- id: ISO27018-7
+  title: Secure deletion of PII including copies and backups
+  ref: A.8.1.2
+  theme: Return and deletion
+  objective: When PII is deleted as instructed, it is removed from production, replicas, caches, exports
+    and backups, or the residual copy is documented with its expiry date.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Deletion procedure naming each store that must be covered
+  - Deletion record for one customer with the stores and the dates
+  - Backup retention exception list with the expiry of any copy still holding the data
+  guidance: The backup is the honest answer most processors avoid. Listing it with an expiry date is acceptable;
+    omitting it is the finding.
+  maps_to:
+  - A.8.10
+  - A.5.33
+- id: ISO27018-8
+  title: Transparency about sub-processors, including the identity and location
+  ref: A.15.1.1
+  theme: Sub-processors
+  objective: The customer can see which sub-processors are used, what each does, and where it is located,
+    and is told before a new one starts processing.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Published or contractual sub-processor list with name, service, country and effective date
+  - Notification record for the most recent sub-processor addition and the customer's response
+  - Objection procedure and the timeframe in which the customer may object
+  guidance: A list without countries fails the test the customer actually has, which is where the data
+    goes. Give the country for every entry, including support-only roles.
+  maps_to:
+  - A.5.19
+  - A.5.21
+- id: ISO27018-9
+  title: Sub-processor obligations flow down and survive the chain
+  ref: A.15.1.2
+  theme: Sub-processors
+  objective: Each sub-processor is bound by obligations no weaker than the customer's terms, including
+    confidentiality, security, breach notification and audit cooperation.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Signed agreement with each current sub-processor
+  - Requirement matrix showing each customer obligation and the matching sub-processor clause
+  - Record that the matrix was checked for the last sub-processor engaged
+  guidance: Check the notification clause in particular. A sub-processor with no duty to tell the processor
+    of a breach breaks the chain at the weakest link.
+  maps_to:
+  - A.5.20
+  - A.5.21
+- id: ISO27018-10
+  title: Disclosure of PII location and of the countries involved
+  ref: A.18.1.1
+  theme: Location
+  objective: The customer is told which countries the PII may be stored and processed in, and is informed
+    when that set changes.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Documented list of storage and processing locations per service
+  - Provider region settings for each deployed environment
+  - Change record for the last time the set of locations changed
+  guidance: This is the difference between selecting a region and promising residency. Support staff,
+    logging and backup can sit in a different country than the primary region.
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: ISO27018-11
+  title: Breach notification to the customer within an agreed period
+  ref: A.16.1.1
+  theme: Incident
+  objective: A breach affecting customer PII is notified to the customer within the period in the agreement,
+    with the information the customer needs to meet its own notification duty.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Contract clause stating the notification period and the content required
+  - Notification template covering nature, categories, volume, consequences and contact
+  - Test or tabletop record proving the template was exercised within the period
+  guidance: The customer often has 72 hours from awareness to notify a regulator. A processor promising
+    five working days has already made the customer late.
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.34
+- id: ISO27018-12
+  title: Breach records are kept and made available to the customer
+  ref: A.16.1.2
+  theme: Incident
+  objective: Every breach affecting PII is recorded with its facts, effect and remedy, and the record
+    is available to the customer and to the party that evaluates the controls.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Breach register with one row per incident and its current state
+  - Post-incident note for the last incident with the remedy applied
+  - Evidence the register was produced for the last external evaluation
+  guidance: A register with only the incidents that became public is not a register. Include the near
+    misses and the small ones, because their pattern is what improves the process.
+  maps_to:
+  - A.5.26
+  - A.5.27
+  - A.5.28
+- id: ISO27018-13
+  title: Cooperation with the customer in meeting its own obligations
+  ref: A.18.1.2
+  theme: Compliance
+  objective: The processor gives the customer the information and assistance it needs to answer data subject
+    requests, run an impact assessment and consult a supervisory authority.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Contract clause listing the assistance duties and the response time for each
+  - Record of the last data subject request handled with the processor's involvement
+  - Impact assessment input supplied by the processor for a recent change
+  guidance: Assistance is measured in time. Record the request date and the answer date, because the customer's
+    own clock started when the subject wrote.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27018-14
+  title: Customer audit and inspection rights over the processing
+  ref: A.18.1.3
+  theme: Compliance
+  objective: The customer can obtain evidence that the controls operate, whether through an independent
+    assurance report, a questionnaire or an inspection right.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Contract clause granting the evidence or inspection right and its conditions
+  - Current assurance report or completed security questionnaire on file
+  - Log of customer evidence requests received in the period and how each was answered
+  guidance: Keep the answer you gave last year. Repeating an answer that has drifted from the system is
+    worse than admitting the change.
+  maps_to:
+  - A.5.22
+  - A.5.28
+- id: ISO27018-15
+  title: Encryption of PII in transit and at rest, with key custody stated
+  ref: A.10.1.1
+  theme: Cryptography
+  objective: PII is encrypted in transit and at rest, the algorithm and key length are documented, and
+    the customer knows whether the processor can read the data.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Encryption configuration per store, with algorithm and key length recorded
+  - 'Statement of key custody: processor-managed, customer-managed or external'
+  - TLS policy on the endpoints that carry PII
+  guidance: Ability to read the data is a property to state plainly, because it decides whether a request
+    to the processor exposes the customer's data.
+  maps_to:
+  - A.8.24
+  - A.5.17
+- id: ISO27018-16
+  title: Key management for encrypted PII, including rotation and revocation
+  ref: A.10.1.2
+  theme: Cryptography
+  objective: Keys protecting PII are generated, stored, rotated and revoked under a documented process,
+    and access to them is limited to named roles.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Key management procedure with the rotation interval and the revocation trigger
+  - Key inventory with creation date, custodian role and last rotation
+  - Record of the last rotation or revocation completed
+  guidance: Revocation is the part that gets skipped. Test that a departed administrator's key access
+    is gone, not merely that the account is disabled.
+  maps_to:
+  - A.8.24
+  - A.5.17
+- id: ISO27018-17
+  title: Access to PII is restricted to the roles that need it
+  ref: A.9.1.1
+  theme: Access
+  objective: Access to PII is granted on a need-to-know basis per customer and per role, and support staff
+    cannot read customer data by default.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Access matrix of role against data category, exported from the authorisation system
+  - List of accounts with production read access to PII stores
+  - Record of the last review removing access that was no longer needed
+  guidance: Count the people who can read production data without a ticket. That number is the real exposure
+    figure, and it is usually larger than the team.
+  maps_to:
+  - A.5.15
+  - A.8.2
+- id: ISO27018-18
+  title: Unique identities for the parties that can reach PII
+  ref: A.9.2.1
+  theme: Access
+  objective: Every account able to reach PII belongs to one named person or one identified system, so
+    an action in the logs can be attributed.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Account inventory with owner per account, including service and integration accounts
+  - Configuration showing federated or directory-backed console authentication
+  - List of shared or generic accounts with a stated justification and custodian
+  guidance: Service accounts are the usual attribution hole. Give each an owner who is a person, not a
+    team mailbox.
+  maps_to:
+  - A.5.16
+  - A.8.2
+- id: ISO27018-19
+  title: Encryption keys and PII access secrets are protected from the administrator
+  ref: A.9.4.1
+  theme: Access
+  objective: Credentials and keys that protect PII are held in a protected store, not in source code or
+    configuration files, and access to the store is itself logged.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Secret store configuration listing the secrets held and their consumers
+  - Repository scan result for the last release showing no committed credentials
+  - Access log for the secret store covering the period
+  guidance: A repository scan that returns nothing is only reassuring if the scanner was told what patterns
+    to look for. Record the tool and the ruleset with the result.
+  maps_to:
+  - A.5.17
+  - A.8.4
+- id: ISO27018-20
+  title: Logging of access to PII and of administrative action
+  ref: A.12.4.1
+  theme: Operations
+  objective: Reads and writes of PII, and administrative changes to the systems holding it, are logged
+    with actor, time and record reference, and the logs are retained.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Logging configuration showing which PII access events are captured
+  - Retention setting and stored location for the logs
+  - Sample extract of PII access events for one customer for one day
+  guidance: Bulk read access is what precedes most exfiltration. If the logs cannot show a 10,000 row
+    read, they cannot answer the question a customer will ask.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ISO27018-21
+  title: Segregation of customer data in a shared cloud environment
+  ref: A.13.1.1
+  theme: Operations
+  objective: Data belonging to different customers is logically separated, and a processing or query fault
+    cannot return another customer's records.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Tenant model description and the key or identifier that enforces separation
+  - Code or query review note showing the tenant filter is applied on every PII read path
+  - Test result showing a cross-tenant read returns no foreign records
+  guidance: One missing filter on one endpoint is a cross-customer breach. Point at the test that exercises
+    the read path, not at the schema design.
+  maps_to:
+  - A.8.22
+  - A.5.34
+- id: ISO27018-22
+  title: Change control for systems that process PII
+  ref: A.12.1.2
+  theme: Operations
+  objective: Changes to systems or code that handle PII are reviewed before release against the privacy
+    requirements, including minimisation and logging.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Change procedure step requiring a privacy check for PII-touching changes
+  - Three recent change records with the review and its outcome
+  - Release note for a change that added or removed a PII field
+  guidance: A checklist item nobody can fail is decoration. Show one change that was altered because of
+    the review.
+  maps_to:
+  - A.8.32
+  - A.8.25
+- id: ISO27018-23
+  title: Restriction of PII to authorised locations and devices
+  ref: A.11.2.1
+  theme: Physical
+  objective: PII is not copied to unauthorised devices or locations, and remote working does not move
+    PII outside the agreed countries.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Policy or technical control restricting local copies of PII
+  - Device list for staff with access to PII, with encryption status
+  - Record of the last check for PII stored on endpoints outside the agreed location
+  guidance: A downloaded spreadsheet on a laptop is a data transfer to wherever that laptop is. Decide
+    whether the agreement permits it and record the decision.
+  maps_to:
+  - A.8.1
+  - A.5.14
+- id: ISO27018-24
+  title: Protection of PII during service disruption
+  ref: A.17.1.1
+  theme: Continuity
+  objective: Continuity arrangements cover the systems holding PII, and restoration does not reintroduce
+    data that should already have been deleted.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Continuity plan naming the systems that hold PII and the recovery targets
+  - Restore test record with the date and the data restored
+  - Note on how deletion instructions are replayed against a restored dataset
+  guidance: Restoring an old backup silently resurrects deleted records. Keep the deletion ledger so it
+    can be replayed after a restore.
+  maps_to:
+  - A.5.29
+  - A.8.13
+- id: ISO27018-25
+  title: Return and deletion on contract termination, confirmed to the customer
+  ref: A.18.1.4
+  theme: Return and deletion
+  objective: At the end of the contract the PII is returned and deleted as the customer directs, and the
+    customer receives written confirmation covering residual copies.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Termination clause stating the return format, deletion duty and confirmation period
+  - Signed exit record for the last customer that left
+  - Written deletion confirmation issued to that customer with the scope stated
+  guidance: The confirmation is the deliverable. It should name the stores covered and the backup expiry,
+    so the customer can close its own register.
+  maps_to:
+  - A.8.10
+  - A.5.11
+- id: ISO27018-26
+  title: Staff access to PII is bound by confidentiality and trained
+  ref: A.7.2.1
+  theme: People
+  objective: Everyone who can reach PII is under a written confidentiality obligation and has been told
+    what the handling rules require of them.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Signed confidentiality undertaking for each person with PII access
+  - Training completion record for the current period, with names
+  - Induction material covering the PII handling rules
+  guidance: The obligation must survive the employment. Check the clause covers the period after departure,
+    because that is when most of the talking happens.
+  maps_to:
+  - A.6.6
+  - A.6.3
+catalogue_type: curated
+category: cloud
+region: global
+jurisdiction: ISO/IEC (international standard)

@@ -1,0 +1,19 @@
+id: owasp-ml-top10
+name: OWASP Machine Learning Security Top 10
+version: '2023'
+locale: en
+authority: OWASP Foundation
+source_url: https://owasp.org/www-project-machine-learning-security-top-10/
+description: The ten most relevant security risks for machine learning systems, from data poisoning to
+  model theft. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: ai
+region: global
+catalogue_type: reference
+sector: artificial intelligence
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: OWASP Foundation

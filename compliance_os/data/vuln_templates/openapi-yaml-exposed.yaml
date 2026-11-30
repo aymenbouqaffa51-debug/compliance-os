@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: openapi-yaml-exposed
+info:
+  name: OpenAPI document exposed (YAML)
+  severity: low
+  category: panel
+  description: An OpenAPI YAML document is public, disclosing the complete route and parameter inventory
+    of the API.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /openapi.yaml
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: 'openapi:'
+  - kind: body_contains
+    value: 'paths:'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Serve the specification behind authentication in production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

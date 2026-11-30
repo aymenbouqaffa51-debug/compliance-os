@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-web-config
+info:
+  name: Exposed IIS web.config
+  severity: high
+  category: exposure
+  description: web.config is downloadable. It commonly contains connection strings, app settings and
+    the machine key used to protect forms authentication tickets.
+  tags:
+  - exposure
+  - iis
+http:
+- method: GET
+  path: /web.config
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: <configuration
+  - kind: body_contains
+    value: system.webServer
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Add a request filter that denies web.config, and rotate any connection string or machine
+  key it disclosed.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

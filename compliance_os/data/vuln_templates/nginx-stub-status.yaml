@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: nginx-stub-status
+info:
+  name: nginx stub_status exposed
+  severity: medium
+  category: exposure
+  description: The nginx stub_status endpoint is publicly reachable. It discloses traffic volume and
+    connection counts, and confirms the reverse proxy topology.
+  tags:
+  - exposure
+  - nginx
+http:
+- method: GET
+  path: /nginx_status
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: 'Active connections:'
+  - kind: body_contains
+    value: server accepts handled requests
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict the stub_status location to an internal allow list or a monitoring port.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

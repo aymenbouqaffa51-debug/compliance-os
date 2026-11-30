@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: laravel-debug-page
+info:
+  name: Laravel debug error page exposed
+  severity: high
+  category: configuration
+  description: The Laravel Whoops error page is rendered. It discloses the framework version, the
+    full stack trace and the environment values the request could see.
+  tags:
+  - debug
+  - laravel
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: Whoops!
+  - kind: body_contains
+    value: laravel
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Set APP_DEBUG=false in production and APP_ENV=production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

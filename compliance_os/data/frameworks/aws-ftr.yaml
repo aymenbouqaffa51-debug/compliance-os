@@ -1,0 +1,134 @@
+id: aws-ftr
+name: AWS Foundational Technical Review (FTR)
+version: '2024'
+locale: en
+authority: Amazon Web Services
+source_url: https://aws.amazon.com/partners/foundational-technical-review/
+description: Revue technique de référence exigée des partenaires AWS pour valider les bonnes pratiques
+  de sécurité et de fiabilité d'une charge de travail hébergée sur AWS, prérequis aux programmes partenaires.
+disclaimer: Référentiel de partenaire privé. Ce fichier reformule les exigences publiquement décrites
+  ; le référentiel AWS courant prévaut.
+controls:
+- id: FTR-1
+  title: Gestion des accès et moindre privilège
+  ref: FTR-1
+  theme: Security — Access
+  objective: L'accès aux ressources AWS est géré par des identités nominatives avec moindre privilège,
+    absence de clés d'accès longue durée et MFA sur les comptes à privilèges.
+  weight: 4.5
+  evidence:
+  - Inventaire des identités et rôles
+  - Preuve d'absence de secrets statiques
+  - Configuration MFA sur les comptes privilégiés
+  maps_to:
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+- id: FTR-2
+  title: Sécurité du réseau et segmentation
+  ref: FTR-2
+  theme: Security — Network
+  objective: Les ressources sont placées dans des sous-réseaux privés, les groupes de sécurité suivent
+    un moindre privilège, et l'exposition publique est justifiée et limitée.
+  weight: 4.0
+  evidence:
+  - Schéma réseau et sous-réseaux
+  - Règles de groupes de sécurité revues
+  - Inventaire des points d'exposition publique
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - MA05-20-12
+- id: FTR-3
+  title: Chiffrement au repos et en transit
+  ref: FTR-3
+  theme: Security — Encryption
+  objective: Les données sont chiffrées au repos avec des clés gérées et en transit par des canaux chiffrés,
+    y compris pour les communications entre services.
+  weight: 4.5
+  evidence:
+  - Preuve de chiffrement au repos
+  - Gestion des clés documentée
+  - Preuve de TLS entre services
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: FTR-4
+  title: Journalisation et surveillance
+  ref: FTR-4
+  theme: Security — Logging
+  objective: Les journaux d'audit des services sont activés et centralisés, avec une conservation définie
+    et une surveillance des événements de sécurité.
+  weight: 4.0
+  evidence:
+  - Configuration de journalisation centralisée
+  - Durée de conservation
+  - Configuration d'alerte sur événements
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: FTR-5
+  title: Gestion des vulnérabilités et des correctifs
+  ref: FTR-5
+  theme: Security — Vulnerabilities
+  objective: Les instances et conteneurs sont analysés régulièrement, les correctifs sont appliqués selon
+    un délai défini, et les images de base sont maintenues à jour.
+  weight: 4.0
+  evidence:
+  - Rapports d'analyse de vulnérabilités
+  - Délais de correction
+  - Politique de mise à jour des images
+  maps_to:
+  - A.8.8
+  - A.8.19
+  - MA05-20-02
+- id: FTR-6
+  title: Fiabilité et architecture résiliente
+  ref: FTR-6
+  theme: Reliability
+  objective: L'architecture est déployée sur plusieurs zones de disponibilité, avec des sauvegardes testées,
+    une surveillance de la santé et une capacité de rétablissement documentée.
+  weight: 4.0
+  evidence:
+  - Schéma multi-zone
+  - Preuve de restauration testée
+  - Configuration de surveillance et d'alerte
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+- id: FTR-7
+  title: Infrastructure as code et gestion des changements
+  ref: FTR-7
+  theme: Operational Excellence
+  objective: L'infrastructure est définie en code et versionnée, les déploiements sont automatisés et
+    réversibles, et les changements sont tracés.
+  weight: 3.5
+  evidence:
+  - Dépôt d'infrastructure as code
+  - Pipeline de déploiement avec traçabilité
+  - Procédure de retour arrière
+  maps_to:
+  - A.8.32
+  - A.8.31
+- id: FTR-8
+  title: Sécurité du compte et détection des menaces
+  ref: FTR-8
+  theme: Security — Account
+  objective: Le compte AWS est configuré avec les services de détection de menaces, une surveillance de
+    la conformité et une alerte sur les activités inhabituelles.
+  weight: 4.0
+  evidence:
+  - Configuration de détection des menaces
+  - Rapport de conformité du compte
+  - Alertes sur activités inhabituelles
+  maps_to:
+  - A.8.16
+  - MA05-20-06
+granularity: check-area
+category: security
+catalogue_type: curated
+region: global
+jurisdiction: Amazon Web Services

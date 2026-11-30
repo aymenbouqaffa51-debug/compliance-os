@@ -1,0 +1,639 @@
+id: iso-27701
+name: ISO/IEC 27701:2019 (withdrawn legacy control summary)
+version: 2019 (withdrawn; superseded by 2025 edition)
+locale: en
+authority: ISO/IEC 27701:2019
+source_url: https://www.iso.org/standard/27701
+description: 'A privacy management system built on top of an ISO/IEC 27001 information security management
+  system. It adds privacy-specific requirements split by role: clause 7 guidance for an organisation acting
+  as PII controller, and clause 8 guidance for one acting as PII processor. An organisation that does
+  both must apply both. Use it when a client has a working security management system and needs to show
+  the privacy duties are governed the same way rather than handled case by case. The 2019 edition was
+  withdrawn and superseded by ISO/IEC 27701:2025, listed separately as reference-only.'
+disclaimer: This file does not reproduce ISO text under copyright. Each entry is an operational restatement
+  written for assessment. It is not a certification and not a legal opinion. The controller and processor
+  sections do not both apply to every organisation; determine the role per processing activity before
+  scoring. Where the EU General Data Protection Regulation or Moroccan law 09-08 applies, the stricter
+  obligation governs. This legacy summary does not establish coverage of the 2025 edition.
+controls:
+- id: ISO27701-5.2.1
+  title: Privacy policy is defined, approved and published
+  ref: 5.2.1
+  theme: PIMS Governance
+  objective: A privacy policy states what the organisation does with personal data, is approved by management,
+    is available to the people whose data it holds, and is reviewed on a set interval.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Approved privacy policy document with the approval date and approver
+  - Published copy or screenshot showing where data subjects can read it
+  - Review record naming the date and reviewer of the last revision
+  guidance: The published version and the internal version diverge quickly. Compare them on the day of
+    the review and record which one is authoritative.
+  maps_to:
+  - A.5.1
+  - A.5.34
+- id: ISO27701-5.2.2
+  title: Privacy roles and responsibilities are assigned
+  ref: 5.4.1
+  theme: PIMS Governance
+  objective: The roles that carry privacy duties, including the person accountable for the privacy programme
+    and the contact point for data subjects, are defined and filled.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Role descriptions covering privacy accountability and the data subject contact
+  - Named individuals in the two roles with their dates of appointment
+  - Published contact route for data subjects, such as an address or web form
+  guidance: The contact route must actually reach someone who can act. Send one test message a year through
+    the published channel and keep the reply.
+  maps_to:
+  - A.5.2
+  - A.5.4
+- id: ISO27701-5.4.1
+  title: Privacy risk assessment is performed for each processing activity
+  ref: 6.1.2
+  theme: PIMS Risk
+  objective: Each processing activity is assessed for the risk it creates for the individuals whose data
+    it holds, separately from the risk it creates for the organisation, and the assessment drives the
+    controls applied.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Privacy risk assessment per processing activity with the method stated
+  - Risk register showing the individual-facing risk and the treatment chosen
+  - Record of the last review of the register with the changes made
+  guidance: The security register and the privacy register answer different questions. If the only register
+    scores impact on the business, the individual-facing risk is still unassessed.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-5.4.2
+  title: Privacy risk treatment is recorded and applied
+  ref: 6.1.3
+  theme: PIMS Risk
+  objective: For each assessed privacy risk, a treatment is chosen and recorded, and the controls claimed
+    are the ones actually operating.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Treatment plan per risk, naming the control and the owner
+  - Statement of applicability or control matrix showing which controls are claimed
+  - Evidence that three claimed controls are operating as described
+  guidance: The statement of applicability is where overclaiming starts. Test a claimed control against
+    reality before accepting the list.
+  maps_to:
+  - A.5.34
+  - A.5.1
+- id: ISO27701-5.5.1
+  title: Privacy competence and awareness for staff
+  ref: 7.2.2
+  theme: PIMS People
+  objective: Staff handling personal data understand the privacy rules that apply to their work, and the
+    organisation can show they were told.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Training material covering the handling rules for each role
+  - Completion record with names and dates for the current period
+  - Awareness communication sent when a handling rule changed
+  guidance: One annual course does not cover the developer who adds a field. Tie the training to the roles
+    that can actually change what is collected.
+  maps_to:
+  - A.6.3
+  - A.5.34
+- id: ISO27701-6.2.1
+  title: Identification of the controller role per processing activity
+  ref: 7.2.1
+  theme: PII Controller
+  objective: For each processing activity the organisation determines whether it acts as controller or
+    joint controller, and records the basis on which that conclusion rests.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Processing register with the role stated for each activity
+  - Record of the analysis behind the role decision for the debatable activities
+  - Contract clauses showing where a customer is the controller and the organisation the processor
+  guidance: The hard cases are joint controllership and activities that mix purposes. Record the reasoning
+    rather than only the conclusion, because the role decides the rest of the file.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-7.2.2
+  title: Lawful basis is identified and documented per purpose
+  ref: 7.2.2
+  theme: PII Controller
+  objective: Each purpose of processing has an identified lawful basis, and the basis is documented with
+    the facts that support it rather than asserted in one line.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Register of purposes with the lawful basis recorded against each
+  - Supporting note for any basis that requires an assessment, such as legitimate interest
+  - Record of the review when a purpose or basis changed
+  guidance: Consent as a basis carries an obligation to prove it was given. Choose consent only where
+    the organisation can produce the record.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-7.2.3
+  title: Purposes are specified, explicit and limited
+  ref: 7.2.3
+  theme: PII Controller
+  objective: Personal data is collected for stated purposes and not reused for an incompatible purpose
+    without a documented decision.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Purpose statement per processing activity, as communicated to data subjects
+  - Decision record for any new use of an existing dataset
+  - Data flow diagram showing the purpose boundary for each flow
+  guidance: The second use of a dataset is where purpose limitation breaks. Ask what the last new feature
+    did with existing data and find the compatibility decision.
+  maps_to:
+  - A.5.34
+  - A.5.12
+- id: ISO27701-7.2.4
+  title: Collection is limited to what the purpose requires
+  ref: 7.3.1
+  theme: PII Controller
+  objective: The fields collected are those the stated purpose needs, and each field has a stated reason
+    for being collected.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 2.0
+  evidence:
+  - Field-level inventory of a live form or dataset with the purpose of each field
+  - Record of the last minimisation review and the fields removed
+  - Comparison of the current schema against the documented data model
+  guidance: Optional fields with no consumer are the cheapest finding to fix and the easiest to prove.
+    Remove one and record the change.
+  maps_to:
+  - A.5.34
+  - A.5.9
+- id: ISO27701-7.2.5
+  title: Accuracy of personal data and a route to correction
+  ref: 7.3.2
+  theme: PII Controller
+  objective: Personal data is kept accurate for its purpose, and a data subject can get an error corrected
+    through a route the organisation can demonstrate works.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 2.0
+  evidence:
+  - Description of the correction route available to data subjects
+  - Record of a correction request handled, with the request and the outcome dates
+  - Note on how a correction propagates to copies, exports and downstream systems
+  guidance: The propagation step is the one that fails. A corrected record still wrong in a downstream
+    export is the finding.
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: ISO27701-7.2.6
+  title: Retention periods are defined and applied
+  ref: 7.3.3
+  theme: PII Controller
+  objective: Each category of personal data has a defined retention period tied to its purpose, and data
+    past that period is deleted or anonymised.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Retention schedule per category with the trigger that starts the clock
+  - Deletion job history or export showing records removed in the period
+  - Sample query proving a record past its period is absent from the primary store
+  guidance: A retention rule with no trigger is a wish. Name the event that starts the period, such as
+    contract end or last activity.
+  maps_to:
+  - A.8.10
+  - A.5.33
+- id: ISO27701-7.3.1
+  title: Transparency information given at collection
+  ref: 7.3.4
+  theme: PII Controller
+  objective: At the point of collection the data subject is told what is collected, why, for how long,
+    who receives it, and how to exercise their rights.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Privacy notice text as shown at each collection point
+  - Screenshot of the notice on the live form or in the app
+  - Record of the last review confirming the notice matches current processing
+  guidance: Match the notice to the field list. A notice that omits a field actually collected is a transparency
+    gap even if the notice is otherwise good.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-7.3.2
+  title: Consent is obtained, recorded and withdrawable where consent is the basis
+  ref: 7.3.5
+  theme: PII Controller
+  objective: Where consent is relied on, it is obtained before processing, the record of it is retrievable,
+    and withdrawal is as easy as giving it.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Consent capture design showing what was presented and what was recorded
+  - Sample consent record for one data subject with timestamp and the text accepted
+  - Demonstration or screenshot of the withdrawal route
+  guidance: Test the withdrawal path end to end with one record. Consent that cannot be withdrawn in the
+    same number of clicks it was given is a defensible complaint.
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: ISO27701-7.3.3
+  title: Data subject rights requests are handled within a defined process and deadline
+  ref: 7.3.6
+  theme: Data subject rights
+  objective: Access, correction, deletion, restriction, portability and objection requests are received
+    through a known route, handled within the statutory period, and recorded.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Procedure covering each right, the identity check and the deadline
+  - Requests log with receipt date, response date and outcome per request
+  - Completed response for one access request, with the data supplied
+  guidance: Identity verification is where the procedure stalls. Decide in advance what is sufficient,
+    so the clock does not run out while the team debates it.
+  maps_to:
+  - A.5.34
+  - A.5.18
+- id: ISO27701-7.4.1
+  title: Privacy by design and by default in new systems and changes
+  ref: 7.4.1
+  theme: PII Controller
+  objective: New systems, features and process changes are reviewed for privacy before they go live, and
+    defaults collect and expose the minimum.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Review step in the change or project process with the privacy questions asked
+  - Completed review for the last two changes that touched personal data
+  - Record of a default changed as a result of the review
+  guidance: A review step nobody can fail proves nothing. Show one change altered because of it, even
+    if the alteration was small.
+  maps_to:
+  - A.8.25
+  - A.8.26
+  - A.5.34
+- id: ISO27701-7.4.2
+  title: Privacy impact assessment for high-risk processing
+  ref: 7.2.5
+  theme: PIMS Risk
+  objective: Processing that is likely to create high risk for individuals is assessed in more depth before
+    it starts, and the assessment is revisited when the processing changes.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.handles_cin or client.headcount_num >= 250
+  weight: 3.0
+  evidence:
+  - Criteria used to decide which processing needs a full assessment
+  - Completed assessment for the highest-risk activity, with the risks and mitigations
+  - Record of the assessment being revisited after a change
+  guidance: Write the trigger criteria down first. Otherwise the assessment happens only for projects
+    someone happens to flag, which is not a process.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-7.4.3
+  title: Contracts with processors carry the required terms
+  ref: 7.2.6
+  theme: PII Controller
+  objective: Each processor acting for the organisation is bound in writing to act on instruction, keep
+    data confidential, assist with rights and breaches, and delete or return on exit.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Signed agreement with each processor, or the standard terms incorporated by reference
+  - Requirement checklist showing where each mandatory term appears
+  - Register of processors with the agreement date and the next review date
+  guidance: The register is the control. Without it, the agreements exist in a folder and nobody knows
+    which supplier is missing one.
+  maps_to:
+  - A.5.20
+  - A.5.19
+  - A.5.34
+- id: ISO27701-7.4.4
+  title: Transfers to third countries have a documented basis
+  ref: 7.5.1
+  theme: Transfers
+  objective: Personal data leaving the country is identified per destination, and each transfer has a
+    documented legal basis plus the safeguards applied.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer register listing destination country, recipient and legal basis
+  - Copy of the safeguards used, such as standard contractual clauses or a binding corporate rule
+  - Record of the transfer impact assessment where one was required
+  guidance: Hosting region is not the same as processing location. Support access, logging and backups
+    can transfer data to a country nobody recorded.
+  maps_to:
+  - A.5.14
+  - A.5.34
+  - A.5.31
+- id: ISO27701-7.4.5
+  title: Records of processing activities are maintained and current
+  ref: 7.2.8
+  theme: PII Controller
+  objective: A record of processing activities exists for each activity, naming the purpose, categories
+    of data and subjects, recipients, transfers and retention, and it matches what the systems actually
+    do.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Records of processing export, one entry per activity
+  - Comparison of one entry against the live system to confirm it is accurate
+  - Date of the last full review of the records
+  guidance: Keep the record close to where change happens. A record maintained by one person annually
+    describes the organisation as it was a year ago.
+  maps_to:
+  - A.5.34
+  - A.5.9
+  - A.5.33
+- id: ISO27701-7.5.1
+  title: Privacy incident and breach handling with notification decisions
+  ref: 7.2.7
+  theme: PIMS Incident
+  objective: Privacy incidents are identified, assessed for the risk to individuals, and where notification
+    is required it is made within the statutory period with the required content.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Incident procedure section covering the risk assessment and the notification decision
+  - Notification template with the content fields required
+  - Register of privacy incidents with the decision recorded for each
+  guidance: Record the decision even when the answer is no notification. The reasoning is what shows the
+    assessment happened.
+  maps_to:
+  - A.5.24
+  - A.5.25
+  - A.5.26
+- id: ISO27701-7.5.2
+  title: Communication with the supervisory authority is planned
+  ref: 7.2.9
+  theme: PIMS Compliance
+  objective: The organisation knows which supervisory authority governs it, who speaks to it, and how
+    a notification or a request would be filed.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 2.0
+  evidence:
+  - Named authority per jurisdiction where data subjects are located
+  - Named contact person and deputy for authority communication
+  - Copy of the most recent filing or correspondence with the authority
+  guidance: More than one authority can apply. List each jurisdiction and its authority separately rather
+    than naming only the one where the office sits.
+  maps_to:
+  - A.5.31
+  - A.5.34
+- id: ISO27701-7.5.3
+  title: Independent review of the privacy management system
+  ref: '9.2'
+  theme: PIMS Review
+  objective: The privacy arrangements are reviewed by someone independent of the work, at a planned interval,
+    and the findings produce tracked actions.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Review plan stating scope, interval and criteria
+  - Report from the last review with findings and the independence of the reviewer stated
+  - Action tracker showing the status of each finding
+  guidance: The reviewer can be internal if they do not own the process being reviewed. State the independence
+    argument rather than leaving it implicit.
+  maps_to:
+  - A.5.34
+  - A.5.28
+- id: ISO27701-8.2.1
+  title: Processing only on documented controller instruction
+  ref: 8.2.1
+  theme: PII Processor
+  objective: The organisation processes personal data for a customer only on that customer's documented
+    instruction, including for any onward transfer.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Agreement clause limiting processing to documented instruction
+  - Written instruction or configuration record authorising the current processing
+  - Note on how an instruction change is captured and versioned
+  guidance: An instruction that lives in a kick-off call recording is hard to produce two years later.
+    Keep instructions in the agreement, a ticket or a signed annex.
+  maps_to:
+  - A.5.20
+  - A.5.34
+  - A.5.23
+- id: ISO27701-8.2.2
+  title: Confidentiality of customer personal data
+  ref: 8.2.2
+  theme: PII Processor
+  objective: Everyone who can reach customer personal data is bound by a confidentiality obligation that
+    survives the end of their engagement.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Signed confidentiality undertaking for each person with access
+  - Clause text showing the obligation continues after the engagement ends
+  - List of people with production access reconciled against signed undertakings
+  guidance: Reconcile the list against the signatures, because that comparison is the control. The signatures
+    alone do not show coverage.
+  maps_to:
+  - A.6.6
+  - A.5.34
+- id: ISO27701-8.2.3
+  title: Assistance with the controller's data subject rights and assessments
+  ref: 8.2.3
+  theme: PII Processor
+  objective: The processor answers controller requests for assistance within an agreed time, for data
+    subject requests, impact assessments and consultations.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Agreement clause listing the assistance duties and the response time per duty
+  - Log of assistance requests with receipt and response dates
+  - Completed assistance response for the most recent request
+  guidance: Assistance is measured in time. Keep the dates, because the controller's own statutory clock
+    started when the individual wrote.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO27701-8.2.4
+  title: Notification of a personal data breach to the controller
+  ref: 8.2.4
+  theme: PIMS Incident
+  objective: A breach affecting customer personal data is notified to that customer without undue delay,
+    with the facts the customer needs to meet its own notification duty.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Agreement clause stating the notification period and the required content
+  - Notification template covering nature, categories, volume, effect and contact point
+  - Record of the last notification sent, or a tabletop exercising it
+  guidance: Times measured in working days lose weekends the controller does not have. State the period
+    in hours if the customer's own deadline is 72 hours.
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.34
+- id: ISO27701-8.2.5
+  title: Sub-processors are disclosed and bound by equivalent terms
+  ref: 8.5.1
+  theme: PII Processor
+  objective: The controller is told which sub-processors are used and where they are, is notified before
+    a change, and each sub-processor carries obligations no weaker than the customer terms.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Sub-processor list with name, service, country and effective date
+  - Signed agreement with each sub-processor, or incorporation by reference
+  - Notification record for the last addition, with the controller's response
+  guidance: The country column is the one auditors and customers check. A list of company names with no
+    location answers half the question.
+  maps_to:
+  - A.5.19
+  - A.5.21
+  - A.5.20
+- id: ISO27701-8.2.6
+  title: Return, deletion and disposal on instruction or contract end
+  ref: 8.2.5
+  theme: PII Processor
+  objective: Personal data is returned or deleted as the controller directs at the end of the service,
+    and any residual copy is documented with its expiry.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Agreement clause stating the return format, deletion duty and confirmation period
+  - Completed exit record for the last customer that left
+  - Residual copy list naming the store, the reason and the expiry date
+  guidance: Backups are the honest residual copy. Naming them with an expiry is acceptable; claiming full
+    deletion while they exist is not.
+  maps_to:
+  - A.8.10
+  - A.5.11
+  - A.5.33
+- id: ISO27701-8.3.1
+  title: Records of processing kept for each controller
+  ref: 8.2.6
+  theme: PII Processor
+  objective: The processor keeps a record of the processing carried out for each controller, covering
+    categories of data, purposes, recipients, transfers and retention.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Records of processing export, one entry per controller
+  - Comparison of one entry against the systems that hold that controller's data
+  - Date of the last review of the records
+  guidance: One flat list covering all customers fails the requirement, which is per controller. Structure
+    the record by customer.
+  maps_to:
+  - A.5.34
+  - A.5.9
+- id: ISO27701-8.4.1
+  title: Restriction of processing to the controller's stated locations and purposes
+  ref: 8.4.1
+  theme: PII Processor
+  objective: The processor keeps personal data in the locations and uses it for the purposes the controller
+    permitted, and can show which locations are actually in use.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Location list per service, with the provider region for each deployed environment
+  - Configuration export showing region and replication settings in force
+  - Change record for the last time the set of locations changed
+  guidance: Replication and disaster recovery settings move data quietly. Check them as well as the region
+    of the primary store.
+  maps_to:
+  - A.5.14
+  - A.5.34
+- id: ISO27701-8.4.2
+  title: Segregation of each controller's data
+  ref: 8.4.2
+  theme: PII Processor
+  objective: Data belonging to different controllers is separated, so one controller's processing or query
+    cannot expose another's records.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Tenant model description naming the key or identifier that enforces separation
+  - Review note confirming the tenant filter is applied on every read path
+  - Test result showing a cross-tenant read returns no foreign record
+  guidance: One unfiltered endpoint is a cross-customer breach. Point at the test that exercises the read
+    path, not at the schema design.
+  maps_to:
+  - A.8.22
+  - A.5.34
+- id: ISO27701-8.5.1
+  title: Encryption and key custody for personal data held for a controller
+  ref: 8.4.3
+  theme: PII Processor
+  objective: Personal data held for a controller is encrypted in transit and at rest, and the controller
+    knows whether the processor is able to read it.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 3.0
+  evidence:
+  - Encryption configuration per store with the algorithm and key length recorded
+  - Statement of key custody for each store
+  - TLS policy on endpoints carrying personal data
+  guidance: State readability plainly. It decides what a request to the processor exposes, and the controller
+    needs the answer in writing.
+  maps_to:
+  - A.8.24
+  - A.5.17
+- id: ISO27701-8.5.2
+  title: Monitoring and logging of access to controller data
+  ref: 8.4.4
+  theme: PII Processor
+  objective: Access to personal data held for controllers is logged with actor, time and record reference,
+    the logs are retained, and the controller can obtain an extract.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Logging configuration showing which access events are captured
+  - Retention setting and the location holding the logs
+  - Sample extract of access events for one controller for one day
+  guidance: Bulk reads precede most exfiltration. If the logs cannot show a 10,000 row read, they cannot
+    answer the controller's first question.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ISO27701-8.5.3
+  title: Evidence of controls available to the controller
+  ref: 8.4.5
+  theme: PII Processor
+  objective: The controller can obtain evidence that the processor's controls operate, through an assurance
+    report, a completed questionnaire or an inspection right.
+  applicability: conditional
+  condition: client.has_cloud or client.export_markets
+  weight: 2.0
+  evidence:
+  - Agreement clause granting the evidence or inspection right
+  - Current assurance report or completed questionnaire on file
+  - Log of evidence requests received in the period and how each was answered
+  guidance: Keep the answers you gave. A repeated answer that has drifted from the system is worse than
+    admitting the change.
+  maps_to:
+  - A.5.22
+  - A.5.28
+catalogue_type: curated
+category: privacy
+region: global
+jurisdiction: ISO/IEC (international standard)

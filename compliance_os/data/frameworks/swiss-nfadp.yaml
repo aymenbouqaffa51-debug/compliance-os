@@ -1,0 +1,196 @@
+id: swiss-nfadp
+name: Switzerland Revised Federal Act on Data Protection (nFADP) - article-level selection
+version: '2023'
+locale: en
+authority: Swiss Federal Council / Federal Data Protection and Information Commissioner
+source_url: https://www.fedlex.admin.ch/eli/cc/2022/491/en
+description: Article-level selection from the revised Swiss Federal Act on Data Protection in force since
+  September 2023, covering processing principles, information duties, data subject rights, security, breach
+  notification, privacy by design and cross-border disclosure.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: NFADP-Art6
+  title: Principles of processing
+  ref: Art. 6
+  theme: Principles
+  objective: Personal data is processed lawfully, in good faith and proportionately for a purpose the
+    data subject can recognise, and is destroyed or anonymised once the purpose is served.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Processing policy expressing purpose, proportionality and deletion
+  - Completed self-assessment for the processing reviewed
+  - Evidence of a deletion or anonymisation actually performed
+  maps_to:
+  - A.5.34
+  - A.5.33
+  - MA09-08-07
+- id: NFADP-Art12
+  title: Transparency and information duty
+  ref: Art. 12
+  theme: Transparency
+  objective: The controller informs the data subject of the processing, its purpose and the recipients,
+    in a form that is understandable and available at the point of collection.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notice as published, in the languages offered
+  - Map of collection points to the notice shown at each
+  - Statement of the recipients or categories of recipient
+  maps_to:
+  - A.5.34
+- id: NFADP-Art19
+  title: Right to information
+  ref: Art. 19
+  theme: Data subject rights
+  objective: A data subject can obtain information about the data processed about them, its purpose and
+    its recipients, within the statutory period.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Information request procedure with the deadline stated
+  - Request log showing receipt and response dates
+  - Redaction approach where third-party data is involved
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: NFADP-Art21
+  title: Accuracy and deletion
+  ref: Art. 21
+  theme: Data subject rights
+  objective: Inaccurate personal data is corrected, and data whose processing is no longer justified is
+    deleted on request or on the scheduled review.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Correction and deletion request procedure
+  - Log showing requests processed and the outcome
+  - Evidence of a scheduled deletion run completed
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: NFADP-Art24
+  title: Data security
+  ref: Art. 24
+  theme: Security
+  objective: Technical and organisational measures are appropriate to the risk, so that data is protected
+    against loss, alteration and unauthorised access.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Risk-based measure selection with its rationale
+  - Configuration or test evidence that the measures operate
+  - Result of the last review of the measures
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.8.13
+  - MA09-08-06
+- id: NFADP-Art25
+  title: Processing by a processor
+  ref: Art. 25
+  theme: Processors
+  objective: Processing carried out on the controller's behalf is covered by a written agreement that
+    binds the processor to the controller's instructions and to security duties.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Processor agreement with the required terms
+  - Processor inventory including sub-processors
+  - Evidence of instructions given and acknowledged
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - MA09-08-03
+- id: NFADP-Art26
+  title: Joint controllership
+  ref: Art. 26
+  theme: Controllers
+  objective: Where two or more controllers decide jointly, their respective responsibilities are agreed
+    and each can be held to their part.
+  applicability: conditional
+  condition: client.is_joint_controller
+  weight: 2.5
+  evidence:
+  - Joint controller arrangement naming the responsibilities
+  - Evidence each party performs its part
+  - Point of contact for data subjects
+  maps_to:
+  - A.5.19
+- id: NFADP-Art32
+  title: Records of processing
+  ref: Art. 32
+  theme: Accountability
+  objective: Records of processing activities are kept for the processing performed, and are current enough
+    to answer an information request from the Commissioner.
+  applicability: conditional
+  condition: client.headcount_num >= 250 or client.handles_sensitive_data
+  weight: 3.0
+  evidence:
+  - Record of processing activities in its current form
+  - Change log showing how it is maintained
+  - Reconciliation against the systems actually in use
+  maps_to:
+  - A.5.34
+  - A.5.9
+  - MA09-08-12
+- id: NFADP-Art33
+  title: Data protection adviser
+  ref: Art. 10
+  theme: Governance
+  objective: A data protection adviser is designated where the Act requires it, has the independence to
+    act, and is involved in decisions that affect personal data.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.headcount_num >= 250
+  weight: 2.5
+  evidence:
+  - Designation record for the adviser and their contact details
+  - Description of how independence is protected
+  - Evidence the adviser was consulted on a recent processing change
+  maps_to:
+  - A.5.2
+  - A.5.34
+  - MA09-08-11
+- id: NFADP-Art34
+  title: Privacy by design and by default
+  ref: Art. 7
+  theme: Accountability
+  objective: Data protection is considered before a processing system is built, and its default settings
+    limit collection and access to what the purpose needs.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Design review record for a recent system
+  - Default configuration showing collection and access
+  - Evidence a design decision changed for data protection reasons
+  maps_to:
+  - A.5.34
+  - A.8.27
+- id: NFADP-Art16
+  title: Disclosure abroad
+  ref: Art. 16
+  theme: Transfers
+  objective: Personal data disclosed abroad relies on a recognised mechanism, and the destination and
+    the basis are recorded before the disclosure happens.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer map naming destination and basis per flow
+  - Copy of the instrument relied on or the adequacy finding cited
+  - Record of the last review of the disclosure position
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+category: privacy
+region: eu
+catalogue_type: curated
+sector: privacy
+granularity: article (11 articles of the nFADP)
+coverage_note: The revised nFADP applies from 1 September 2023 and replaces the 1992 Act. This selection
+  keeps eleven articles that create an operational duty; it is not the Act's text and does not reproduce
+  the guidance of the Federal Data Protection and Information Commissioner.
+jurisdiction: Switzerland (revised Federal Act on Data Protection)

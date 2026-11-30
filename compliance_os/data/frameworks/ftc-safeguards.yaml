@@ -1,0 +1,18 @@
+id: ftc-safeguards
+name: FTC Safeguards Rule — Information Security Program
+version: '2023'
+locale: en
+authority: US Federal Trade Commission
+source_url: https://www.ftc.gov/business-guidance/resources/ftc-safeguards-rule-what-your-business-needs-know
+description: Safeguards Rule information security programme requirements. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: us
+catalogue_type: reference
+sector: financial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: US Federal Trade Commission

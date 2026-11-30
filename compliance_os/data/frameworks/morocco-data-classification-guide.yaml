@@ -1,0 +1,18 @@
+id: morocco-data-classification-guide
+name: Morocco DGSSI Data Classification Guide
+version: '2025'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/
+description: DGSSI guidance on classifying data in the Moroccan information security context. Reference
+  entry only.
+disclaimer: Reference catalogue entry only. No complete assessment control set or legal applicability
+  opinion is supplied. Consult the current DGSSI publication and applicable instruments.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: government
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Morocco (DGSSI)

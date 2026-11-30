@@ -1,0 +1,899 @@
+id: pci-dss-4.0
+name: PCI DSS v4.0.1 — Payment Card Industry Data Security Standard
+version: 4.0.1
+locale: en
+authority: PCI Security Standards Council
+source_url: https://github.com/PCISSC
+description: Selection of PCI DSS requirements across all twelve Requirements, focused on the numbered
+  sub-requirements an entity must evidence in a self-assessment or assessment. Requirements that apply
+  only to service providers, or only where a specific payment channel or technology is present, are marked
+  conditional and excluded from the denominator when they do not apply.
+disclaimer: This file is an engineering summary authored for tooling. It is not the normative text of
+  PCI DSS, not a PCI SSC publication, and not legal advice. It is a selection, not the complete standard,
+  and it omits the testing procedures an assessor uses. Requirement identifiers follow PCI DSS v4.0.1;
+  check every requirement against the official standard, and against your acquirer's or payment brand's
+  contractual requirements, before relying on it. PCI DSS obligations arise from contract, not statute.
+controls:
+- id: PCIDSS-1.2.1
+  title: Configuration standards for network security control rulesets
+  ref: 1.2.1
+  theme: 1 Install and Maintain Network Security Controls
+  objective: Rulesets for firewalls and other network security controls are defined, implemented and maintained,
+    so that permitted traffic reflects a decision rather than an accumulation of exceptions.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Ruleset export for each network security control with a comment or ticket reference per rule
+  - Documented configuration standard the ruleset is expected to follow
+  - Record of the last ruleset review with the rules removed or added
+  guidance: Undocumented rules are the norm in environments that grew. A rule with no owner and no justification
+    is a finding even if it permits nothing dangerous today.
+  maps_to:
+  - A.8.20
+  - A.8.21
+  - A.8.22
+- id: PCIDSS-1.2.3
+  title: Accurate network diagram
+  ref: 1.2.3
+  theme: 1 Install and Maintain Network Security Controls
+  objective: A network diagram is maintained showing all connections between the cardholder data environment
+    and other networks, including wireless networks.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Current network diagram dated within the last 12 months or since the last significant change
+  - Change record showing the diagram was updated after that change
+  - Walkthrough note reconciling the diagram against live configuration for two connections
+  guidance: The diagram is how scope is communicated and how an assessor finds the boundary. Keep it at
+    the level of segments and flows, not cable runs.
+  maps_to:
+  - A.5.9
+  - A.8.20
+- id: PCIDSS-1.2.4
+  title: Accurate data-flow diagram
+  ref: 1.2.4
+  theme: 1 Install and Maintain Network Security Controls
+  objective: A data-flow diagram shows where account data is stored, processed and transmitted across
+    systems and networks, and is updated when the environment changes.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data-flow diagram showing every store, process and transmission point for account data
+  - Reconciliation between the diagram and the data stores found in a sample of systems
+  - Change record showing the diagram was updated after the last significant change
+  guidance: Data-flow accuracy is what makes scope-reduction defensible. Trace one card number from entry
+    to storage and confirm the diagram matches the path you actually observed.
+  maps_to:
+  - A.5.9
+  - A.5.14
+  - A.5.12
+- id: PCIDSS-1.3.1
+  title: Inbound traffic to the CDE restricted
+  ref: 1.3.1
+  theme: 1 Install and Maintain Network Security Controls
+  objective: Inbound traffic to the cardholder data environment is limited to what is necessary, and all
+    other traffic is specifically denied.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Ruleset or security group export covering the CDE ingress with a default-deny rule visible
+  - Justification for each permitted inbound service, protocol and port
+  - Test result showing an unlisted port is refused from outside
+  guidance: Default deny is the requirement, not least privilege in the abstract. The assessor will look
+    for the deny rule and for a justification for everything above it.
+  maps_to:
+  - A.8.20
+  - A.8.22
+- id: PCIDSS-1.4.1
+  title: Network security controls between trusted and untrusted networks
+  ref: 1.4.1
+  theme: 1 Install and Maintain Network Security Controls
+  objective: Network security controls are implemented at the boundary between trusted and untrusted networks,
+    so that traffic cannot pass without being filtered.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Architecture diagram marking trusted and untrusted networks and the control between them
+  - Configuration of the boundary control
+  - Evidence the CDE is not directly reachable from the internet except through the identified control
+  guidance: Cloud environments satisfy this with security groups and a load balancer, provided the boundary
+    is drawn and enforced rather than assumed from the provider's shared-responsibility model.
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - A.8.23
+- id: PCIDSS-2.2.1
+  title: Configuration standards cover all system components
+  ref: 2.2.1
+  theme: 2 Apply Secure Configurations to All System Components
+  objective: Configuration standards are developed, implemented and maintained for all system components,
+    addressing known vulnerabilities, consistent with industry hardening guidance, and applied before
+    a system goes live.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Configuration standard per component type, referencing the hardening benchmark and version used
+  - Evidence standards are updated when new vulnerability classes appear
+  - Build or provisioning record showing the standard applied before production connection
+  guidance: A published benchmark plus your deviations is the fastest defensible standard. Record deviations
+    with a reason, because an unexplained deviation reads as an omission.
+  maps_to:
+  - A.8.9
+- id: PCIDSS-2.2.2
+  title: Vendor default accounts managed
+  ref: 2.2.2
+  theme: 2 Apply Secure Configurations to All System Components
+  objective: Where vendor default accounts are used their default password is changed; where they are
+    not used the account is removed or disabled.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Account listing per system showing default accounts and their status
+  - Evidence default passwords were changed, such as a configuration export without the default value
+  - Build checklist item covering default account handling
+  guidance: The most common real finding in the whole standard. Enumerate defaults per product rather
+    than per server, and check appliances and network devices as well as operating systems.
+  maps_to:
+  - A.5.16
+  - A.5.17
+  - A.8.9
+- id: PCIDSS-2.2.4
+  title: Only necessary services enabled
+  ref: 2.2.4
+  theme: 2 Apply Secure Configurations to All System Components
+  objective: Only the services, protocols, daemons and functions required for the system's role are enabled,
+    and unnecessary functionality is removed or disabled.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Service listing per in-scope system with each service justified
+  - Baseline comparison showing disabled or removed services
+  - Evidence the configuration standard requires unnecessary services to be disabled
+  guidance: This is where a stock image becomes a hardened one. Keep the documented baseline and the diff,
+    rather than relying on a manual review you cannot reproduce.
+  maps_to:
+  - A.8.9
+- id: PCIDSS-2.2.7
+  title: Non-console administrative access encrypted
+  ref: 2.2.7
+  theme: 2 Apply Secure Configurations to All System Components
+  objective: All non-console administrative access to in-scope systems uses strong cryptography, so administrative
+    credentials are not exposed on the network.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access method inventory with the encryption protocol used for each
+  - Configuration showing plaintext administration protocols disabled
+  - Test evidence plain telnet, HTTP or unencrypted VNC is refused
+  guidance: Applies to hypervisor and appliance management interfaces too, which are routinely left on
+    plain HTTP inside the network.
+  maps_to:
+  - A.8.24
+  - A.8.20
+- id: PCIDSS-3.3.1
+  title: Sensitive authentication data not stored after authorisation
+  ref: 3.3.1
+  theme: 3 Protect Stored Account Data
+  objective: Sensitive authentication data is not retained after authorisation, even in encrypted form,
+    and any data received is rendered unrecoverable once authorisation completes.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data store inventory identifying every location account data is held, with sensitive authentication
+    data explicitly marked as not retained
+  - Evidence of the deletion or truncation step in the transaction flow
+  - Query or export of a production data store showing no full track, CVV or PIN block present
+  guidance: Full track data, card verification codes and PIN blocks must not survive authorisation. This
+    is the requirement that removes the most scope when it is genuinely implemented.
+  maps_to:
+  - A.8.10
+  - A.8.11
+- id: PCIDSS-3.4.1
+  title: PAN masked when displayed
+  ref: 3.4.1
+  theme: 3 Protect Stored Account Data
+  objective: The primary account number is masked wherever it is displayed, showing at most the first
+    six and last four digits, unless a legitimate business need permits more for a specific person.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Screenshots of each interface that displays a PAN, including admin and support views
+  - Rule or code reference implementing the masking
+  - List of roles permitted to see an unmasked PAN with the business justification
+  guidance: Support and back-office screens are where unmasked numbers appear. Capture every interface,
+    not just the customer-facing one.
+  maps_to:
+  - A.8.11
+  - A.8.12
+- id: PCIDSS-3.5.1
+  title: PAN rendered unreadable at rest
+  ref: 3.5.1
+  theme: 3 Protect Stored Account Data
+  objective: Stored primary account numbers are rendered unreadable using strong one-way hashing, truncation,
+    tokenisation or strong cryptography, with controls preventing correlation where multiple forms of
+    the same number exist.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data store inventory showing the protection method applied to each store containing a PAN
+  - Key or token management documentation for the chosen method
+  - Extract from a production store demonstrating the rendered form, plus the correlation control where
+    both hashed and truncated forms exist
+  guidance: Pick one method per store and state it. Where hashed and truncated versions of the same number
+    coexist, the correlation control is a separate requirement that is often missed.
+  maps_to:
+  - A.8.24
+  - A.8.11
+- id: PCIDSS-3.6.1
+  title: Cryptographic key protection procedures
+  ref: 3.6.1
+  theme: 3 Protect Stored Account Data
+  objective: Procedures protect keys used for stored account data against disclosure and misuse, restricting
+    access to the fewest custodians, keeping key-encrypting keys at least as strong as data keys and stored
+    separately.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Key management procedure covering custodian list, key hierarchy and storage locations
+  - Evidence key-encrypting keys are stored separately from data-encrypting keys
+  - Custodian list with the number of people able to access each key tier
+  guidance: Key separation is what makes a stolen database useless on its own. Document the hierarchy;
+    a single key used for everything is a finding regardless of algorithm strength.
+  maps_to:
+  - A.8.24
+- id: PCIDSS-3.7.1
+  title: Key management policy covering key generation
+  ref: 3.7.1
+  theme: 3 Protect Stored Account Data
+  objective: Key management policies and procedures are implemented and include generation of strong cryptographic
+    keys for stored account data.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Key management policy document with a stated generation method and key strength
+  - Evidence keys are generated using a documented and approved process
+  - Record of the last key generation or rotation
+  guidance: Generation deserves its own policy line because weak randomness at generation defeats everything
+    downstream. State the source of randomness and the key length.
+  maps_to:
+  - A.8.24
+- id: PCIDSS-4.2.1
+  title: Strong cryptography for PAN in transit over open networks
+  ref: 4.2.1
+  theme: 4 Protect Cardholder Data with Strong Cryptography During Transmission Over Open, Public Networks
+  objective: Strong cryptography and secure protocols protect the PAN during transmission over open, public
+    networks, accepting only trusted keys and certificates, with valid unexpired certificates and only
+    secure protocol versions.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - TLS configuration for each public endpoint that carries account data, including protocol versions
+    and cipher suites
+  - Certificate inventory showing issuer, expiry and revocation status
+  - Evidence insecure protocol versions and weak ciphers are disabled
+  guidance: Certificate expiry is an outage and a compliance finding at the same time. Track expiry dates
+    and revocation status, not just the TLS version.
+  maps_to:
+  - A.8.24
+  - A.5.14
+- id: PCIDSS-4.2.1.1
+  title: Inventory of trusted keys and certificates
+  ref: 4.2.1.1
+  theme: 4 Protect Cardholder Data with Strong Cryptography During Transmission Over Open, Public Networks
+  objective: An inventory of the entity's trusted keys and certificates used to protect the PAN during
+    transmission is maintained.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Certificate and key inventory listing each item, its owner, purpose and expiry date
+  - Evidence the inventory is reconciled against what is actually deployed
+  - Record of the last inventory review
+  guidance: An inventory without expiry dates answers the wrong question. Make the next expiry visible
+    on the inventory itself so it gets used rather than filed.
+  maps_to:
+  - A.8.24
+  - A.5.9
+- id: PCIDSS-5.2.1
+  title: Anti-malware deployed on all applicable components
+  ref: 5.2.1
+  theme: 5 Protect All Systems and Networks from Malicious Software
+  objective: An anti-malware solution is deployed on all system components, except those where a documented
+    periodic evaluation concludes they are not at risk from malware.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Deployment report showing coverage of in-scope system components
+  - Evaluation record for each component excluded, with the conclusion and its owner
+  - Reconciliation of the deployment report against the asset inventory
+  guidance: The exclusion path is legitimate but must be evidenced per component. An undocumented exclusion
+    is indistinguishable from a missed deployment.
+  maps_to:
+  - A.8.1
+- id: PCIDSS-5.3.1
+  title: Anti-malware kept current automatically
+  ref: 5.3.1
+  theme: 5 Protect All Systems and Networks from Malicious Software
+  objective: The anti-malware solution is kept current through automatic updates.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Configuration showing automatic signature or engine updates enabled
+  - Report showing current signature version and date across the fleet
+  - Alerting configuration for components where updates have stalled
+  guidance: Evidence the version is current today, not that updates are enabled. Stalled updates on an
+    isolated host are the usual exception.
+  maps_to:
+  - A.8.8
+- id: PCIDSS-5.3.2
+  title: Periodic and real-time scanning
+  ref: 5.3.2
+  theme: 5 Protect All Systems and Networks from Malicious Software
+  objective: The anti-malware solution performs periodic and active or real-time scans, or continuous
+    behavioural analysis of systems and processes.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Scan configuration showing the schedule and real-time protection status
+  - Scan result history covering the last cycle
+  - Action taken on detections, with the corresponding ticket
+  guidance: Detection without a documented response proves the scanner runs, not that malware is handled.
+    Include the disposition record.
+  maps_to: []
+- id: PCIDSS-6.2.4
+  title: Secure coding techniques against common attacks
+  ref: 6.2.4
+  theme: 6 Develop and Maintain Secure Systems and Software
+  objective: Software development personnel use defined techniques that prevent or mitigate common software
+    attacks in bespoke and custom software, including injection, buffer and pointer manipulation, and
+    cryptographic weaknesses.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Secure coding standard or guideline issued to developers
+  - Evidence the techniques are applied, such as code review records or static-analysis results
+  - Training record showing developers were briefed on the standard
+  guidance: Name the technique per attack class (parameterised queries, output encoding, bounds checks)
+    rather than stating a general commitment to secure coding.
+  maps_to:
+  - A.8.28
+  - A.8.25
+- id: PCIDSS-6.3.1
+  title: Vulnerabilities identified and risk-ranked
+  ref: 6.3.1
+  theme: 6 Develop and Maintain Secure Systems and Software
+  objective: New security vulnerabilities are identified from industry-recognised sources, assigned a
+    risk ranking, and the high-risk and critical ones are identified for remediation.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Vulnerability identification sources documented, including CERT and vendor advisories
+  - Risk ranking methodology and a ranked vulnerability list
+  - Evidence high-risk and critical items are identified explicitly, dated within the last month
+  guidance: A rank is only useful if the threshold for 'critical' is written down. Define it once and
+    apply it consistently across scanning and advisories.
+  maps_to:
+  - A.8.8
+- id: PCIDSS-6.3.3
+  title: Security patches installed within defined timeframes
+  ref: 6.3.3
+  theme: 6 Develop and Maintain Secure Systems and Software
+  objective: All system components are protected from known vulnerabilities by installing applicable patches,
+    with critical patches installed within one month of release and others within an appropriate assessed
+    timeframe.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Patch management procedure stating the one-month critical window and the general timeframe
+  - Patch compliance report showing current status per in-scope system
+  - Record of an exception where a critical patch exceeded one month, with the risk assessment
+  guidance: One month for critical is the number to evidence. Show the patch date against the release
+    date for a sample, not just that patching happens.
+  maps_to:
+  - A.8.8
+  - A.8.32
+- id: PCIDSS-6.4.1
+  title: Public-facing web applications protected against known attacks
+  ref: 6.4.1
+  theme: 6 Develop and Maintain Secure Systems and Software
+  objective: Public-facing web applications are protected against known attacks through review by application
+    security specialists at least annually and after significant change, or by an automated solution in
+    continuous use.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Assessment report for the last annual review, with the assessor's independence recorded
+  - Evidence the assessment covered the attack classes required by the standard and addressed all findings
+  - Change record showing a reassessment after the last significant change
+  guidance: Annual review plus continuous automated protection covers both routes. Record which route
+    is used, because the evidence differs completely.
+  maps_to:
+  - A.8.26
+  - A.8.29
+  - A.8.8
+- id: PCIDSS-6.5.1
+  title: Changes to production made under change control
+  ref: 6.5.1
+  theme: 6 Develop and Maintain Secure Systems and Software
+  objective: Changes to system components in production follow established procedures covering reason,
+    security impact, approval, testing, and the procedure for handling failures or rollback.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Change management procedure covering every required element
+  - Sample of three recent change records showing reason, impact, approval and test evidence
+  - Rollback or back-out plan for one of those changes
+  guidance: The security impact line is the one usually missing. Require it explicitly on the change template
+    or it will never be filled in.
+  maps_to:
+  - A.8.32
+  - A.8.29
+- id: PCIDSS-7.2.1
+  title: Access control model defined with least privilege
+  ref: 7.2.1
+  theme: 7 Restrict Access to System Components and Cardholder Data by Business Need to Know
+  objective: An access control model is defined that grants access according to business need, based on
+    job classification and function, with the least privileges required to perform the job.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access control model document defining roles and the access each grants
+  - Role-to-job mapping for the in-scope environment
+  - Evidence least privilege is applied, such as a role that grants only the required functions
+  guidance: Model first, then assignments. Without a defined model every access decision becomes a per-person
+    negotiation and the review cannot be objective.
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+- id: PCIDSS-7.2.2
+  title: Access assigned by job classification and least privilege
+  ref: 7.2.2
+  theme: 7 Restrict Access to System Components and Cardholder Data by Business Need to Know
+  objective: Access, including privileged access, is assigned to users based on job classification and
+    function, with the least privileges needed for their responsibilities.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - User access listing showing each user's role and the access granted
+  - Most recent access review with the reviewer, date and any removals
+  - Evidence a user whose role changed had access reduced
+  guidance: The review record is the artefact. Ensure the review covers privileged accounts individually
+    rather than as a group.
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+- id: PCIDSS-7.2.5
+  title: Application and system accounts least privileged
+  ref: 7.2.5
+  theme: 7 Restrict Access to System Components and Cardholder Data by Business Need to Know
+  objective: Application and system accounts are granted the least privileges necessary for the system
+    to operate, limited to the systems, applications or processes that require their use.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Inventory of application and system accounts with the privilege granted and its justification
+  - Evidence a service account is restricted to its required scope rather than granted broad access
+  - Configuration reference showing the account permissions
+  guidance: Service accounts accumulate privilege over years. Review them on the same cycle as human access,
+    and check for accounts that can log in interactively as well.
+  maps_to:
+  - A.8.2
+  - A.5.16
+- id: PCIDSS-8.2.1
+  title: Unique identifier for every user
+  ref: 8.2.1
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: Every user is assigned a unique identifier before access to system components or cardholder
+    data is allowed.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - User account listing showing a unique identifier per person
+  - Evidence no shared account is used for interactive access, or an exception record where one is
+  - Account provisioning procedure requiring a unique identifier
+  guidance: Shared accounts destroy attribution, which is what incident analysis depends on. Any shared
+    interactive account needs a documented exception and a compensating control.
+  maps_to:
+  - A.5.16
+  - A.8.5
+- id: PCIDSS-8.3.1
+  title: Authentication by a recognised factor
+  ref: 8.3.1
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: 'All user access, for users and administrators, is authenticated with at least one factor:
+    something known, something held or something inherent.'
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Authentication configuration per in-scope system
+  - Evidence no in-scope system permits unauthenticated access
+  - List of systems and the factor type each uses
+  guidance: This is the baseline that 8.4 build on. If any in-scope component permits access without authentication,
+    record it as a finding immediately.
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: PCIDSS-8.3.6
+  title: Password complexity requirements
+  ref: 8.3.6
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: Where passwords are used as an authentication factor they meet the minimum length and composition
+    requirement, namely at least 12 characters containing both numeric and alphabetic characters.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Password policy configuration showing the 12-character minimum and composition rule
+  - Test result of an 11-character or all-alphabetic password being rejected
+  - System inventory noting any system unable to support 12 characters, using the shorter permitted minimum
+  guidance: The 12-character minimum is the current requirement, with a documented shorter allowance only
+    where a system genuinely cannot support it.
+  maps_to:
+  - A.5.17
+  - A.8.5
+- id: PCIDSS-8.4.2
+  title: MFA for all non-console access into the CDE
+  ref: 8.4.2
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: Multi-factor authentication is implemented for all non-console access into the cardholder
+    data environment.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Authentication configuration showing MFA enforced for remote and web access into the CDE
+  - Enrolment record for the users covered
+  - Evidence an unenrolled user cannot complete non-console access
+  guidance: Non-console covers remote access and web-based administration, including vendor access. Enumerate
+    the entry paths and confirm MFA on each.
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: PCIDSS-8.5.1
+  title: MFA implementation resistant to replay and bypass
+  ref: 8.5.1
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: MFA systems are not susceptible to replay, cannot be bypassed by any user including administrators
+    except under a documented and approved exception, use at least two different factor types, and require
+    all factors to succeed.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - MFA configuration showing the factor types in use and that all are required
+  - Exception register for any documented MFA bypass, with approval and duration
+  - Evidence the mechanism resists replay, such as single-use or time-bound challenges
+  guidance: A permanent administrator bypass makes the control conditional rather than implemented. Any
+    exception needs a time limit and management approval on record.
+  maps_to:
+  - A.8.5
+- id: PCIDSS-8.6.1
+  title: Interactive use of system and application accounts controlled
+  ref: 8.6.1
+  theme: 8 Identify Users and Authenticate Access to System Components
+  objective: Where system or application accounts can be used for interactive login, interactive use is
+    prevented or limited, justified, approved, tied to a confirmed individual identity and attributable.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - List of system and application accounts that permit interactive login
+  - Evidence of the business justification and management approval for each
+  - Logging configuration showing actions taken under such an account are attributable to a person
+  guidance: Vendor and batch accounts that can log in interactively are the risk. Either disable interactive
+    login or record who is accountable for each session.
+  maps_to:
+  - A.8.2
+  - A.8.5
+- id: PCIDSS-9.2.1
+  title: Facility entry controls restrict physical access
+  ref: 9.2.1
+  theme: 9 Restrict Physical Access to Cardholder Data
+  objective: Appropriate facility entry controls restrict physical access to systems in the cardholder
+    data environment.
+  applicability: conditional
+  condition: not client.has_cloud
+  weight: 3.0
+  evidence:
+  - Description of the entry controls for each facility holding in-scope systems
+  - Access control system export or badge list for the last quarter
+  - Visitor log and escort procedure
+  guidance: Scope the facilities honestly. If the CDE is a cloud region, the relevant facility is your
+    office plus the provider's attestation, not a data centre you do not operate.
+  maps_to:
+  - A.7.1
+  - A.7.4
+- id: PCIDSS-9.4.1
+  title: Media containing cardholder data physically secured
+  ref: 9.4.1
+  theme: 9 Restrict Physical Access to Cardholder Data
+  objective: All media containing cardholder data is physically secured, including during storage, transport
+    and when not in use.
+  applicability: conditional
+  condition: not client.has_cloud
+  weight: 2.0
+  evidence:
+  - Media inventory listing each item containing account data
+  - Storage location and access restriction for that media
+  - Transport procedure and courier record where media leaves the premises
+  guidance: Backup tapes and removable disks are the usual gap, and they are frequently unencrypted. Encrypting
+    the media reduces the burden of securing it.
+  maps_to:
+  - A.5.33
+  - A.8.10
+- id: PCIDSS-9.5.1
+  title: POI devices protected from tampering and substitution
+  ref: 9.5.1
+  theme: 9 Restrict Physical Access to Cardholder Data
+  objective: Point-of-interaction devices are protected from tampering and unauthorised substitution,
+    with a device list, periodic inspection and trained personnel able to report anomalies.
+  applicability: conditional
+  condition: client.accepts_card_present_payments
+  weight: 3.0
+  evidence:
+  - List of POI devices with location, serial number and the person responsible
+  - Inspection record showing periodic checks and their results
+  - Training record for personnel on tamper recognition and reporting
+  guidance: Only applies where the organisation operates card-present terminals. The device list with
+    serial numbers at each location is the core artefact.
+  maps_to:
+  - A.5.9
+- id: PCIDSS-9.5.1.2
+  title: POI device surfaces inspected for tampering
+  ref: 9.5.1.2
+  theme: 9 Restrict Physical Access to Cardholder Data
+  objective: POI device surfaces are periodically inspected to detect tampering and unauthorised substitution.
+  applicability: conditional
+  condition: client.accepts_card_present_payments
+  weight: 2.0
+  evidence:
+  - Inspection schedule and the completed record for the last cycle
+  - Inspection checklist describing what is examined on the device surface
+  - Record of any anomaly found and the action taken
+  guidance: Record the inspection even when nothing is found. The empty record is the evidence; an irregular
+    schedule is the finding.
+  maps_to: []
+- id: PCIDSS-10.2.1
+  title: Audit logs enabled and active
+  ref: 10.2.1
+  theme: 10 Log and Monitor All Access to System Components and Cardholder Data
+  objective: Audit logs are enabled and active for all system components and for cardholder data, capturing
+    the events the standard specifies.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Logging configuration per in-scope system, with the captured event types listed
+  - Log sample showing individual access to cardholder data, administrative actions and audit log access
+  - Evidence logging is enabled by default on newly provisioned systems
+  guidance: Individual access to cardholder data is the event most often missing, and it is the one that
+    answers 'who saw this card'.
+  maps_to:
+  - A.8.15
+- id: PCIDSS-10.4.1
+  title: Audit logs reviewed at least daily
+  ref: 10.4.1
+  theme: 10 Log and Monitor All Access to System Components and Cardholder Data
+  objective: Audit logs are reviewed at least once daily, covering all security events, all components
+    that store, process or transmit account data, all critical components, and all components performing
+    security functions.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Daily review record or automation evidence for the last quarter
+  - Documented review procedure listing what is examined
+  - Example of an anomaly identified through review and the resulting action
+  guidance: Automated review counts if it is genuine and its output is examined. Daily is the requirement,
+    so weekly review records are a finding however thorough they are.
+  maps_to:
+  - A.8.16
+  - A.8.15
+- id: PCIDSS-10.5.1
+  title: Audit log history retained twelve months
+  ref: 10.5.1
+  theme: 10 Log and Monitor All Access to System Components and Cardholder Data
+  objective: Audit log history is retained for at least twelve months, with at least the most recent three
+    months immediately available for analysis.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Retention configuration per log source or in the central log platform
+  - Evidence logs older than three months are retrievable, with a retrieval demonstration
+  - Storage capacity or archival configuration supporting the twelve-month period
+  guidance: Demonstrate retrieval of an older log rather than showing a retention setting. The setting
+    is a claim; the retrieved record is proof.
+  maps_to:
+  - A.8.15
+  - A.5.33
+- id: PCIDSS-10.6.1
+  title: System clocks synchronised
+  ref: 10.6.1
+  theme: 10 Log and Monitor All Access to System Components and Cardholder Data
+  objective: System clocks and time are synchronised using time-synchronisation technology, so logs from
+    different components can be correlated.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Time synchronisation configuration for in-scope systems
+  - Evidence all systems use the same consistent time source
+  - Log comparison across two components showing consistent timestamps
+  guidance: Log correlation depends entirely on this, and it is a one-line configuration that is routinely
+    missed on appliances.
+  maps_to:
+  - A.8.17
+- id: PCIDSS-11.2.1
+  title: Wireless access points managed and tested
+  ref: 11.2.1
+  theme: 11 Test Security of Systems and Networks Regularly
+  objective: Authorised and unauthorised wireless access points are managed, with the presence of access
+    points tested for and all detected access points identified at least once every three months.
+  applicability: conditional
+  condition: not client.has_cloud
+  weight: 2.0
+  evidence:
+  - Wireless scan report for the last quarter covering the in-scope facility
+  - Inventory of authorised access points reconciled against the scan result
+  - Record of any unauthorised access point found and the action taken
+  guidance: Only relevant where wireless operates in or near the CDE. The quarterly scan report is the
+    evidence, not the inventory alone.
+  maps_to:
+  - A.8.20
+  - A.8.22
+- id: PCIDSS-11.3.1
+  title: Internal vulnerability scans performed quarterly
+  ref: 11.3.1
+  theme: 11 Test Security of Systems and Networks Regularly
+  objective: Internal vulnerability scans are performed at least every three months by qualified personnel
+    with organisational independence, high-risk and critical findings are resolved, and rescans confirm
+    resolution.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Scan reports for the last four quarters, each showing scope and date
+  - Rescan evidence confirming high-risk and critical findings were resolved
+  - Note on the independence of the personnel performing the scans
+  guidance: A scan followed by no rescans leaves resolution unproven. Keep the rescan output alongside
+    the original.
+  maps_to:
+  - A.8.8
+- id: PCIDSS-11.4.1
+  title: Security testing methodology defined and implemented
+  ref: 11.4.1
+  theme: 11 Test Security of Systems and Networks Regularly
+  objective: A documented security testing methodology is implemented, covering industry-accepted approaches,
+    the whole CDE perimeter and critical systems, testing from inside and outside, segmentation validation
+    and application-layer testing.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Security testing methodology document
+  - Most recent security testing report showing internal and external testing and segmentation validation
+  - Evidence application-layer testing covered the required vulnerability classes
+  guidance: Segmentation testing is the part that earns scope reduction, so make sure the report states
+    which segments were tested and by what path.
+  maps_to:
+  - A.8.8
+  - A.8.29
+- id: PCIDSS-11.5.1
+  title: Intrusion detection or prevention in place
+  ref: 11.5.1
+  theme: 11 Test Security of Systems and Networks Regularly
+  objective: Intrusion-detection or intrusion-prevention techniques monitor all traffic at the CDE perimeter
+    and at critical points within it, alert personnel to suspected compromise, and keep engines and signatures
+    current.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - IDS or IPS deployment description with the monitored points
+  - Alerting configuration and a sample alert delivered to personnel
+  - Signature or rule update status showing currency
+  guidance: Monitoring only the perimeter misses lateral movement, which is what most card breaches involve.
+    Identify the critical internal points too.
+  maps_to:
+  - A.8.16
+  - A.8.15
+- id: PCIDSS-11.6.1
+  title: Payment page change and tamper detection
+  ref: 11.6.1
+  theme: 11 Test Security of Systems and Networks Regularly
+  objective: A change- and tamper-detection mechanism alerts personnel to unauthorised modification of
+    the HTTP headers and script content of payment pages as received by the consumer browser.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Mechanism description and the payment pages covered
+  - Configuration showing the evaluation frequency and the alert recipients
+  - Sample alert showing a detected change and how it was investigated
+  guidance: This is the control against client-side skimming, where the merchant's own server is unmodified.
+    Verify the mechanism inspects what the browser receives, not what the server sent.
+  maps_to:
+  - A.8.16
+  - A.8.9
+- id: PCIDSS-12.1.1
+  title: Overall information security policy established
+  ref: 12.1.1
+  theme: 12 Support Information Security with Organizational Policies and Programs
+  objective: An overall information security policy is established, published, maintained and disseminated
+    to relevant personnel as well as relevant vendors and business partners.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Information security policy with version, approver and approval date
+  - Distribution or acknowledgement record covering personnel and relevant third parties
+  - Evidence the policy is accessible to those it applies to
+  guidance: Dissemination to vendors and business partners is a specific requirement here. Keep the distribution
+    list rather than assuming publication is enough.
+  maps_to:
+  - A.5.1
+  - A.5.19
+- id: PCIDSS-12.3.1
+  title: Targeted risk analysis documented where required
+  ref: 12.3.1
+  theme: 12 Support Information Security with Organizational Policies and Programs
+  objective: For each requirement that permits flexibility in frequency or process, a targeted risk analysis
+    is documented identifying the assets protected, the threats, the contributing factors and the justification
+    for the chosen frequency.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Targeted risk analysis for each requirement where the entity set its own frequency
+  - Record showing the analysis is reviewed at least every twelve months
+  - Evidence the chosen frequency follows from the analysis rather than from precedent
+  guidance: Without this document every self-selected frequency is simply a gap. It is the single document
+    that unlocks the standard's flexibility.
+  maps_to:
+  - A.5.7
+  - A.8.8
+- id: PCIDSS-12.5.2
+  title: PCI DSS scope documented and confirmed annually
+  ref: 12.5.2
+  theme: 12 Support Information Security with Organizational Policies and Programs
+  objective: PCI DSS scope is documented and confirmed at least once every twelve months and upon significant
+    change, covering all data flows, acceptance channels and locations where account data is stored, processed
+    and transmitted.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Scope definition document with the confirmation date and the confirmer
+  - Data-flow diagrams updated per the requirement
+  - Record of the last scope confirmation, and of any triggered by a significant change
+  guidance: Scope confirmation is the entity's own annual obligation and is separate from the assessor's
+    scoping. Keep the signed confirmation.
+  maps_to:
+  - A.5.9
+  - A.5.31
+- id: PCIDSS-12.6.1
+  title: Formal security awareness programme
+  ref: 12.6.1
+  theme: 12 Support Information Security with Organizational Policies and Programs
+  objective: A formal security awareness programme makes all personnel aware of the information security
+    policy and procedures and of their role in protecting cardholder data.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Awareness programme description with content, frequency and audience
+  - Completion records per person for the last cycle
+  - Evidence new starters complete awareness training during onboarding
+  guidance: A formal programme has a schedule and records. Content without completion records is a communication,
+    not a programme.
+  maps_to:
+  - A.6.3
+- id: PCIDSS-12.10.1
+  title: Incident response plan ready to activate
+  ref: 12.10.1
+  theme: 12 Support Information Security with Organizational Policies and Programs
+  objective: An incident response plan exists and is ready to activate for a suspected or confirmed security
+    incident, covering roles, communication and contact strategies including payment brand and acquirer
+    notification, containment procedures and business recovery.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Incident response plan covering roles, contacts, containment and notification
+  - Record of the last plan activation or test, with participants
+  - Contact list including payment brands and acquirer, current and verified
+  guidance: Payment brand and acquirer notification is specific to this standard and frequently omitted.
+    Verify the contact details are current, not just present.
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.29
+catalogue_type: curated
+category: financial
+region: us
+jurisdiction: PCI Security Standards Council

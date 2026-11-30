@@ -1,0 +1,19 @@
+id: nis2-implementing-regulation-2024-2690
+name: Commission Implementing Regulation (EU) 2024/2690 - NIS 2 technical and methodological requirements
+version: '2024'
+locale: en
+authority: European Commission
+source_url: https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj
+description: Implementing regulation setting the technical and methodological requirements for digital
+  infrastructure, ICT service management and certain digital providers under NIS 2. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: security
+region: eu
+catalogue_type: reference
+sector: critical infrastructure
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Commission

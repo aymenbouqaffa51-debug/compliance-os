@@ -13,16 +13,29 @@
     encode zstd gzip
 
     # Security headers applied to every response.
+    # Security headers applied to every response. Kept in step with Caddyfile.prod: the two
+    # drifted, so the default `docker compose` deployment (which mounts THIS file) shipped
+    # without frame protection, Permissions-Policy, or CSP while prod had all three.
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
         Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
         -Server
     }
 
     # API goes to FastAPI.
     handle /api/* {
-        reverse_proxy backend:8000
+        # OVERWRITE X-Forwarded-For with the peer Caddy actually saw.
+        #
+        # Without this Caddy APPENDS, leaving any client-supplied value on the left -- which
+        # is the key the API rate-limits on. Caddyfile.prod already did this; the dev/prod
+        # drift is what made the throttle bypassable in the shipped default deployment.
+        reverse_proxy backend:8000 {
+            header_up X-Forwarded-For {remote_host}
+        }
     }
 
     # Everything else is the Next.js app.

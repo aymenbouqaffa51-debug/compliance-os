@@ -1,0 +1,97 @@
+id: fedramp-20x
+name: FedRAMP 20x — autorisation automatisée
+version: 20x
+locale: en
+authority: FedRAMP — General Services Administration
+source_url: https://www.fedramp.gov/
+description: Voie d'autorisation automatisée de FedRAMP, fondée sur la validation continue par code et
+  la télémétrie machine plutôt que sur un paquet documentaire annuel. La sélection couvre les exigences
+  de machine-readability et de validation continue propres à ce programme.
+disclaimer: Programme en évolution. Ce fichier reformule les principes publiés ; les exigences définitives
+  de l'autorisation relèvent du programme FedRAMP.
+controls:
+- id: F20-KSI-1
+  title: Indicateurs clés de sécurité fournis par machine
+  ref: F20-KSI-1
+  theme: KSI — Key Security Indicators
+  objective: Les indicateurs de sécurité sont produits et exposés sous forme lisible par machine, avec
+    une fraîcheur de données définie et une source traçable pour chaque valeur.
+  weight: 5.0
+  evidence:
+  - Spécification de l'export des KSI
+  - Preuve de fraîcheur et de traçabilité des données
+  maps_to:
+  - A.8.16
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: F20-CONT
+  title: Validation continue par télémétrie
+  ref: F20-CONT
+  theme: Continuous validation
+  objective: La conformité est validée en continu par télémétrie automatisée plutôt que par une collecte
+    manuelle annuelle, avec des contrôles rejoués à intervalle défini et des écarts détectés automatiquement.
+  weight: 5.0
+  evidence:
+  - Pipeline de validation continue
+  - Historique des résultats par contrôle
+  - Alerte sur dérive
+  maps_to:
+  - A.8.16
+  - A.8.9
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: F20-EVID
+  title: Preuves exploitables par machine
+  ref: F20-EVID
+  theme: Evidence automation
+  objective: Chaque contrôle produit une preuve structurée et exploitable automatiquement, sans intervention
+    humaine dans la collecte, et la preuve est versionnée avec le contrôle qu'elle couvre.
+  weight: 4.5
+  evidence:
+  - Schéma de preuve structuré
+  - Preuve de collecte automatique
+  - Lien versionné preuve vers contrôle
+  maps_to:
+  - A.5.36
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: F20-REM
+  title: Remédiation suivie jusqu'à la fermeture
+  ref: F20-REM
+  theme: POA&M automation
+  objective: Les écarts génèrent automatiquement une entrée de plan d'action avec responsable et échéance,
+    et la fermeture n'est acceptée qu'après une nouvelle validation automatisée réussie.
+  weight: 4.5
+  evidence:
+  - Plan d'action généré automatiquement
+  - Preuve de re-validation avant fermeture
+  maps_to:
+  - A.8.8
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: F20-DOC
+  title: Documentation minimale et à jour
+  ref: F20-DOC
+  theme: Documentation as code
+  objective: La documentation d'autorisation est maintenue en configuration versionnée et reste synchronisée
+    avec l'état réel du système, avec une revue déclenchée par tout changement d'architecture.
+  weight: 4.0
+  evidence:
+  - Dépôt de documentation versionné
+  - Preuve de synchronisation avec l'état du système
+  maps_to:
+  - A.5.37
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+granularity: requirement
+category: government
+coverage_note: Exigences de validation continue et d'automatisation. Les contrôles NIST 800-53 sous-jacents
+  restent référencés via FedRAMP Rev 5.
+catalogue_type: curated
+region: us
+jurisdiction: GSA / FedRAMP PMO (United States)

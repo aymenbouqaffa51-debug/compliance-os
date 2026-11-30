@@ -1,0 +1,19 @@
+id: indonesia-pdpa
+name: Indonesia Law No. 27 of 2022 on Personal Data Protection
+version: '2022'
+locale: en
+authority: Republic of Indonesia
+source_url: https://peraturan.bpk.go.id/
+description: Indonesian personal data protection law in force since October 2024, covering controller
+  and processor duties, data subject rights and transfer. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: apac
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Republic of Indonesia

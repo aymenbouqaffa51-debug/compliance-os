@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: form-action-cleartext-http
+info:
+  name: Form posts over cleartext HTTP
+  severity: high
+  category: configuration
+  description: A form on the page posts to an http:// action. An HTTPS page that posts to plain HTTP
+    downgrades the request, so credentials and session cookies travel in clear text even though the
+    page loaded securely. Detected from the response body only; nothing is submitted.
+  tags:
+  - tls
+  - forms
+  - mixed-content
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: action="http://[^"\s]+"
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Point every form action at https:// (or a relative path), then force HTTPS with HSTS
+  so a later edit cannot silently reintroduce a cleartext post.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

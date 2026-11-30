@@ -1,0 +1,19 @@
+id: morocco-cloud-provider-qualification-2025
+name: Morocco DGSSI Cloud Provider Qualification Requirements
+version: '2025'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/referentiel-des-exigences-de-qualification-des-prestataires-de-services-cloud/
+description: Official Moroccan qualification requirements for cloud service providers under Decree 2-24-921
+  and Order 3-17-25. Reference entry only.
+disclaimer: Reference catalogue entry only. This release does not include the complete normative requirements
+  or determine whether a provider qualifies under the Moroccan regime. Consult DGSSI publications and
+  qualified legal advisers.
+controls: []
+category: cloud
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: cloud
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

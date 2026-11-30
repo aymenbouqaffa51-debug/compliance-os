@@ -1,0 +1,19 @@
+id: saudi-nca-otcc-1-2022
+name: Saudi NCA Operational Technology Cybersecurity Controls OTCC-1:2022
+version: '2022'
+locale: en
+authority: National Cybersecurity Authority - Kingdom of Saudi Arabia
+source_url: https://nca.gov.sa/en/regulatory-documents/
+description: Controls for operational technology environments in Saudi entities, extending ECC expectations
+  to industrial control systems. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: industrial
+region: mena
+catalogue_type: reference
+sector: industrial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: National Cybersecurity Authority - Kingdom of Saudi Arabia

@@ -1,0 +1,84 @@
+# HRIS checks: screening, awareness training and offboarding timeliness.
+#
+# These read the HR system (BambooHR / Rippling / a generic read-only HR API) and turn
+# employment records into control evidence. The distinction that matters: a wiki checklist
+# proves intent, an employee record proves it happened.
+#
+# Offboarding is measured in HOURS, not days, because the control is "access revoked within
+# 24h of the end date" and a day-granularity check cannot see a 30-hour gap.
+#
+# Every field is optional: no HRIS means UNKNOWN, never a pass.
+
+source: hris
+collector: collect_hris
+
+checks:
+  - id: HRS-01
+    cadence_days: 7
+    title: "Every active employee completed a background check before starting"
+    field: screening.all_checked_before_start
+    operator: is_true
+    value: null
+    severity: high
+    controls: [A.6.1, A.6.2]
+    maps_to: [MA05-20-10, CC6.2]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      Screening after the first day is not screening; the person already had access. The
+      check compares the completion date to the start date, so a check marked "done" but
+      recorded after joining still fails.
+    remediation: >
+      Make the background check a pre-start gate in the HR workflow. Do not issue accounts
+      until the result is recorded.
+
+  - id: HRS-02
+    cadence_days: 7
+    title: "All active staff have current security awareness training (12 months)"
+    field: training.all_current
+    operator: is_true
+    value: null
+    severity: medium
+    controls: [A.6.3]
+    maps_to: [MA05-20-11, CC1.4]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      "Assigned" is not "completed". This reads the completion timestamp, so an enrolment
+      with no completion date counts as stale.
+    remediation: >
+      Re-certify annually, with a 30-day grace window and escalation to the line manager.
+      Report completion by team so a gap is attributed, not averaged away.
+
+  - id: HRS-03
+    cadence_days: 7
+    title: "Access is revoked within 24 hours of the end date"
+    field: offboarding.all_within_24h
+    operator: is_true
+    value: null
+    severity: high
+    controls: [A.6.5, A.8.7]
+    maps_to: [MA05-20-11, CC6.2]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      A leaver whose account stays active is the single most cited access-control finding in
+      SOC 2 reports. This measures the actual revocation timestamp against the end date in
+      hours, including leavers never revoked at all.
+    remediation: >
+      Automate offboarding from the HR termination event: disable the identity, revoke
+      tokens, and record the timestamp. Alert if revocation is not confirmed within 24h.
+
+  - id: HRS-04
+    cadence_days: 30
+    title: "Offboarding is timely for every leaver in the period"
+    field: offboarding.late_count
+    operator: eq
+    value: 0
+    severity: medium
+    controls: [A.6.5]
+    maps_to: [MA05-20-11, CC6.2]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      HRS-03 answers "is the fleet clean today"; this answers "did we miss anyone this
+      period", which is what a Type II observation window samples.
+    remediation: >
+      Keep the revocation event in the HR record itself, not in a spreadsheet, so the window
+      can be sampled directly.

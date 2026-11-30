@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: elasticsearch-cat-indices
+info:
+  name: Elasticsearch index list exposed
+  severity: high
+  category: panel
+  description: The index listing is readable without authentication. Index names disclose the data
+    model, and the documents behind them are normally readable too.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /_cat/indices
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^(green|yellow|red)\s+\S+
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable authentication on the Elasticsearch REST API and restrict it to the application
+  network.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

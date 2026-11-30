@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: subdomain-takeover-heroku
+info:
+  name: 'Subdomain takeover fingerprint: Heroku'
+  severity: high
+  category: configuration
+  description: The hostname points at Heroku but the app no longer exists. Any Heroku account can
+    create an app with that name and inherit the hostname.
+  tags:
+  - takeover
+  - dns
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 404
+  - kind: body_contains
+    value: No such app
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Remove the CNAME or re-create the Heroku app name, and keep the name reserved. Then audit
+  every CNAME in the zone for the same pattern.
+references:
+- https://owasp.org/www-community/attacks/Subdomain_takeover
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

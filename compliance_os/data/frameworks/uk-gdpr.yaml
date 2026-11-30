@@ -1,0 +1,210 @@
+id: uk-gdpr
+name: UK GDPR and Data Protection Act 2018 (article-level selection)
+version: '2021'
+locale: en
+authority: UK Information Commissioner's Office
+source_url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/
+description: Article-level selection of the UK GDPR as read with the Data Protection Act 2018, covering
+  the principles, lawful basis, transparency, data subject rights, accountability, security, breach notification,
+  impact assessment and transfer.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: UKGDPR-Art5
+  title: Principles relating to processing
+  ref: Article 5
+  theme: Principles
+  objective: Personal data is processed lawfully, fairly and transparently for specified purposes, limited
+    to what is necessary, kept accurate, retained no longer than needed and kept secure, with the controller
+    able to demonstrate it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data protection policy expressing each principle in operational terms
+  - Completed principle-by-principle self-assessment for the processing reviewed
+  - Worked examples of a purpose-limitation and a minimisation decision
+  maps_to:
+  - A.5.34
+  - A.5.33
+  - A.8.11
+- id: UKGDPR-Art6
+  title: Lawfulness of processing
+  ref: Article 6
+  theme: Lawful basis
+  objective: Each processing activity has an identified lawful basis under UK GDPR, recorded for that
+    activity and able to be substantiated if challenged.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Record of processing activities with the basis per activity
+  - Supporting evidence for the basis, such as a contract clause or consent record
+  - Note on the additional condition where special category data is involved
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: UKGDPR-Art13
+  title: Information provided where data is collected from the subject
+  ref: Article 13
+  theme: Transparency
+  objective: Where personal data is collected directly from the individual, the required information is
+    provided at the point of collection in concise and intelligible terms.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Layered notice shown at each collection point
+  - Map of collection points to the notice displayed
+  - Full notice covering identity, purposes, basis, recipients, retention and rights
+  maps_to:
+  - A.5.34
+- id: UKGDPR-Art15
+  title: Right of access
+  ref: Article 15
+  theme: Data subject rights
+  objective: An individual can obtain confirmation of whether their data is processed and a copy of it,
+    with the required supplementary information, within the statutory period.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Access request procedure with the deadline stated
+  - Request log showing receipt and response dates
+  - Redaction procedure where third-party data is involved
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: UKGDPR-Art24
+  title: Responsibility of the controller
+  ref: Article 24
+  theme: Accountability
+  objective: The controller implements appropriate technical and organisational measures and can demonstrate
+    that the processing complies, proportionate to the risk.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Accountability statement naming the measures and the owner
+  - Evidence the measures operate, not merely that they are documented
+  - Review of the measures after a material change
+  maps_to:
+  - A.5.1
+  - A.5.36
+- id: UKGDPR-Art25
+  title: Data protection by design and by default
+  ref: Article 25
+  theme: Accountability
+  objective: Data protection is built into new processing at design stage, and the default settings restrict
+    collection and access to what the purpose requires.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Design review record for a recent system or feature
+  - Default configuration showing what is collected and who can see it
+  - Evidence a design decision was changed for data protection reasons
+  maps_to:
+  - A.5.34
+  - A.8.27
+- id: UKGDPR-Art28
+  title: Processor obligations
+  ref: Article 28
+  theme: Processors
+  objective: Every processor is engaged under a written contract with the required terms, and the chain
+    of sub-processors is known and authorised.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Processor contract containing the Article 28 terms
+  - Processor inventory with the sub-processor chain
+  - Evidence of authorisation for a sub-processor change
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - MA09-08-03
+- id: UKGDPR-Art30
+  title: Records of processing activities
+  ref: Article 30
+  theme: Accountability
+  objective: A record of processing activities is maintained, kept current and covers the fields the Article
+    requires, including transfers and retention.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Record of processing activities in its current form
+  - Change log showing how it is kept current
+  - Reconciliation against the systems actually in use
+  maps_to:
+  - A.5.34
+  - A.5.9
+  - MA09-08-12
+- id: UKGDPR-Art32
+  title: Security of processing
+  ref: Article 32
+  theme: Security
+  objective: Technical and organisational measures appropriate to the risk cover confidentiality, integrity,
+    availability and resilience, with a process for testing their effectiveness.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Risk assessment that sets the measure selection
+  - Evidence the measures operate, such as configuration or test results
+  - Result of the most recent effectiveness test
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.8.13
+  - MA09-08-06
+- id: UKGDPR-Art33
+  title: Notification of a personal data breach to the Commissioner
+  ref: Article 33
+  theme: Breach
+  objective: A personal data breach is notified to the Information Commissioner without undue delay and,
+    where feasible, within 72 hours of awareness, with the required content.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Breach response procedure with the 72-hour clock described
+  - Breach register showing awareness and notification times
+  - Template covering the content the Article requires
+  maps_to:
+  - A.5.25
+  - A.5.26
+  - MA05-20-07
+- id: UKGDPR-Art35
+  title: Data protection impact assessment
+  ref: Article 35
+  theme: Impact assessment
+  objective: Processing likely to result in a high risk is assessed before it begins, and the assessment
+    identifies the risk, the mitigations and the residual position.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Impact assessment for a recent high-risk processing activity
+  - Evidence it was completed before processing started
+  - Record of the decision taken on the residual risk
+  maps_to:
+  - A.5.34
+  - A.5.8
+- id: UKGDPR-Art44
+  title: General principle for transfers outside the UK
+  ref: Article 44
+  theme: Transfers
+  objective: Personal data leaving the UK relies on a documented transfer mechanism, and the mechanism
+    is reviewed when the destination or the law governing it changes.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer map naming destination and mechanism per flow
+  - Copy of the instrument relied on, such as an adequacy finding or transfer agreement
+  - Record of the last review of the transfer position
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+category: privacy
+region: eu
+catalogue_type: curated
+sector: privacy
+granularity: article (12 articles and Data Protection Act 2018 provisions)
+coverage_note: The UK GDPR applies as domestic law and is read with the Data Protection Act 2018. This
+  selection keeps twelve articles that create an operational duty; it is not the Regulation text and does
+  not reproduce ICO guidance.
+jurisdiction: United Kingdom (Data Protection Act 2018)

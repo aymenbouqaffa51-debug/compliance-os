@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: kubelet-pods-exposed
+info:
+  name: Kubelet /pods unauthenticated
+  severity: high
+  category: panel
+  description: The kubelet read-only endpoint lists pods without authentication. It reveals workload
+    names, namespaces, images and node placement.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /pods
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"PodList"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Set --anonymous-auth=false on the kubelet and restrict port 10255/10250 to the control
+  plane.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,172 @@
+id: australia-privacy-act-apps
+name: Australia Privacy Act 1988 and Australian Privacy Principles - APP-level selection
+version: '1988'
+locale: en
+authority: Office of the Australian Information Commissioner
+source_url: https://www.oaic.gov.au/privacy/australian-privacy-principles
+description: APP-level selection from the Australian Privacy Principles, covering open and transparent
+  management, anonymity, collection, notification, use and disclosure, security, access and correction.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: APP1
+  title: Open and transparent management of personal information
+  ref: APP 1
+  theme: APP 1 - Governance
+  objective: A clearly expressed privacy policy is available free of charge, describes the kinds of information
+    held, the purposes and the complaint route, and reflects actual practice.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Published privacy policy and where it is available
+  - Statement of how the policy is kept current
+  - Evidence the policy matches observed practice
+  maps_to:
+  - A.5.1
+  - A.5.34
+- id: APP2
+  title: Anonymity and pseudonymity
+  ref: APP 2
+  theme: APP 2 - Identity
+  objective: Individuals have the option of not identifying themselves, or of using a pseudonym, where
+    that is lawful and practicable.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Statement of the transactions where anonymity is available
+  - Evidence the anonymous route works for a recent transaction
+  - Reason recorded where anonymity is not practicable
+  maps_to:
+  - A.5.34
+- id: APP3
+  title: Collection of solicited personal information
+  ref: APP 3
+  theme: APP 3 - Collection
+  objective: Solicited personal information is collected only where reasonably necessary for the entity's
+    functions, and sensitive information only with the additional ground the APP requires.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Statement of the information reasonably necessary per function
+  - Consent record where sensitive information is collected
+  - Evidence collection stopped at the necessary fields
+  maps_to:
+  - A.5.34
+  - A.5.9
+- id: APP4
+  title: Dealing with unsolicited personal information
+  ref: APP 4
+  theme: APP 4 - Unsolicited information
+  objective: Unsolicited personal information is assessed against the necessity test, and destroyed or
+    de-identified when it would not have been permitted to be collected.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Procedure for handling unsolicited information
+  - Log of unsolicited information received and the decision taken
+  - Evidence of destruction or de-identification performed
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: APP5
+  title: Notification of the collection of personal information
+  ref: APP 5
+  theme: APP 5 - Notification
+  objective: At or before collection the individual is notified of the matters the APP lists, including
+    the purposes, the recipients and any overseas recipient.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notification shown at the point of collection
+  - Statement of the overseas recipients or categories disclosed
+  - Evidence the notification was given before collection
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: APP6
+  title: Use or disclosure of personal information
+  ref: APP 6
+  theme: APP 6 - Use and disclosure
+  objective: Personal information collected for one purpose is used or disclosed for another only where
+    an exception applies, such as consent or a related secondary purpose the individual expects.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Register of secondary uses with the exception relied on
+  - Consent record where consent is the exception
+  - Assessment of the individual's reasonable expectation for a secondary use
+  maps_to:
+  - A.5.34
+- id: APP8
+  title: Cross-border disclosure of personal information
+  ref: APP 8
+  theme: APP 8 - Cross-border
+  objective: Before personal information is disclosed overseas, the entity takes reasonable steps to ensure
+    the recipient complies with the APPs, and records that assessment.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer register naming recipient country and the assessment made
+  - Contract or arrangement binding the overseas recipient
+  - Record of the last review of the arrangement
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+- id: APP10
+  title: Quality of personal information
+  ref: APP 10
+  theme: APP 10 - Quality
+  objective: Personal information is accurate, up to date, complete and relevant having regard to the
+    purpose for which it is held.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Data quality procedure tied to the purpose
+  - Correction evidence for a recent case
+  - Reconciliation against the source system
+  maps_to:
+  - A.5.34
+- id: APP11
+  title: Security of personal information
+  ref: APP 11
+  theme: APP 11 - Security
+  objective: Reasonable steps protect personal information from misuse, interference, loss and unauthorised
+    access, and it is destroyed or de-identified when no longer needed.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Security measure inventory with the risk rationale
+  - Evidence the measures operate in practice
+  - Destruction or de-identification evidence for data past its retention
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.8.10
+  - MA09-08-06
+- id: APP12
+  title: Access to personal information
+  ref: APP 12
+  theme: APP 12 - Access
+  objective: An individual can access the personal information held about them, on request and within
+    the statutory period, with the grounds for refusal explained.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Access request procedure with the timeframe
+  - Request log showing receipt and response dates
+  - Refusal template naming the statutory ground
+  maps_to:
+  - A.5.34
+  - A.5.33
+category: privacy
+region: apac
+catalogue_type: curated
+sector: privacy
+granularity: principle (10 of the 13 Australian Privacy Principles)
+coverage_note: The Privacy Act is being reformed in stages, so the current commencement position should
+  be checked. This selection keeps ten of the thirteen Australian Privacy Principles; it is not the Act's
+  text and does not reproduce the Commissioner's guidance.
+jurisdiction: Office of the Australian Information Commissioner

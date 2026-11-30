@@ -18,17 +18,18 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-from compliance_os.safe_eval import ConditionError, evaluate as safe_evaluate
 from compliance_os.models import (
+    STATE_LABEL,
     STATE_NOT_APPLICABLE,
     STATE_NOT_ASSESSED,
     STATE_SCORE,
-    STATE_LABEL,
+    Assessment,
+    Client,
     Control,
     Framework,
-    Client,
-    Assessment,
 )
+from compliance_os.safe_eval import ConditionError
+from compliance_os.safe_eval import evaluate as safe_evaluate
 
 __all__ = [
     "ConditionError",
@@ -50,7 +51,13 @@ def _client_ns(client: Client) -> Dict[str, Any]:
         )
     except Exception:
         data["headcount_num"] = 0
-    data["transfers_abroad"] = bool(client.export_markets)
+    # A transfer exists if the client says so explicitly OR if it lists an export
+    # market. Explicit wins: a client can transfer data to a processor in another
+    # jurisdiction without selling into that market, which is exactly the case
+    # GDPR chapter V and Loi 09-08 art.5 exist to catch.
+    data["transfers_abroad"] = bool(
+        getattr(client, "transfers_abroad", False) or client.export_markets
+    )
     return data
 
 
@@ -157,10 +164,24 @@ def score(fw: Framework, client: Client, assessment: Assessment) -> Score:
 
 
 def readiness_verdict(pct: float) -> str:
+    """The four readiness bands, in commercial product language.
+
+    These strings are wire values: they appear in `/api/readiness`, in
+    `/api/clients/{id}/score`, in the agent's citations and in the exported audit
+    report. The lowest band used to be "early stage", which reads like a
+    prototype caveat rather than a posture statement — a buyer evaluating this
+    against Vanta or Drata should see "Initial Posture", and the French report
+    already said "Phase initiale". The band thresholds are unchanged; only the
+    label moved, so no historical score changes meaning.
+
+    The three higher bands stay: "audit-ready" is a readiness claim (never a
+    certification claim, see the report disclaimer), "near-ready" and "material
+    gaps" are both plain English an auditor reads without translation.
+    """
     if pct >= 90:
         return "audit-ready"
     if pct >= 70:
         return "near-ready"
     if pct >= 40:
         return "material gaps"
-    return "early stage"
+    return "initial posture"

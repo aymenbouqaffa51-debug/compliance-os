@@ -1,0 +1,175 @@
+id: 23-nycrr-500
+name: 23 NYCRR 500 — New York Department of Financial Services
+version: Part 500 (2023 amendment)
+locale: en
+authority: New York State Department of Financial Services
+source_url: https://www.dfs.ny.gov/industry_guidance/cybersecurity
+description: 'Exigences de cybersécurité pour les entités financières sous supervision de l''État de New
+  York : programme de cybersécurité, politique de sécurité, contrôle d''accès, plan de réponse, notification,
+  formation et surveillance des prestataires tiers.'
+disclaimer: Ce fichier reformule les sections applicables pour la préparation et ne reproduit pas le texte
+  réglementaire. La certification de conformité est déposée par un dirigeant auprès du régulateur.
+controls:
+- id: NY500-02
+  title: Programme de cybersécurité
+  ref: NY500-02
+  theme: § 500.2 — Programme
+  objective: Un programme de cybersécurité écrit est maintenu, approuvé par la direction, avec des politiques,
+    des procédures, des contrôles et une revue annuelle de son efficacité.
+  weight: 4.5
+  evidence:
+  - Programme de cybersécurité approuvé
+  - Preuve de revue annuelle
+  - Comptes rendus de reporting au conseil
+  maps_to:
+  - A.5.1
+  - A.5.36
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-03
+  title: Politique de sécurité de l'information
+  ref: NY500-03
+  theme: § 500.3 — Politique
+  objective: Une politique de sécurité est approuvée et communiquée, elle définit les responsabilités
+    et elle est revue au moins annuellement et après tout changement significatif.
+  weight: 4.0
+  evidence:
+  - Politique approuvée et datée
+  - Preuve de diffusion au personnel
+  - Historique des revues
+  maps_to:
+  - A.5.1
+  - A.5.37
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-04
+  title: Gestion du risque et classification des données
+  ref: NY500-04
+  theme: § 500.9, § 500.12 — Risque
+  objective: Le risque est évalué périodiquement et la classification des données est appliquée, avec
+    des exigences de protection proportionnées à la sensibilité.
+  weight: 4.0
+  evidence:
+  - Rapport d'évaluation de risque
+  - Schéma de classification appliqué
+  - Contrôles proportionnés par catégorie
+  maps_to:
+  - A.5.8
+  - A.5.12
+  - MA05-20-02
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-05
+  title: Contrôle d'accès et authentification
+  ref: NY500-05
+  theme: § 500.7 — Accès
+  objective: L'accès est limité par des politiques écrites, avec MFA sur les accès externes et privilégiés,
+    comptes nominatifs et revue périodique des habilitations.
+  weight: 4.5
+  evidence:
+  - Politique de contrôle d'accès
+  - Configuration MFA
+  - Preuve de revue des habilitations
+  maps_to:
+  - A.5.15
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-06
+  title: Journalisation et détection
+  ref: NY500-06
+  theme: § 500.6 — Surveillance
+  objective: Les événements de sécurité sont journalisés, conservés trois ans (dont un an accessible),
+    protégés, et détectés par des mécanismes de surveillance continus.
+  weight: 4.5
+  evidence:
+  - Politique de journalisation avec durée de conservation
+  - Preuve de conservation 3 ans
+  - Configuration de surveillance et d'alerte
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-08
+  title: Plan de réponse aux incidents
+  ref: NY500-08
+  theme: § 500.16 — Réponse
+  objective: Un plan de réponse aux incidents écrit couvre les rôles, la communication, l'atténuation
+    et le rétablissement, et il est exercé au moins annuellement.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents
+  - Preuve d'exercice annuel
+  - Matrice d'escalade et contacts
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-17
+  title: Notification d'événement de cybersécurité
+  ref: NY500-17
+  theme: § 500.17 — Notification
+  objective: Les violations et événements de cybersécurité notifiables sont signalés au superviseur dans
+    les 72 heures, avec les informations requises et une coordination avec les autorités.
+  weight: 5.0
+  evidence:
+  - Procédure de notification dans les 72 heures
+  - Modèle de notification
+  - Registre des notifications déposées
+  maps_to:
+  - A.5.5
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-14
+  title: Surveillance des prestataires tiers
+  ref: NY500-14
+  theme: § 500.11 — Tiers
+  objective: 'Une politique de sécurité des tiers est appliquée selon le risque, et la quarantaine n''est
+    pas l''unique réponse : l''accès tiers est encadré, évalué et révoqué au terme de la relation.'
+  weight: 4.0
+  evidence:
+  - Politique de sécurité des tiers
+  - Évaluations de risque par prestataire
+  - Preuve de révocation d'accès en fin de relation
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+- id: NY500-18
+  title: Formation de sensibilisation
+  ref: NY500-18
+  theme: N/A — Bonne pratique
+  objective: Le personnel reçoit une formation de sensibilisation à la cybersécurité au moins annuellement,
+    avec un suivi de réalisation et un contenu actualisé selon les menaces.
+  weight: 3.0
+  evidence:
+  - Programme de formation annuel
+  - Taux de réalisation
+  - Preuve d'actualisation du contenu
+  maps_to:
+  - A.6.3
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres supervisees par l'Etat de New York.
+granularity: section
+category: financial
+catalogue_type: curated
+jurisdiction: New York State Department of Financial Services
+region: us

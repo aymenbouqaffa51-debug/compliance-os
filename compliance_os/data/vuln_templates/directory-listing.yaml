@@ -1,0 +1,35 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: directory-listing
+info:
+  name: Directory listing enabled
+  severity: medium
+  category: configuration
+  description: The server returns an auto-generated index for this path. Directory contents -- backups,
+    editor files and archives -- become enumerable without guessing names.
+  tags:
+  - misconfiguration
+  - listing
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: Index of /
+  - kind: regex
+    value: '<title>Index of '
+  - kind: header
+    name: content-type
+    value: text/html
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Disable auto-indexing (Options -Indexes on Apache, autoindex off on nginx) and serve
+  an explicit index file.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: elasticsearch-cluster-health
+info:
+  name: Elasticsearch cluster health exposed
+  severity: medium
+  category: panel
+  description: The Elasticsearch cluster health API answers without authentication, confirming an
+    unauthenticated search backend. Index data is usually reachable next.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /_cluster/health
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"cluster_name"'
+  - kind: body_contains
+    value: '"status"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable Elasticsearch security (TLS plus authentication) and never publish the HTTP port
+  to the internet.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

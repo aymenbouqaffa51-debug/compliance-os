@@ -1,0 +1,19 @@
+id: bsimm-14
+name: BSIMM14 - Building Security In Maturity Model
+version: '14'
+locale: en
+authority: Synopsys
+source_url: https://www.bsimm.com/
+description: Observation-based software security maturity model built from measured initiatives across
+  participating organisations, organised into twelve practices. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: software
+region: global
+catalogue_type: reference
+sector: software security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Synopsys

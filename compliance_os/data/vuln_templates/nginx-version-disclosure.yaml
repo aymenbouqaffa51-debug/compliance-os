@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: nginx-version-disclosure
+info:
+  name: nginx version disclosed
+  severity: low
+  category: fingerprint
+  description: The Server header discloses the nginx version, which lets an attacker match the build
+    against known nginx vulnerabilities instead of guessing.
+  tags:
+  - banner
+  - nginx
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: server
+    value: nginx/1.
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Set server_tokens off so the banner carries no version, and keep nginx patched. Suppressing
+  the banner is defence in depth, not a fix.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

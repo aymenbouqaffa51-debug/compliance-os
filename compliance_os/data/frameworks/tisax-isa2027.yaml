@@ -1,0 +1,18 @@
+id: tisax-isa2027
+name: TISAX — VDA ISA2027.1 (upcoming assessment basis)
+version: ISA2027.1 (published 2026-07-01; applies to assessments ordered from 2027)
+authority: VDA / ENX Association
+category: industrial
+region: eu
+sector: automotive supply chain
+source_url: https://portal.enx.com/en-US/TISAX/downloads/
+description: Upcoming VDA Information Security Assessment catalogue for TISAX assessments ordered from
+  1 January 2027. ISA 6 remains available for eligible assessments ordered before that date.
+disclaimer: Reference-only in this release. ISA2027.1 is not yet the assessment basis for orders placed
+  in 2026. Confirm the applicable version and scope in the ENX portal.
+coverage_note: Upcoming 2027 assessment basis; no ISA2027 control set or readiness scoring is included.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: VDA / ENX Association

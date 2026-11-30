@@ -1,0 +1,19 @@
+id: iec-62443-2-1
+name: IEC 62443-2-1 — Industrial automation security programme
+version: '2024'
+locale: en
+authority: IEC
+source_url: https://www.iec.ch/standards
+description: Security programme requirements for industrial automation and control system asset owners.
+  Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: industrial
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: IEC (international standard)

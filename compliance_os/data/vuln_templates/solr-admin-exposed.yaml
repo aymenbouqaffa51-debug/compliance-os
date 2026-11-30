@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: solr-admin-exposed
+info:
+  name: Apache Solr admin API exposed
+  severity: medium
+  category: panel
+  description: The Solr system information endpoint is public. It discloses the home directory, JVM
+    details and the Solr version.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /solr/admin/info/system
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: solr_home
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable Solr authentication (BasicAuth or Kerberos) and never expose the admin path to
+  the internet.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

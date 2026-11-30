@@ -1,0 +1,156 @@
+id: cjis
+name: CJIS Security Policy — données judiciaires
+version: '6.0'
+locale: en
+authority: FBI — Criminal Justice Information Services
+source_url: https://le.fbi.gov/file-repository/cjis_security_policy_v6-0_20241227.pdf
+description: Exigences de sécurité pour les entités accédant aux informations judiciaires américaines,
+  organisées en domaines d'accès, de personnel et d'audit. La sélection couvre les domaines applicables
+  à un fournisseur technologique sous contrat.
+disclaimer: Le respect de la politique est évalué par un auditeur agréé CJIS. Ce fichier reformule les
+  domaines pour la préparation.
+controls:
+- id: CJIS-AC
+  title: Contrôle d'accès aux données judiciaires
+  ref: CJIS-AC
+  theme: AC — Access Control
+  objective: L'accès aux informations judiciaires est limité aux personnes dont la fonction l'exige, avec
+    comptes nominatifs, authentification renforcée et revue des habilitations.
+  weight: 5.0
+  evidence:
+  - Matrice des accès par fonction
+  - Preuve d'authentification renforcée
+  - Preuve de revue des habilitations
+  maps_to:
+  - A.5.15
+  - A.8.2
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-AU
+  title: Audit et journalisation
+  ref: CJIS-AU
+  theme: AU — Audit Logging
+  objective: Les accès et modifications des informations judiciaires sont journalisés, protégés et revus,
+    avec une durée de conservation d'au moins un an.
+  weight: 4.5
+  evidence:
+  - Configuration de journalisation
+  - Preuve de conservation 12 mois
+  - Preuve de revue
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-PER
+  title: Filtrage du personnel
+  ref: CJIS-PER
+  theme: PS — Personnel Security
+  objective: Le personnel autorisé fait l'objet d'un filtrage avant l'affectation et ses accès sont revus
+    à intervalle défini.
+  weight: 4.5
+  evidence:
+  - Procédure de filtrage
+  - Registre des filtrages effectués
+  - Preuve de revue des accès
+  maps_to:
+  - A.6.1
+  - A.6.2
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-INC
+  title: Gestion des incidents
+  ref: CJIS-INC
+  theme: IR — Incident Response
+  objective: Un incident impliquant des informations judiciaires est détecté, contenu et notifié à l'autorité
+    compétente dans les délais définis.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents
+  - Procédure de notification
+  - Registre des incidents
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-CRYPTO
+  title: Chiffrement et échange de données
+  ref: CJIS-CRYPTO
+  theme: SC — Data Exchange
+  objective: Les informations judiciaires sont chiffrées en transit et au repos avec des algorithmes conformes,
+    y compris pour les supports nomades.
+  weight: 5.0
+  evidence:
+  - Preuve de chiffrement en transit et au repos
+  - Configuration de chiffrement des supports nomades
+  maps_to:
+  - A.8.24
+  - A.7.9
+  - MA09-08-06
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-DEV
+  title: Sécurité du développement et configuration
+  ref: CJIS-DEV
+  theme: CM — Configuration
+  objective: Les systèmes sont durcis et les changements contrôlés, avec des exigences de sécurité intégrées
+    au développement.
+  weight: 4.0
+  evidence:
+  - Configuration durcie de référence
+  - Procédure de changement
+  - Exigences de sécurité applicative
+  maps_to:
+  - A.8.9
+  - A.8.25
+  - A.8.32
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-BCP
+  title: Continuité d'activité
+  ref: CJIS-BCP
+  theme: CP — Contingency Planning
+  objective: Un plan de continuité couvre les systèmes traitant des informations judiciaires, avec des
+    objectifs de reprise testés.
+  weight: 4.0
+  evidence:
+  - Plan de continuité
+  - Preuve de test
+  - Objectifs RTO/RPO
+  maps_to:
+  - A.5.29
+  - A.5.30
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+- id: CJIS-TRAIN
+  title: Formation à la sécurité
+  ref: CJIS-TRAIN
+  theme: AT — Training
+  objective: Le personnel autorisé reçoit une formation spécifique aux données judiciaires avant l'accès
+    et la renouvelle périodiquement.
+  weight: 3.0
+  evidence:
+  - Programme de formation CJIS
+  - Registre de complétion
+  maps_to:
+  - A.6.3
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour une entite accedant a des informations judiciaires US.
+granularity: policy-area
+category: government
+coverage_note: Domaines de politique applicables aux fournisseurs. Les cordes techniques et les dispositions
+  de sécurité fédérale ne sont pas individualisées.
+catalogue_type: curated
+region: us
+jurisdiction: US Federal Bureau of Investigation

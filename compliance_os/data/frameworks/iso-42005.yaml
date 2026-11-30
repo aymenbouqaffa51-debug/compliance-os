@@ -1,0 +1,142 @@
+id: iso-42005
+name: ISO/IEC 42005 - AI system impact assessment (process-level selection)
+version: '2025'
+locale: en
+authority: International Organization for Standardization / International Electrotechnical Commission
+source_url: https://www.iso.org/standard/44545.html
+description: Process-level selection from ISO/IEC 42005 on AI system impact assessment, covering scoping,
+  stakeholder identification, impact identification, risk evaluation, documentation and the review that
+  follows deployment.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: ISO42005-SCOPE
+  title: Define the assessment scope
+  ref: Scope
+  theme: Scope
+  objective: The assessment states which AI system, which decisions it informs, and which part of their
+    lifecycle the assessment covers.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Scope statement naming the system and the decisions informed
+  - Lifecycle stage covered and the reason for the boundary
+  - Version of the system the assessment refers to
+  maps_to:
+  - A.5.9
+  - A.5.8
+- id: ISO42005-STAKE
+  title: Identify stakeholders and affected parties
+  ref: Stakeholders
+  theme: Stakeholders
+  objective: The people and groups affected by the system's outputs are identified, including those who
+    may be affected without ever interacting with it.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Stakeholder list with the nature of their interest
+  - Evidence of consultation with at least one affected group
+  - Note on groups that could not be reached
+  maps_to:
+  - A.5.5
+  - A.5.6
+- id: ISO42005-IMPACT
+  title: Identify impacts
+  ref: Impacts
+  theme: Impacts
+  objective: Both beneficial and adverse impacts are identified, covering the dimensions the organisation
+    considers material, such as rights, safety, fairness and the environment.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Impact register with the direction and dimension of each impact
+  - Statement of the dimensions treated as material and why
+  - Evidence that adverse impacts were sought, not only beneficial ones
+  maps_to:
+  - A.5.7
+  - A.5.12
+- id: ISO42005-EVAL
+  title: Evaluate the significance of impacts
+  ref: Evaluation
+  theme: Evaluation
+  objective: Each impact is evaluated for likelihood and severity, and the evaluation method is applied
+    consistently so two assessments can be compared.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Evaluation method description
+  - Evaluated impact register for the current system version
+  - Record of the thresholds that make an impact significant
+  maps_to:
+  - A.5.8
+  - A.8.8
+- id: ISO42005-MITIG
+  title: Determine actions and mitigations
+  ref: Actions
+  theme: Mitigation
+  objective: Significant impacts have a determined action, an owner and a way to tell whether the action
+    worked, rather than a general commitment to monitor.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Action plan with owner per significant impact
+  - Indicator that shows whether the action worked
+  - Evidence a completed action was checked
+  maps_to:
+  - A.5.8
+  - A.8.32
+- id: ISO42005-DOC
+  title: Document the assessment
+  ref: Documentation
+  theme: Documentation
+  objective: The assessment is recorded so an independent reader can follow how the conclusion was reached,
+    including the assumptions it rests on.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Assessment report with method, findings and conclusion
+  - Assumptions and limitations stated explicitly
+  - Approval record for the conclusion
+  maps_to:
+  - A.5.33
+  - A.5.36
+- id: ISO42005-REVIEW
+  title: Review and update after deployment
+  ref: Review
+  theme: Review
+  objective: The assessment is revisited when the system, its data or its context changes materially,
+    and the trigger for revisiting is defined in advance.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Defined trigger list for reassessment
+  - Assessment history showing a reassessment and its cause
+  - Owner responsible for keeping it current
+  maps_to:
+  - A.8.16
+  - A.8.32
+- id: ISO42005-COMM
+  title: Communicate the outcome
+  ref: Communication
+  theme: Communication
+  objective: 'The outcome of the assessment reaches the people who need it: decision makers, operators
+    and, where appropriate, affected parties.'
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Distribution list and the form the outcome takes for each audience
+  - Evidence a communication was delivered
+  - Feedback received and how it was handled
+  maps_to:
+  - A.5.5
+  - A.5.6
+category: ai
+region: global
+catalogue_type: curated
+sector: artificial intelligence
+granularity: process step (8 steps of the impact assessment)
+coverage_note: ISO/IEC 42005 describes how to perform an AI system impact assessment rather than prescribing
+  a control catalogue. This selection keeps one control per process step; it is not a conformity claim
+  and does not reproduce the standard.
+jurisdiction: ISO/IEC (international standard)

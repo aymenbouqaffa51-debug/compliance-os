@@ -1,14 +1,55 @@
+# Runtime dependencies for the API, the worker and beat.
+#
+# Pinned exactly. A compliance product that changes a transitive parser between two
+# deploys cannot reproduce its own evidence, so an upgrade is a deliberate commit.
+
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 pydantic==2.9.2
 email-validator==2.2.0
 SQLAlchemy==2.0.35
+# psycopg 3. The SQLAlchemy dialect name is `psycopg`, so DATABASE_URL must use
+# `postgresql+psycopg://` -- NOT `+psycopg2`, which needs the psycopg2 package this
+# project does not install. docker-compose.prod.yml depends on that scheme.
 psycopg[binary]==3.2.3
 cryptography==43.0.1
 python-multipart==0.0.12
 PyYAML==6.0.2
-celery[redis]==5.4.0
 redis==5.0.8
 boto3==1.35.24
 typing-extensions==4.12.2
 alembic==1.13.3
+
+# ---- explicitly declared -------------------------------------------------------
+# These were importable in the development venv but ABSENT from this file. A container
+# built from requirements.txt alone therefore failed at runtime with
+# ModuleNotFoundError on a code path no build step exercised:
+#
+#   dnspython    DNS TXT ownership proof (asset_ownership.resolve_txt)
+#   openpyxl     XLSX questionnaire import/export
+#   google-*     GCP and Google Workspace collectors
+#   celery       the `worker` and `beat` services in docker-compose.prod.yml
+#
+# celery[redis] below installs celery too; the extras pin the transport as well.
+dnspython==2.9.2
+openpyxl==3.1.5
+google-api-python-client==2.149.0
+google-auth==2.35.0
+celery[redis]==5.4.0
+
+# ---- payments -------------------------------------------------------------------
+# Stripe SDK: checkout sessions, billing portal, and webhook signature verification.
+# Pinned exactly, like every other runtime pin, so a payment path cannot change
+# behaviour between two deploys of the same release. Purely optional at runtime: the
+# billing router degrades to "request an invoice" when STRIPE_SECRET_KEY is unset, so
+# a self-hosted deployment never imports this module.
+stripe==11.4.1
+
+# Branded PDF reports (GRC gap report, Ka3kou3 pentest report, audit binder cover).
+# Pure Python: no system libraries, no headless browser, no fontconfig dependency --
+# which matters because the VPS target must install from a slim base image.
+# License: BSD-3-Clause (see THIRD_PARTY.md).
+reportlab==5.1.2
+
+# Used by the invoice PDF regression suite to assert issuer bank details are rendered.
+pypdf==5.9.0

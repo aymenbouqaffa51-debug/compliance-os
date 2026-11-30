@@ -1,0 +1,1067 @@
+# Azure subscription checks (read-only, Reader role at subscription scope)
+#
+# One file per source: the loader inherits `source` from the file so a check cannot
+# drift from the collector that feeds it.
+#
+# Grouped as CIS Azure Foundations runs: identity and Defender for Cloud, storage,
+# Key Vault, databases, networking, then activity log and diagnostics. 36 checks.
+#
+# Every `field` is populated by `collect_azure` in `collectors_cicd.py`, and
+# `tests/test_collectors_cloud_expanded.py` asserts that against a fully-populated
+# fake subscription.
+#
+# Some Azure facts need more than the Reader role: Defender plan state needs
+# Security Reader, Key Vault key/secret expiry needs the data-plane `get`, and MFA
+# registration needs Graph `UserAuthenticationMethod.Read.All`. When one of those is
+# unavailable the collector emits `None`, which `checks.py` turns into
+# NOT_APPLICABLE -- never PASS. An under-permissioned integration therefore shows as
+# unmeasured rather than healthy.
+
+source: azure
+collector: collect_azure
+checks:
+- id: AZ-10
+  title: Microsoft Defender for Cloud is on for all required resource families
+  field: defender.missing_plans
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.16
+  - A.5.7
+  - CC7.1
+  - CSF2-DE-AE-03
+  - PCIDSS-11.4.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Defender''s per-plan pricing tiers are what turn Azure into a monitored environment: without
+    them there is no agent-based detection, no SQL anomaly detection and no container vulnerability assessment.
+    The check names the families that are missing rather than reporting a single boolean, so the remediation
+    is specific. Servers, App Service, SQL, Storage, Key Vault and Containers are the six CIS Azure 2.x
+    expects.
+
+    '
+  remediation: 'Defender for Cloud -> Environment settings -> select the subscription -> enable each missing
+    plan. Set them at a management group so a new subscription inherits the same posture.
+
+    '
+- id: AZ-11
+  title: A Defender for Cloud security contact is configured
+  field: defender.security_contact_configured
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.24
+  - A.5.25
+  - CC7.3
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'A detection with no recipient is a log entry, not an alert. The security contact is where
+    Azure sends the high-severity findings, and it is the only escalation path that survives the person
+    who set the subscription up leaving.
+
+    '
+  remediation: 'Defender for Cloud -> Environment settings -> Email notifications -> add an address that
+    is monitored by the security team, not an individual''s inbox. Use a group alias so it survives staff
+    changes.
+
+    '
+- id: AZ-12
+  title: Security alert email notifications are enabled
+  field: defender.alert_notifications_enabled
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.24
+  - A.5.25
+  - CC7.3
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Configuring the contact address and then leaving notifications off is a common half-done
+    state: the console looks complete and nothing is ever sent. This check reads the notification state
+    separately from the contact.
+
+    '
+  remediation: 'Defender for Cloud -> Email notifications -> set ''Notify about alerts with the following
+    severity'' to Medium or higher, and also enable notification for the subscription owner role.
+
+    '
+- id: AZ-13
+  title: Defender auto-provisioning of the monitoring agent is enabled
+  field: defender.auto_provisioning_enabled
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.1
+  - CC7.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Without auto-provisioning, every new virtual machine starts unmonitored until someone remembers
+    to install the agent. That is the difference between a monitoring control and a monitoring intention.
+
+    '
+  remediation: 'Defender for Cloud -> Environment settings -> Auto provisioning -> set Log Analytics agent
+    (or the Azure Monitor agent) to On for the subscription.
+
+    '
+- id: AZ-14
+  title: At least 95% of users have registered an MFA method
+  field: aad.mfa_registered_pct
+  operator: gte
+  value: 95
+  severity: high
+  controls:
+  - A.5.17
+  - A.8.5
+  - CC6.1
+  - CSF2-PR-AA-03
+  - PCIDSS-8.4.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Registration is the prerequisite for every MFA enforcement policy: a Conditional Access
+    rule that requires MFA locks out unregistered users rather than protecting them. Measuring coverage
+    is how a rollout is shown to be finished. 95% rather than 100% because service and break-glass accounts
+    are legitimately excluded, and a threshold pinned at 100 makes the check permanently red for a healthy
+    tenant.
+
+    '
+  remediation: 'Entra ID -> Protection -> Authentication methods -> User registration details, chase the
+    unregistered users, then move to an authentication strength policy that requires MFA for all users.
+
+    '
+- id: AZ-15
+  title: Every privileged subscription role holder has registered MFA
+  field: aad.privileged_users_without_mfa
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.2
+  - A.8.5
+  - CC6.1
+  - PCIDSS-8.4.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A subscription Owner without MFA is one password away from every resource in it. The collector
+    maps role assignments on the subscription to Entra registration details, so this reports principals
+    that actually hold a privileged role rather than assuming administrators are enrolled.
+
+    '
+  remediation: 'For each principal listed, register an authentication method and require it with Conditional
+    Access or PIM. Service principals have no interactive MFA and should be converted to workload identity
+    federation rather than counted as an exception forever.
+
+    '
+- id: AZ-16
+  title: Guest invitation permissions are restricted
+  field: aad.guest_invite_restricted
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.15
+  - A.5.18
+  - CC6.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'When every member can invite guests, the directory grows identities nobody vetted and nobody
+    reviews. The setting is the difference between an access review that can be completed and one that
+    cannot be scoped.
+
+    '
+  remediation: 'Entra ID -> External Identities -> External collaboration settings -> set Guest invite
+    restrictions to ''Only users assigned to specific admin roles'' or ''No one can invite'', and route
+    invitations through the Access Reviews workflow.
+
+    '
+- id: AZ-17
+  title: No legacy Classic Administrators remain
+  field: aad.classic_administrators
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - CC6.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'Classic subscription administrators are the pre-RBAC co-administrator model: they bypass
+    role assignments and Access Reviews entirely, and Azure has deprecated them. Any remaining entry is
+    an identity whose access no current process governs.
+
+    '
+  remediation: 'Subscription -> Access control (IAM) -> Classic administrators -> remove the Co-Administrators
+    and Service Administrator, having first confirmed equivalent RBAC assignments exist at subscription
+    scope.
+
+    '
+- id: AZ-40
+  title: Defender for Cloud covers every subscription resource family present
+  field: defender.plans_enabled
+  operator: len_gte
+  value: 6
+  severity: medium
+  controls:
+  - A.8.16
+  - A.5.7
+  - CC7.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 30
+  rationale: 'AZ-10 reports the required families that are missing; this reports how many are actually
+    on, so the coverage number appears in the evidence export rather than only in the failure case. A
+    client with four of six families shows as partial coverage instead of a bare boolean.
+
+    '
+  remediation: 'Enable the remaining Defender plans at the management-group scope so the coverage cannot
+    regress when a new subscription is created.
+
+    '
+- id: AZ-01
+  title: No storage account allows public blob access
+  field: storage.public_blob_accounts
+  operator: eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.12
+  - A.8.24
+  - CC6.1
+  - PCIDSS-1.4.1
+  - CSF2-PR-DS-02
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A storage account with public blob access lets anyone who guesses or discovers a blob URL
+    read its contents without authenticating. Storage accounts are where backups, exports and customer
+    uploads accumulate, and the failure is usually a single checkbox set during setup and never revisited.
+
+    '
+  remediation: 'Set allowBlobPublicAccess to false on every storage account. Where public content is genuinely
+    required, serve it from a dedicated container behind Front Door rather than leaving the account-wide
+    switch on.
+
+    '
+- id: AZ-02
+  title: All storage accounts require HTTPS
+  field: storage.https_only_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'With supportsHttpsTrafficOnly disabled, Azure will serve storage over plain HTTP and any
+    credential, token or record in flight is readable to anyone on the path. Under Loi 09-08 this is a
+    failure of the security-of-processing obligation, not merely a hardening preference.
+
+    '
+  remediation: 'Enable ''Secure transfer required'' on every storage account, then audit client configuration
+    for hard-coded http:// endpoints that will start failing.
+
+    '
+- id: AZ-18
+  title: Every storage account enforces TLS 1.2 or newer
+  field: storage.min_tls_below_12
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'HTTPS-only still permits TLS 1.0 and 1.1 unless the minimum version is raised. Those versions
+    are deprecated and are treated as a finding by every enterprise procurement review, so this is checked
+    separately from AZ-02: a client can be on HTTPS and still be negotiating a protocol that has been
+    broken for years.
+
+    '
+  remediation: 'Set minimumTlsVersion to TLS1_2 (or TLS1_3 where the platform supports it) on each storage
+    account. Test older clients first: some SDK versions fail the handshake rather than downgrading.
+
+    '
+- id: AZ-19
+  title: Blob soft delete is enabled on every storage account
+  field: storage.without_blob_soft_delete
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.13
+  - A.5.30
+  - A1.2
+  - CSF2-PR-DS-11
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Soft delete is the recovery path for an accidental or malicious delete, and it is off by
+    default on older accounts. Ransomware against object storage works by overwriting and deleting, so
+    retention of deleted blobs is what makes recovery possible without a separate backup tool.
+
+    '
+  remediation: 'Storage account -> Data protection -> enable soft delete for blobs with a retention of
+    at least 7 days (30 for customer data). Enable versioning at the same time so overwrites are recoverable
+    too.
+
+    '
+- id: AZ-20
+  title: Container soft delete is enabled on every storage account
+  field: storage.without_container_soft_delete
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.13
+  - A.5.30
+  - A1.2
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Deleting a container deletes every blob in it in one operation, and blob soft delete alone
+    does not recover the container namespace. Container soft delete is a separate setting, which is why
+    so many accounts have one and not the other.
+
+    '
+  remediation: 'Storage account -> Data protection -> enable soft delete for containers with a retention
+    matching the blobs.
+
+    '
+- id: AZ-36
+  title: Storage accounts deny traffic by default at the network layer
+  field: storage.accounts_allowing_network_access
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.3.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'allowBlobPublicAccess controls anonymous data-plane reads; the network ACL default action
+    controls whether the public endpoint answers at all. An account with defaultAction Allow accepts connections
+    from every address on the internet, so the only remaining barrier is authentication. Deny is what
+    makes private endpoint and IP-allowlist configuration meaningful.
+
+    '
+  remediation: 'Storage account -> Networking -> set ''Public network access'' to ''Enabled from selected
+    virtual networks and IP addresses'' and the firewall default action to Deny, adding the required VNet
+    subnets and management IPs.
+
+    '
+- id: AZ-21
+  title: Key Vault soft delete is enabled
+  field: keyvault.without_soft_delete
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.13
+  - A.5.30
+  - CC6.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'Deleting a vault deletes the keys that decrypt everything else. Without soft delete the
+    deletion is immediate and unrecoverable, which makes an operator mistake or a malicious deletion a
+    permanent loss of every dependent service''s data.
+
+    '
+  remediation: 'Key Vault -> Properties -> enable soft delete with the maximum retention the compliance
+    policy allows. Note that soft delete is on by default for vaults created recently, so this check mainly
+    catches older vaults.
+
+    '
+- id: AZ-22
+  title: Key Vault purge protection is enabled
+  field: keyvault.without_purge_protection
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.13
+  - A.5.30
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  cadence_days: 365
+  rationale: 'Soft delete alone is not enough: during the retention window a principal with purge permission
+    can destroy the vault permanently. Purge protection removes that ability, so the retention promise
+    actually holds against someone who wants it not to.
+
+    '
+  remediation: 'Key Vault -> Properties -> enable purge protection. It is irreversible once enabled, so
+    confirm the vault name and retention policy first.
+
+    '
+- id: AZ-23
+  title: Key Vault keys and secrets have an expiry date
+  field: keyvault.keys_without_expiry
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.24
+  - PCIDSS-3.6.1
+  - CC6.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'An object with no expiry is a credential or key that can only be replaced by a human remembering
+    to. Expiry forces rotation into the operational process instead of leaving it as an intention. Reading
+    this needs Key Vault data-plane get permission, so it resolves NOT_APPLICABLE rather than FAIL when
+    only Reader is granted.
+
+    '
+  remediation: 'Set an expiry on every enabled key and secret, aligned to the rotation interval in the
+    crypto policy. Automate renewal with a rotation policy so expiry does not become an outage.
+
+    '
+- id: AZ-38
+  title: Key Vaults use role-based access control rather than access policies
+  field: keyvault.without_rbac_authorization
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - CC6.3
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A vault using access policies grants per-object permissions directly to principals. Those
+    grants are invisible to role-assignment reviews, cannot be scoped with conditions, and are not covered
+    by PIM or Access Reviews. RBAC authorisation brings the vault into the same governance as every other
+    resource.
+
+    '
+  remediation: 'Key Vault -> Access configuration -> set Permission model to ''Azure role-based access
+    control'', assign Key Vault Secrets User / Crypto Service Encryption User as appropriate, then verify
+    clients still authenticate before removing the access policies.
+
+    '
+- id: AZ-24
+  title: Azure SQL auditing is enabled on every server
+  field: sql.servers_without_auditing
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.15
+  - A.8.16
+  - CC7.2
+  - PCIDSS-10.2.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'SQL auditing is what records who ran which statement against which table. It is the only
+    evidence available when the question is ''who read these customer records'', and it is off by default
+    on a newly created server.
+
+    '
+  remediation: 'For each server, set auditing to enabled with a Log Analytics or storage destination in
+    the log-archive subscription. Enable it at the server level so a new database inherits it.
+
+    '
+- id: AZ-25
+  title: Azure SQL threat detection is enabled on every server
+  field: sql.servers_without_threat_detection
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.16
+  - A.5.7
+  - CC7.1
+  - CSF2-DE-AE-03
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Auditing records what happened; threat detection tells you which of it was hostile. Without
+    it, an anomalous login or an injection attempt sits in the audit log until someone goes looking, which
+    in practice means after the breach is discovered some other way.
+
+    '
+  remediation: 'For each server, enable Microsoft Defender for SQL and set the security alert policy to
+    enabled with an admin email and the alert types that matter for the workload.
+
+    '
+- id: AZ-26
+  title: Azure SQL transparent data encryption is on for every database
+  field: sql.servers_without_tde
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.10
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'TDE encrypts the database, its backups and its logs at rest. Without it, a leaked .bak file
+    or a snapshot copied for testing is readable customer data, and the breach is notifiable.
+
+    '
+  remediation: 'Enable TDE on each database, with a customer-managed key in Key Vault where the client
+    needs to be able to revoke access. TDE is on by default on new databases, so check the older ones.
+
+    '
+- id: AZ-27
+  title: No Azure SQL firewall rule allows the whole internet
+  field: sql.servers_with_public_firewall
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.3.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'The ''Allow Azure services and resources to access this server'' toggle and a 0.0.0.0-255.255.255.255
+    rule are the two ways a SQL server ends up reachable from anywhere. Both are one click and both are
+    left on permanently after a debugging session.
+
+    '
+  remediation: 'Replace the open rule with the application''s outbound IPs, use private endpoints for
+    in-VPC traffic, and turn off public network access entirely where the client does not need it.
+
+    '
+- id: AZ-28
+  title: Public network access is disabled on Azure SQL servers
+  field: sql.servers_public_network_enabled
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.3.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'A firewall rule is a filter; public network access off is a boundary. With it off, the only
+    path in is a private endpoint inside the VNet, which removes the entire class of internet-facing database
+    exposure.
+
+    '
+  remediation: 'Set public network access to Disabled and create a private endpoint in the application
+    subnet. Update connection strings to the private DNS name before switching, or the application loses
+    the database.
+
+    '
+- id: AZ-29
+  title: Azure SQL servers require TLS 1.2 or newer
+  field: sql.servers_below_tls12
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'A server with minimalTlsVersion below 1.2 accepts a downgrade to a protocol that is no longer
+    considered secure. This is measured separately from storage because the setting is on the server and
+    is frequently missed when storage is hardened.
+
+    '
+  remediation: 'Set the server''s minimal TLS version to 1.2. Test the client drivers first: old ODBC
+    and JDBC versions fail rather than negotiate.
+
+    '
+- id: AZ-39
+  title: Azure SQL servers do not allow the 'Azure services' bypass
+  field: sql.servers_with_public_firewall
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.3.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'The 0.0.0.0 start-and-end rule is the ''Allow Azure services and resources to access this
+    server'' toggle. It admits any Azure tenant''s workload, not just the client''s, so it is a wider
+    grant than the console suggests. This is reported separately at medium severity as well as inside
+    AZ-27, because a client can accept a world-open rule temporarily but should not accept this one permanently.
+
+    '
+  remediation: 'Remove the 0.0.0.0-0.0.0.0 firewall rule and replace it with private endpoints for in-Azure
+    consumers. Where a managed service genuinely needs the bypass, record it as an accepted risk with
+    an owner.
+
+    '
+- id: AZ-41
+  title: The subscription has at least one readable Azure SQL server
+  field: sql.total
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  - CC6.1
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  cadence_days: 30
+  rationale: 'The SQL checks above all resolve NOT_APPLICABLE when no server is readable, which is indistinguishable
+    from a subscription with no SQL in it. This check makes the distinction visible, so ''no database
+    findings'' is never reported without saying whether there was a database to assess.
+
+    '
+  remediation: 'If SQL is genuinely not used in this subscription, mark the SQL checks not- applicable
+    for the client and record the reason. Otherwise confirm the Reader role covers Microsoft.Sql.
+
+    '
+- id: AZ-03
+  title: No network security group exposes management or database ports to the internet
+  field: network.open_management_ports
+  operator: eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.2.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'An inbound Allow rule from * to 22, 3389, 445, 1433, 3306 or 5432 puts an administrative
+    or database service on the public internet. The collector understands port ranges and multi-port rules
+    as well as single ports, because ''20-30'' catching SSH is a case a naive string comparison misses.
+
+    '
+  remediation: 'Replace the wildcard source with a bastion subnet, a VPN range, or Azure Bastion. For
+    databases, remove the public endpoint entirely and use private endpoints.
+
+    '
+- id: AZ-30
+  title: Network Watcher is present in every deployed region
+  field: network.watcher_locations_missing
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - CC7.2
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Flow logs attach to a Network Watcher, so a region with no watcher has no flow logs and
+    no connection monitoring. Azure creates one automatically in a new subscription, which is exactly
+    why it goes missing after a subscription is migrated or a region is added.
+
+    '
+  remediation: 'Network Watcher -> enable for each region the subscription deploys into, and add it to
+    the landing-zone template so a new region is covered on day one.
+
+    '
+- id: AZ-31
+  title: NSG flow logs are enabled for every network security group
+  field: network.nsgs_without_flow_logs
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - CC7.2
+  - PCIDSS-10.2.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Flow logs are how you answer which host talked to which, and they are the first thing requested
+    when a VM is suspected compromised. An NSG with no flow log is a segment of the network with no traffic
+    evidence at all.
+
+    '
+  remediation: 'For each NSG, create a flow log (version 2) to a storage account or Log Analytics workspace
+    in the log-archive subscription, with traffic analytics enabled.
+
+    '
+- id: AZ-04
+  title: Subscription inventory is readable
+  field: resources.total
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  - CC6.1
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  cadence_days: 30
+  rationale: 'Zero resources almost always means the Reader role is missing at the subscription scope,
+    not an empty subscription. The collector reports it so a permission failure is visible instead of
+    looking like a clean subscription with nothing to fix. It is info severity because it describes collection
+    health, not a security condition.
+
+    '
+  remediation: 'Assign the built-in Reader role to the app registration at subscription scope and re-run
+    the collector.
+
+    '
+- id: AZ-32
+  title: The activity log is retained for at least 365 days
+  field: activitylog.retention_days
+  operator: gte
+  value: 365
+  severity: high
+  controls:
+  - A.8.15
+  - A.5.33
+  - CC7.2
+  - PCIDSS-10.5.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The activity log is the record of every control-plane change to the subscription: who deleted
+    the vault, who opened the firewall. Azure retains it for 90 days by default, which is shorter than
+    most incident-discovery windows and far shorter than an audit needs.
+
+    '
+  remediation: 'Set the activity log retention policy to 365 days and export to a Log Analytics workspace
+    or storage account so the retention is durable, not dependent on the subscription''s own log profile.
+
+    '
+- id: AZ-33
+  title: Subscription diagnostic settings are configured
+  field: activitylog.diagnostic_settings_configured
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.15
+  - A.8.16
+  - CC7.2
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'The retention policy controls how long Azure keeps the log; diagnostic settings control
+    where a copy goes. Without a destination, a subscription deleted or a log profile reset loses the
+    history, and the client discovers this while assembling audit evidence.
+
+    '
+  remediation: 'Subscription -> Diagnostic settings -> send Administrative, Security, Alert and Policy
+    categories to a central Log Analytics workspace in the log-archive subscription.
+
+    '
+- id: AZ-34
+  title: Key Vault diagnostic settings are enabled
+  field: diagnostics.keyvaults_without_settings
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.15
+  - A.8.24
+  - CC7.2
+  - PCIDSS-10.2.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Every key and secret read is an auditable event, and it is the single most useful signal
+    when investigating a suspected credential theft. Without diagnostic settings the vault is a black
+    box that answers ''the key was used'' with no who or when.
+
+    '
+  remediation: 'For each vault, add a diagnostic setting sending AuditEvent to the central Log Analytics
+    workspace. Alert on unusual principals reading many secrets.
+
+    '
+- id: AZ-35
+  title: Network security group diagnostic settings are enabled
+  field: diagnostics.nsgs_without_settings
+  operator: len_eq
+  value: 0
+  severity: low
+  controls:
+  - A.8.15
+  - A.8.22
+  - CC7.2
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'NSG rule changes are the network change most likely to be made during an incident and the
+    least likely to be reviewed afterwards. Diagnostic settings record those changes, complementing flow
+    logs which record the traffic the rules allowed.
+
+    '
+  remediation: 'For each NSG, add a diagnostic setting sending NetworkSecurityGroupEvent and NetworkSecurityGroupRuleCounter
+    to the central workspace.
+
+    '
+- id: AZ-37
+  title: The activity log profile records write, delete and action events
+  field: activitylog.missing_categories
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.15
+  - A.5.33
+  - CC7.2
+  - PCIDSS-10.2.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'A retention policy is only meaningful for the categories the profile actually collects.
+    A profile that keeps Write and Delete but omits Action records user changes and silently drops every
+    change Azure makes on the customer''s behalf, which is exactly what a reviewer looks for when investigating
+    an unexplained configuration change.
+
+    '
+  remediation: 'Subscription -> Activity log -> Export activity log -> Diagnostic settings -> select Administrative,
+    Security, Alert, Policy and Autoscale, and confirm the log profile categories include Write, Delete
+    and Action.
+
+    '

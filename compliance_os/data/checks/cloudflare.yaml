@@ -1,0 +1,707 @@
+# Cloudflare / edge perimeter checks
+#
+# These answer the questions a security reviewer asks about the edge BEFORE any
+# credentials are discussed: is the transport modern, is the web application firewall
+# actually enforcing, and can anyone email the company's customers pretending to be
+# the company?
+#
+# Scope note, stated rather than hidden: a Cloudflare setting only matters if traffic
+# actually traverses the edge. A record that is "grey-clouded" (DNS only) bypasses every
+# setting in this file. The collector reports the zone configuration it read; whether
+# an individual hostname is proxied is a per-record question the operator must confirm
+# before treating a PASS here as describing that hostname.
+#
+# Facts that cannot be read from the zone (unclaimed CNAME targets) are None, which
+# evaluates to UNKNOWN -- never to a silent pass.
+
+source: cloudflare
+collector: collect_cloudflare
+checks:
+- id: CF-01
+  title: TLS 1.0 is disabled at the edge
+  field: tls.tls_1_0_enabled
+  operator: is_false
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'TLS 1.0 is deprecated by RFC 8996 and treated as a finding in every enterprise procurement
+    review. It also forces the edge to negotiate with clients that no longer receive security patches.
+
+    '
+  remediation: 'In the Cloudflare dashboard: SSL/TLS -> Edge Certificates -> Minimum TLS Version -> TLS
+    1.2. Cloudflare will then reject 1.0 and 1.1 handshakes instead of accepting them silently.
+
+    '
+- id: CF-02
+  title: TLS 1.1 is disabled at the edge
+  field: tls.tls_1_1_enabled
+  operator: is_false
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'TLS 1.1 has no remaining justification: every browser in support negotiates 1.2 or 1.3.
+    Leaving it on only widens the set of cipher suites an attacker can force.
+
+    '
+  remediation: 'Set Minimum TLS Version to 1.2 (which removes 1.1 as well), then confirm with openssl
+    s_client -tls1_1, which should fail the handshake.
+
+    '
+- id: CF-03
+  title: TLS 1.2 or newer is the negotiated minimum
+  field: tls.min_version
+  operator: version_gte
+  value: '1.2'
+  severity: medium
+  cadence_days: 30
+  controls:
+  - A.8.24
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  rationale: 'Read as its own fact so that a zone reporting a minimum of "1.0" fails here even if the
+    individual per-version toggles were not returned. One of the two forms will always be reported by
+    the API.
+
+    '
+  remediation: 'Raise the minimum TLS version to at least 1.2.
+
+    '
+- id: CF-04
+  title: TLS 1.3 is enabled
+  field: tls.tls_1_3_enabled
+  operator: is_true
+  severity: medium
+  cadence_days: 30
+  controls:
+  - A.8.24
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'TLS 1.3 removes obsolete primitives, encrypts more of the handshake, and completes in one
+    round trip. It is free to enable at the edge and is what a modern buyer expects to see on the certificate
+    chain.
+
+    '
+  remediation: 'SSL/TLS -> Edge Certificates -> enable TLS 1.3. Keep 1.2 enabled as the floor for older
+    clients.
+
+    '
+- id: CF-05
+  title: Always Use HTTPS is enabled
+  field: tls.always_use_https
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.24
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Without the redirect, the very first request of a session travels in cleartext and can be
+    rewritten before the browser ever sees HTTPS. On a public Wi-Fi network that is enough to inject a
+    credential-harvesting page.
+
+    '
+  remediation: 'SSL/TLS -> Edge Certificates -> Always Use HTTPS: On. Pair it with HSTS so the browser
+    stops trying plaintext at all.
+
+    '
+- id: CF-06
+  title: SSL mode is Full (Strict)
+  field: tls.ssl_mode
+  operator: eq
+  value: strict
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Flexible and Full modes encrypt the browser-to-edge leg but accept an unvalidated or plaintext
+    edge-to-origin leg. The padlock shows nothing about what happens behind it, which is exactly where
+    the data is processed.
+
+    '
+  remediation: 'SSL/TLS -> Overview -> SSL/TLS Encryption Mode -> Full (Strict). That requires a valid
+    certificate on the origin; install one (or a Cloudflare Origin CA certificate) before switching, or
+    origin requests will fail.
+
+    '
+- id: CF-07
+  title: HSTS is enabled at the edge
+  field: hsts.enabled
+  operator: is_true
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.24
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'HSTS tells the browser to refuse plaintext for this host for the whole max-age window, which
+    closes the first-request downgrade that a redirect alone leaves open.
+
+    '
+  remediation: 'SSL/TLS -> Edge Certificates -> HTTP Strict Transport Security (HSTS) -> Enable.
+
+    '
+- id: CF-08
+  title: HSTS max-age is at least one year
+  field: hsts.max_age
+  operator: gte
+  value: 31536000
+  severity: low
+  cadence_days: 90
+  controls:
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'One year is the threshold for preload eligibility. A short max-age returns most of the protection:
+    each expiry window re-opens the downgrade opportunity.
+
+    '
+  remediation: 'Raise the HSTS max-age to 31536000 seconds (one year).
+
+    '
+- id: CF-09
+  title: HSTS covers subdomains
+  field: hsts.include_subdomains
+  operator: is_true
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.20
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  rationale: 'A bare HSTS header protects only the exact host. Subdomains -- often the staging and admin
+    hosts -- stay downgradable, which is where an interception is easiest to arrange.
+
+    '
+  remediation: 'Enable includeSubDomains. Confirm every subdomain can serve HTTPS first: a subdomain that
+    only answers HTTP will become unreachable.
+
+    '
+- id: CF-10
+  title: HSTS preload is requested
+  field: hsts.preload
+  operator: is_true
+  severity: low
+  cadence_days: 365
+  controls:
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Preload ships the hostname inside the browser, so protection applies on the very first visit
+    by a user who has never seen the header. It is the only way to close the trust-on-first-use window.
+
+    '
+  remediation: 'Enable the preload flag, then submit the domain at hstspreload.org. Preload is sticky:
+    removal takes months, so be sure every subdomain is HTTPS-only.
+
+    '
+- id: CF-11
+  title: WAF Managed Ruleset is enabled
+  field: waf.managed_ruleset_enabled
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.23
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'The managed ruleset is the vendor-maintained detection for the vulnerability classes that
+    are exploited automatically within hours of disclosure. Without it the edge is a proxy, not a control.
+
+    '
+  remediation: 'Security -> WAF -> Managed rules -> deploy the Cloudflare Managed Ruleset for all traffic.
+    Start in log mode for a week, then move to block.
+
+    '
+- id: CF-12
+  title: OWASP Core Ruleset is enabled
+  field: waf.owasp_core_ruleset_enabled
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.23
+  - CC6.6
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'The OWASP Core Ruleset covers injection and traversal families that the Cloudflare-managed
+    set treats separately. Auditors recognise the name, and its absence is a routine questionnaire finding.
+
+    '
+  remediation: 'Security -> WAF -> Managed rules -> deploy the OWASP Core Ruleset. Tune false positives
+    with rule-level overrides rather than disabling the whole set.
+
+    '
+- id: CF-13
+  title: Bot Fight Mode or a bot management rule is active
+  field: bot.bot_fight_mode
+  operator: is_true
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.23
+  - CC6.6
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'Credential stuffing is automated by definition. Bot signalling is what separates a thousand
+    login attempts from a thousand login attempts from one script.
+
+    '
+  remediation: 'Security -> Bots -> enable Bot Fight Mode, or deploy Super Bot Fight Mode with "definitely
+    automated: block" once you have watched the traffic profile.
+
+    '
+- id: CF-14
+  title: Rate limiting is applied to authentication endpoints
+  field: bot.rate_limit_auth_paths_present
+  operator: is_true
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.20
+  - A.8.5
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'Server-side lockout helps, but it is per account. Rate limiting at the edge is what stops
+    one source from spraying a thousand accounts -- the attack shape that lockout counters cannot see.
+
+    '
+  remediation: 'Security -> WAF -> Rate limiting rules: add a rule for the login and token paths (for
+    example /login, /api/auth/*) with a low threshold per IP and a managed challenge or block action.
+
+    '
+- id: CF-15
+  title: DNSSEC is enabled for the zone
+  field: dns.dnssec_enabled
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.14
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Unsigned DNS answers can be forged by anyone on the path. For a company whose customers
+    reach it by name, DNS spoofing is a complete impersonation, not a nuisance.
+
+    '
+  remediation: 'DNS -> Settings -> DNSSEC -> Enable, then publish the DS record at the registrar. The
+    zone is not protected until the DS record is live in the parent zone.
+
+    '
+- id: CF-16
+  title: CAA records restrict which certificate authorities may issue
+  field: dns.caa_restricts_issuance
+  operator: is_true
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Without CAA, any of the hundreds of public CAs may issue a certificate for the domain after
+    a single mis-issued validation. CAA narrows that to the CAs you actually use. A record that authorises
+    nobody ("issue \";\"") also passes: it is stricter, not weaker.
+
+    '
+  remediation: 'Publish CAA records naming your CA and the reporting address, for example: example.com.
+    CAA 0 issue "letsencrypt.org" and example.com. CAA 0 iodef "mailto:security@example.com". Remember
+    issuewild for wildcard certificates.
+
+    '
+- id: CF-17
+  title: No CNAME points at an unclaimed provider host (subdomain takeover)
+  field: dns.dangling_records
+  operator: len_eq
+  value: 0
+  severity: critical
+  cadence_days: 30
+  controls:
+  - A.8.9
+  - A.8.20
+  - CC6.6
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'A CNAME left behind after a Pages site, bucket or Heroku app was deleted lets anyone claim
+    the target and serve content on your domain -- with a valid certificate. It is one of the cheapest
+    complete impersonations available.
+
+    '
+  remediation: 'Remove the record, or re-create the provider resource. Then add a recurring check: dangling
+    records reappear whenever a team decommissions a service and forgets its DNS entry.
+
+    '
+- id: CF-18
+  title: SPF record is published
+  field: email.spf_present
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.5.14
+  - A.8.20
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Without SPF, any host may send mail claiming to be the domain. Invoice fraud aimed at a
+    company''s own customers starts exactly there, and the customer has no way to tell the difference.
+
+    '
+  remediation: 'Publish one TXT record: v=spf1 include:<your-provider> -all. Keep it to a single record
+    -- RFC 7208 forbids multiple, and receivers treat that as a permanent error.
+
+    '
+- id: CF-19
+  title: SPF ends in a hard fail
+  field: email.spf_all_qualifier
+  operator: eq
+  value: fail
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.5.14
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: '~all (softfail) tells the receiver "probably not us", and most receivers still deliver the
+    message. Only -all instructs a rejection, which is what makes SPF an enforcement rather than a hint.
+
+    '
+  remediation: 'Once the SPF record has been stable and mail flow is confirmed, change the final mechanism
+    from ~all to -all.
+
+    '
+- id: CF-20
+  title: Exactly one SPF record is published
+  field: email.spf_multiple_records
+  operator: is_false
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.5.14
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Two SPF records are an RFC 7208 error (permerror), so receivers stop evaluating SPF entirely.
+    It usually happens after a mail-provider migration when nobody deleted the old record, and it silently
+    disables the control.
+
+    '
+  remediation: 'Merge the two records into one, keeping every include that is still needed, and delete
+    the duplicate.
+
+    '
+- id: CF-21
+  title: DKIM signing key is published
+  field: email.dkim_present
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.5.14
+  - A.8.24
+  - CC6.7
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  rationale: 'DKIM is the cryptographic proof that a message was authorised by the domain, and it is the
+    only one of the three email controls that survives forwarding intact.
+
+    '
+  remediation: 'Enable DKIM signing at the mail provider and publish the selector TXT record it generates.
+    Keep the private key at the provider; only the public key belongs in DNS.
+
+    '
+- id: CF-22
+  title: DKIM key is at least 2048 bits
+  field: email.dkim_min_key_bits
+  operator: gte
+  value: 2048
+  severity: medium
+  cadence_days: 365
+  controls:
+  - A.8.24
+  - A.5.14
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-09-08
+  rationale: 'A 1024-bit RSA key is within reach of a well-funded factoring effort and is deprecated by
+    every major provider. Key length is read from the published public key, so it is evidence rather than
+    an assertion.
+
+    '
+  remediation: 'Rotate to a 2048-bit (or larger) DKIM key at the mail provider and publish the new selector
+    before removing the old one, so in-flight mail keeps verifying.
+
+    '
+- id: CF-23
+  title: DMARC record is published
+  field: email.dmarc_present
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.5.14
+  - A.8.20
+  - CC6.7
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'DMARC is the record that makes SPF and DKIM binding: it tells the receiver what to do when
+    alignment fails. Without it, a spoofed sender domain is only "described", never rejected.
+
+    '
+  remediation: 'Publish _dmarc TXT: v=DMARC1; p=none; rua=mailto:dmarc@example.com. Monitor for a few
+    weeks, then move the policy.
+
+    '
+- id: CF-24
+  title: DMARC policy quarantines or rejects
+  field: email.dmarc_policy
+  operator: in
+  value:
+  - quarantine
+  - reject
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.5.14
+  - A.8.20
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'p=none is monitoring only. A buyer''s security team will read it as "the domain is still
+    spoofable", because it is.
+
+    '
+  remediation: 'After a period of clean aggregate reports, set p=quarantine, then p=reject. Add sp=reject
+    for subdomains once they are aligned too.
+
+    '
+- id: CF-25
+  title: DMARC reports are being collected
+  field: email.dmarc_has_rua
+  operator: is_true
+  severity: low
+  cadence_days: 90
+  controls:
+  - A.8.16
+  - A.5.14
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Moving to p=reject without report data breaks legitimate senders you forgot about -- a newsletter
+    platform, an HR system, the invoicing tool. The rua address is what makes the enforcement step safe,
+    so its absence is worth flagging separately.
+
+    '
+  remediation: 'Add rua=mailto:dmarc@yourdomain to the DMARC record and route it to a mailbox somebody
+    actually reads.
+
+    '
+- id: CF-26
+  title: No high-risk port is exposed on verified public assets
+  field: exposure.high_risk_open_ports
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'SSH, RDP, SMB and the default database ports should never answer from the public internet.
+    They are scanned continuously, and a Redis or MongoDB listener with no authentication is a data breach
+    with a search engine in front of it.
+
+    '
+  remediation: 'Put the service behind the tunnel or VPN, or restrict the source range at the edge or
+    firewall. Verify from outside the network, not from a laptop already on the VPN.
+
+    '
+- id: CF-27
+  title: Edge certificate does not expire within 30 days
+  field: certificate.days_to_expiry
+  operator: gt
+  value: 30
+  severity: critical
+  cadence_days: 30
+  controls:
+  - A.8.24
+  - A.5.30
+  - CC6.6
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'An expired certificate is a hard outage plus a visible trust failure, and it is entirely
+    preventable. Thirty days is the window in which a renewal problem can still be fixed calmly.
+
+    '
+  remediation: 'Enable automatic renewal (Cloudflare Universal SSL is automatic; origin certificates are
+    not). Add an expiry alert at 30 and 14 days.
+
+    '
+- id: CF-28
+  title: security.txt is published
+  field: security_txt.present
+  operator: is_true
+  severity: low
+  cadence_days: 90
+  controls:
+  - A.5.24
+  - A.8.8
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'A researcher who finds something needs one obvious address. Without it they either give
+    up or post publicly, and both outcomes cost more than publishing the file.
+
+    '
+  remediation: 'Publish /.well-known/security.txt with at least Contact: and Expires: fields (RFC 9116).
+    Serve it over HTTPS with content-type text/plain.
+
+    '
+- id: CF-29
+  title: security.txt is complete (contact and expiry present)
+  field: security_txt.valid
+  operator: is_true
+  severity: low
+  cadence_days: 90
+  controls:
+  - A.5.24
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'A security.txt without an Expires field is the most common half-done state, and it defeats
+    the point: the file has to be re-validated, not published once and forgotten. An expired file tells
+    researchers the programme is stale.
+
+    '
+  remediation: 'Add Expires: (ISO 8601, under one year) and refresh it on a calendar reminder. Include
+    a Policy: URL pointing at your disclosure policy.
+
+    '
+- id: CF-30
+  title: Zone is actually proxied through the edge
+  field: dns.records_total
+  operator: gt
+  value: 0
+  severity: info
+  cadence_days: 90
+  controls:
+  - A.8.20
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Zero readable DNS records almost always means the token lacks DNS:Read or the zone id is
+    wrong. Reported so the failure is visible instead of every edge check on this page quietly reading
+    as UNKNOWN.
+
+    '
+  remediation: 'Confirm CLOUDFLARE_ZONE_ID is the zone id (not the account id) and that the API token
+    carries Zone:Read and DNS:Read for that zone.
+
+    '

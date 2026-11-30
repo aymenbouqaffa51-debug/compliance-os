@@ -1,0 +1,171 @@
+id: cps-234
+name: CPS 234 — Prudential Practice (Australie)
+version: '2019'
+locale: en
+authority: Australian Prudential Regulation Authority (APRA)
+source_url: https://www.apra.gov.au/standards/cps-234
+description: Exigences de sécurité de l'information pour les entités régulées australiennes et leurs prestataires
+  de services liés, structurées autour de la gouvernance, de la classification des actifs, de la mise
+  en œuvre des contrôles et de la notification d'incidents.
+disclaimer: Ce fichier reformule les exigences prudentielles pour la préparation et ne reproduit pas le
+  texte de la norme. L'appréciation de conformité relève de l'APRA.
+controls:
+- id: CPS234-9
+  title: Conformité et maintien des contrôles
+  ref: CPS234-9
+  theme: Paragraphe 9 — Conformité
+  objective: L'entité maintient une capacité de sécurité de l'information conforme aux exigences, revue
+    périodiquement, avec des écarts tracés et corrigés dans des délais définis.
+  weight: 4.5
+  evidence:
+  - Programme de conformité documenté
+  - Registre des écarts avec échéances
+  - Preuve de clôture des écarts
+  maps_to:
+  - A.5.36
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-10
+  title: Gouvernance de la sécurité de l'information
+  ref: CPS234-10
+  theme: Paragraphe 10 — Gouvernance
+  objective: Un cadre de gouvernance définit clairement les rôles de l'organe de direction, de la direction
+    exécutive et des fonctions de contrôle, avec une obligation d'information régulière.
+  weight: 4.5
+  evidence:
+  - Cadre de gouvernance approuvé
+  - Définition des rôles et responsabilités
+  - Preuve de reporting régulier au conseil
+  maps_to:
+  - A.5.4
+  - A.5.1
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-13
+  title: Politique de sécurité de l'information
+  ref: CPS234-13
+  theme: Paragraphe 13 — Politique
+  objective: Une politique de sécurité approuvée par l'organe de direction est appliquée, couvrant l'ensemble
+    des actifs informationnels et revue périodiquement.
+  weight: 4.0
+  evidence:
+  - Politique approuvée par le conseil
+  - Preuve d'application
+  - Historique des revues
+  maps_to:
+  - A.5.1
+  - A.5.37
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-14
+  title: Identification et classification des actifs
+  ref: CPS234-14
+  theme: Paragraphe 14 — Actifs
+  objective: Les actifs informationnels sont identifiés, classifiés par criticité et associés à un propriétaire,
+    avec une revue périodique de la classification.
+  weight: 4.0
+  evidence:
+  - Inventaire des actifs avec propriétaire
+  - Classification par criticité
+  - Preuve de revue périodique
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - MA05-20-03
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-15
+  title: Mise en œuvre des contrôles
+  ref: CPS234-15
+  theme: Paragraphe 15 — Contrôles
+  objective: Les contrôles sont mis en œuvre et maintenus selon la criticité des actifs, avec une documentation
+    qui permet de démontrer la conception et l'efficacité opérationnelle.
+  weight: 4.0
+  evidence:
+  - Documentation des contrôles par actif critique
+  - Preuve d'efficacité opérationnelle
+  - Lien actif vers contrôle
+  maps_to:
+  - A.5.36
+  - A.8.9
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-16
+  title: Test des contrôles
+  ref: CPS234-16
+  theme: Paragraphe 16 — Tests
+  objective: L'efficacité des contrôles est testée périodiquement, par des tests internes ou des évaluations
+    indépendantes, et les résultats déclenchent une remédiation documentée.
+  weight: 4.0
+  evidence:
+  - Programme de test des contrôles
+  - Rapports de test
+  - Plan de remédiation suivi
+  maps_to:
+  - A.8.29
+  - A.5.35
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-17
+  title: Notification des incidents
+  ref: CPS234-17
+  theme: Paragraphe 17 — Incidents
+  objective: Les incidents de sécurité de l'information sont notifiés à l'APRA dans les 72 heures lorsqu'ils
+    sont significatifs, avec une évaluation documentée et un suivi de résolution.
+  weight: 5.0
+  evidence:
+  - Procédure de notification dans les 72 heures
+  - Critères de significativité
+  - Registre des notifications
+  maps_to:
+  - A.5.5
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-18
+  title: Incidents impliquant des prestataires liés
+  ref: CPS234-18
+  theme: Paragraphe 18 — Tiers
+  objective: Les incidents affectant un prestataire de services lié sont détectés et notifiés selon les
+    mêmes exigences, avec des obligations contractuelles de notification en cascade.
+  weight: 4.5
+  evidence:
+  - Clause contractuelle de notification
+  - Registre des incidents tiers
+  - Preuve de notification en cascade
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS234-19
+  title: Audit et assurance indépendante
+  ref: CPS234-19
+  theme: Paragraphe 19-20 — Audit
+  objective: Les contrôles liés aux actifs critiques font l'objet d'un audit ou d'une revue indépendante
+    au moins tous les trois ans, avec communication des résultats à l'organe de direction.
+  weight: 4.0
+  evidence:
+  - Rapport d'audit indépendant
+  - Preuve de communication au conseil
+  - Plan de remédiation issu de l'audit
+  maps_to:
+  - A.5.35
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+granularity: requirement
+category: financial
+catalogue_type: curated
+region: apac
+jurisdiction: APRA (Australia)

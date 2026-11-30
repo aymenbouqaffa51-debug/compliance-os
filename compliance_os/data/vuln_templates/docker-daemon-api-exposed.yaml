@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: docker-daemon-api-exposed
+info:
+  name: Docker daemon API exposed
+  severity: critical
+  category: panel
+  description: 'The Docker Engine API answers without authentication. That is equivalent to root on
+    the host: the API can create a privileged container and mount the filesystem.'
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /version
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"ApiVersion"'
+  - kind: body_contains
+    value: '"GitCommit"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Do not expose the Docker socket over TCP. If remote access is required, use TLS client
+  certificates and restrict by source address.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,114 @@
+id: iso-9001
+name: ISO 9001:2015 — Management de la qualité
+version: '2015'
+locale: en
+authority: ISO
+source_url: https://www.iso.org/standard/9001
+description: Exigences d'un système de management de la qualité, structuré selon l'approche processus
+  et l'amélioration continue (cycle PDCA). Utile lorsque l'acheteur exige une démonstration de maîtrise
+  qualité en complément de la sécurité de l'information.
+disclaimer: La certification est délivrée par un organisme accrédité. Ce fichier reformule les exigences
+  pour l'évaluation et ne reproduit pas le texte normatif sous copyright ISO.
+controls:
+- id: QMS-4
+  title: Contexte et périmètre du système de management
+  ref: QMS-4
+  theme: Clause 4 — Contexte
+  objective: Le contexte de l'organisation, les parties intéressées pertinentes et le périmètre du système
+    de management sont déterminés et documentés, avec les processus nécessaires et leurs interactions.
+  weight: 3.0
+  evidence:
+  - Analyse du contexte et des parties intéressées
+  - Périmètre documenté
+  - Cartographie des processus
+  maps_to:
+  - A.5.1
+- id: QMS-5
+  title: Leadership, politique et responsabilités
+  ref: QMS-5
+  theme: Clause 5 — Leadership
+  objective: La direction démontre son leadership en établissant une politique qualité, en attribuant
+    les responsabilités et en s'assurant que les objectifs sont compatibles avec le contexte de l'organisation.
+  weight: 4.0
+  evidence:
+  - Politique qualité approuvée
+  - Attribution des responsabilités
+  - Preuve d'implication de la direction
+  maps_to:
+  - A.5.1
+  - A.5.4
+- id: QMS-6
+  title: Planification des risques et objectifs
+  ref: QMS-6
+  theme: Clause 6 — Planification
+  objective: Les risques et opportunités sont identifiés et traités, les objectifs qualité sont mesurables
+    et planifiés, et les changements du système sont maîtrisés.
+  weight: 4.0
+  evidence:
+  - Registre des risques et opportunités
+  - Objectifs qualité mesurables
+  - Planification des changements
+  maps_to:
+  - A.5.8
+  - MA05-20-02
+- id: QMS-7
+  title: Ressources, compétences et information documentée
+  ref: QMS-7
+  theme: Clause 7 — Support
+  objective: Les ressources nécessaires sont déterminées, les compétences requises sont définies et vérifiées,
+    et l'information documentée est maîtrisée (création, diffusion, mise à jour, conservation).
+  weight: 3.5
+  evidence:
+  - Matrice de compétences
+  - Registre de formation
+  - Procédure de maîtrise documentaire
+  maps_to:
+  - A.6.3
+  - A.5.37
+- id: QMS-8
+  title: Réalisation des activités opérationnelles
+  ref: QMS-8
+  theme: Clause 8 — Opérations
+  objective: Les activités opérationnelles sont planifiées et maîtrisées, les exigences client sont revues,
+    et les prestataires externes sont évalués et surveillés.
+  weight: 4.0
+  evidence:
+  - Procédures opérationnelles
+  - Preuve de revue des exigences client
+  - Évaluation des prestataires externes
+  maps_to:
+  - A.5.19
+  - A.5.37
+- id: QMS-9
+  title: Évaluation de la performance et satisfaction client
+  ref: QMS-9
+  theme: Clause 9 — Performance
+  objective: La performance est surveillée et mesurée, les audits internes sont réalisés à intervalle
+    planifié, et la satisfaction client est évaluée puis exploitée.
+  weight: 4.0
+  evidence:
+  - Tableau de bord des indicateurs
+  - Rapports d'audit interne
+  - Mesure de la satisfaction client
+  maps_to:
+  - A.5.35
+  - A.8.16
+- id: QMS-10
+  title: Amélioration continue
+  ref: QMS-10
+  theme: Clause 10 — Amélioration
+  objective: Les non-conformités sont traitées avec actions correctives vérifiées, et l'efficacité du
+    système est améliorée de manière continue.
+  weight: 4.0
+  evidence:
+  - Registre des non-conformités
+  - Actions correctives avec vérification d'efficacité
+  - Preuve d'amélioration continue
+  maps_to:
+  - A.5.36
+  - A.5.27
+granularity: clause
+category: other
+catalogue_type: curated
+region: global
+jurisdiction: ISO/IEC (international standard)

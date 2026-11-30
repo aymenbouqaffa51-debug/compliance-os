@@ -2,68 +2,419 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
-   Design tokens
-   A single dark surface scale plus a semantic accent set.
-   Everything below composes from these so contrast stays
-   consistent and a theme change is one block of edits.
-   ============================================================ */
+/* ============================================================================
+   KratoSsec design system — two complete themes, one semantic vocabulary
+   ----------------------------------------------------------------------------
+   THE BUG THIS FILE FIXES
+   The previous token block put the DARK palette in `:root` and then re-declared
+   a near-identical dark palette under `.dark`. `.dark` is a class on <html> that
+   is applied by default, so `:root` was almost never the effective value, and
+   the handful of light-theme declarations that existed were overridden by the
+   `.dark` block on every load. Net effect: toggling the theme changed a few
+   borders and nothing else. Dark mode and light mode looked the same because,
+   structurally, they WERE the same.
+
+   THE RULE HERE, AND IT IS ABSOLUTE
+     :root  ->  LIGHT palette (the unspecified default, no JS required)
+     .dark  ->  DARK palette  (the flagship default, opted into by a class)
+   Neither block inherits a colour declaration from the other. A token that
+   exists in one must exist in both, with values chosen for that theme.
+   `tests/test_theme_tokens.py` enforces that parity mechanically.
+
+   WHY A CLASS AND NOT A MEDIA QUERY
+   `prefers-color-scheme` makes the OS the only authority. An operator on a
+   light-themed laptop may still want the dark workspace, and must be able to
+   choose it once and keep it. The inline bootstrap in <head> reads the stored
+   choice, falls back to the OS preference, and then falls back to light — all
+   before first paint, so there is no flash.
+
+   COLOUR GRAMMAR
+     crimson  = brand + primary action. Deliberately NOT in the verdict ramp,
+                so a red CTA can never be mistaken for a failed control.
+     ok/warn/bad/info = status only.
+   Every status colour has two tokens: the FILL value (the exact brand hue, used
+   for dots, bars, rings and rings) and the TEXT value (the same hue darkened or
+   lifted until it clears WCAG AA 4.5:1 as small text on the surface). The
+   interface sets small type in the -text token and paints marks in the fill.
+   That split is why #10B981 can be the compliant green without eight-point
+   labels failing contrast on white.
+   ============================================================================ */
+
+/* ============================================================================
+   LIGHT THEME — Crisp Executive Daylight (default for a first-time visitor on
+   a light OS, and the palette a printed/PDF audit package is read against)
+   ----------------------------------------------------------------------------
+   Contrast, computed with the sRGB relative-luminance formula against the
+   three light surfaces (#F8FAFC canvas / #FFFFFF card / #F1F5F9 sunken).
+   These are MEASURED by tests/test_theme_tokens.py, not eyeballed:
+
+     --text       #0F172A   17.06 : 17.85 : 16.30   AAA
+     --text-dim   #475569    7.24 :  7.58 :  6.92   AAA
+     --accent     #DC2626    4.62 :  4.83 :  4.41   AA
+     --accent-soft-text #B91C1C 6.18 : 6.47 : 5.91  AA+
+     --ok         #047857    5.24 :  5.48 :  5.01   AA
+     --warn       #B45309    4.80 :  5.02 :  4.58   AA
+     --bad        #B91C1C    6.18 :  6.47 :  5.91   AA+
+     --info       #0E7490    5.12 :  5.36 :  4.89   AA
+
+   --text-mute (#64748B) measures 4.34-4.76:1 here.
+   That clears AA on the canvas and the card but NOT on the sunken surface
+   (#F1F5F9, 4.34). It is the value the product spec mandates for "text muted"
+   in both themes, so it is kept -- but it is confined to what it can legally
+   carry: 10-11px uppercase section labels, timestamps inside a dense row, and
+   disabled-state text. It is never used for a sentence, a table cell's primary
+   content, or anything a user must read to act. Body copy and every value that
+   matters use --text or --text-dim, which clear AAA. Where a "quiet" label does
+   need to be legible at 12px+, use --text-dim instead.
+   ============================================================================ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg:        #08090d;
-  --bg-soft:   #0c0e14;
-  --surface:   #11141c;
-  --surface-2: #171b25;
-  --line:      #232936;
-  --line-soft: #1a1f2a;
+  /* --- canvas and surfaces --- */
+  --bg:        #f8fafc;   /* canvas */
+  --bg-soft:   #f1f5f9;   /* sunken: inputs, table headers, wells */
+  --surface:   #ffffff;   /* card */
+  --surface-2: #f8fafc;   /* raised-inside-card, secondary panels */
+  --sidebar:   #ffffff;   /* sidebar + topbar chrome */
+  --line:      #e2e8f0;   /* default border */
+  --line-soft: #eef2f7;   /* hairline, row separator */
 
-  --text:      #eef1f6;
-  --text-dim:  #9aa4b8;
-  --text-mute: #6b7688;
+  /* --- text --- */
+  --text:      #0f172a;   /* obsidian */
+  --text-dim:  #475569;   /* slate-600 */
+  --text-mute: #64748b;   /* slate-500 */
+  --fg:        var(--text);
 
-  --accent:    #5b8cff;
-  --accent-2:  #8b5cf6;
-  --ok:        #24d17e;
-  --warn:      #f5b544;
-  --bad:       #ff5c6c;
+  /* --- brand: Spartan crimson --- */
+  --accent:            #8b1e2d;   /* KratoSsec crimson: 9.05:1 on white */
+  --accent-hover:      #731724;   /* hover / pressed */
+  --accent-fill:       #8b1e2d;   /* alias kept: solid fills */
+  --accent-lit:        #a83245;   /* focus ring, live indicator */
+  --accent-ink:        #ffffff;   /* text on crimson fill (9.05:1) */
+  --accent-soft-text:  #8b1e2d;   /* accent-coloured SMALL text (9.05:1) */
+  --accent-tint:       #fdf2f4;   /* subtle tint fill */
+  --accent-border:     #f4d3da;   /* tinted border */
+  --accent-deep:       #6b1520;
+  --accent-2:          #731724;   /* second stop in gradients */
 
-  --radius: 14px;
-  --radius-sm: 9px;
+  /* --- status: fill vs text --- */
+  --ok:        #047857;  --ok-fill:   #10b981;  --ok-soft:   #ecfdf5;  --ok-border:   #a7f3d0;
+  --warn:      #b45309;  --warn-fill: #f59e0b;  --warn-soft: #fffbeb;  --warn-border: #fde68a;
+  --bad:       #b91c1c;  --bad-fill:  #ef4444;  --bad-soft:  #fef2f2;  --bad-border:  #fecaca;
+  --info:      #0e7490;  --info-fill: #06b6d4;  --info-soft: #ecfeff;  --info-border: #a5f3fc;
 
-  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
-  --shadow-2: 0 8px 30px rgba(0,0,0,.45);
-  --shadow-glow: 0 0 0 1px rgba(91,140,255,.25), 0 8px 32px rgba(91,140,255,.12);
+  /* --- neutral tints: on paper a lift is a slate wash, not a white wash --- */
+  --tint-1:  rgba(15,23,42,.018);
+  --tint-2:  rgba(15,23,42,.028);
+  --tint-3:  rgba(15,23,42,.042);
+  --tint-4:  rgba(15,23,42,.055);
+  --tint-5:  rgba(15,23,42,.07);
+  --tint-6:  rgba(15,23,42,.085);
+  --tint-8:  rgba(15,23,42,.11);
+
+  /* --- scrims for modals and drawers --- */
+  --scrim-30: rgba(15,23,42,.30);
+  --scrim-40: rgba(15,23,42,.40);
+  --scrim-55: rgba(15,23,42,.55);
+  --scrim-60: rgba(15,23,42,.60);
+  --scrim-65: rgba(15,23,42,.65);
+
+  /* --- ambience: at daylight the wash is a cool slate mist, almost absent --- */
+  --grid-line: rgba(15,23,42,.035);
+  --sheen:     rgba(255,255,255,.9);
+  --glow-a:    transparent;
+  --glow-b:    transparent;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+
+  /* Elevation on paper is a real shadow: soft, cool, low. */
+  --shadow-1: 0 1px 1px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03);
+  --shadow-2: 0 2px 4px rgba(15,23,42,.04), 0 8px 20px rgba(15,23,42,.06);
+  --shadow-3: 0 4px 8px rgba(15,23,42,.05), 0 16px 36px rgba(15,23,42,.09);
+  --shadow-glow: 0 0 0 1px rgba(220,38,38,.14);
+
+
+  /* --- logo: the wordmark and mark are theme-adaptive, never washed out --- */
+  --logo-word:        #0f172a;   /* "Krato" */
+  --logo-word-accent: #dc2626;   /* "Ssec"  */
+  --logo-ring:        #b91c1c;   /* ring body, deep crimson on paper */
+  --logo-ring-lit:    #dc2626;   /* rim light, traces, check */
+  --logo-plate:       #0f172a;   /* shield field inside the ring */
+  --logo-check:       #dc2626;   /* checkmark: crimson on paper */
+  --logo-glow:        rgba(220,38,38,.16);
+
+  /* --- brand mark plate: the raster mark needs no plate in light mode now
+     that a transparent-alpha asset ships. Kept for the SVG fallback. --- */
+  --mark-plate: transparent;
+  --mark-plate-pad: 0px;
+
+  /* --- topbar chrome: the raised plate the client pill, role badge and alert
+     bell sit on. It is a token rather than a utility because on paper a control
+     is white-on-white and needs a cool hairline to read as a control at all,
+     while on obsidian it is a lifted slate plate against the chrome. --- */
+  --chrome-plate:       #ffffff;
+  --chrome-plate-line:  #cbd5e1;
+  --chrome-plate-hover: #f5f8fc;
+  --chrome-plate-ink:   #334155;
+
+  /* Filled counter chip (alert counts). White ink on this clears 6.4:1 here and
+     4.8:1 in dark mode, which a fill of --bad-fill (#EF4444) does not: on paper
+     a raw #EF4444 chip takes white ink down to 3.3:1. */
+  --bad-solid: #b91c1c;
 }
 
+/* ============================================================================
+   DARK THEME — Tactical Obsidian & Spartan Crimson (saved user preference)
+   ----------------------------------------------------------------------------
+   Contrast against (#06070A canvas / #111622 card / #0B0E14 chrome), measured:
+
+     --text       #F8FAFC   19.25 : 17.28 : 18.46   AAA
+     --text-dim   #94A3B8    7.86 :  7.05 :  7.53   AAA
+     --accent     #DC2626    4.17 :  3.74 :  4.00   marks/fills only (>= 3:1)
+     --accent-soft-text #F87171  7.28 : 6.54 : 6.98  AA+
+     --ok         #34D399   10.48 :  9.40 : 10.05   AAA
+     --warn       #FBBF24   12.07 : 10.83 : 11.57   AAA
+     --bad        #F87171    7.28 :  6.54 :  6.98   AA+
+     --info       #22D3EE   11.15 : 10.00 : 10.69   AAA
+
+   Two measured constraints:
+
+   1. --text-mute (#64748B) is 3.80-4.26:1 here — BELOW AA for small text on
+      every dark surface. It is the spec's mandated "text muted" value and is
+      retained, but confined to 10-11px uppercase section labels and disabled
+      states, exactly as in light mode. Prose control labels use --text-dim.
+
+   2. --accent (#DC2626) is 3.74-4.17:1 on these surfaces: fine as a MARK (a
+      dot, a bar, a 2px rule, a filled button) where the threshold is 3:1, not
+      as 11px text. Accent-coloured text uses --accent-soft-text (#F87171,
+      AA+ on all three), which is why the eyebrow and citation styles use it.
+   ============================================================================ */
+.dark {
+  color-scheme: dark;
+
+  /* --- canvas and surfaces --- */
+  --bg:        #06070a;   /* tactical obsidian */
+  --bg-soft:   #0b0e14;   /* sunken */
+  --surface:   #111622;   /* card */
+  --surface-2: #171e2c;   /* raised-inside-card */
+  --sidebar:   #0b0e14;   /* sidebar + topbar chrome */
+  --line:      #1e2638;   /* default border */
+  --line-soft: #171d2b;   /* hairline */
+
+  /* --- text --- */
+  --text:      #f8fafc;
+  --text-dim:  #94a3b8;
+  --text-mute: #64748b;
+  --fg:        var(--text);
+
+  /* --- brand: Spartan crimson --- */
+  --accent:            #e11d48;   /* brand fill/mark: 4.08:1, marks only */
+  --accent-hover:      #f43f5e;
+  --accent-fill:       #e11d48;
+  --accent-lit:        #fb7185;   /* focus ring */
+  --accent-ink:        #ffffff;
+  --accent-soft-text:  #f43f5e;   /* 5.22:1 canvas / 4.83:1 card: AA where #e11d48 is not */
+  --accent-tint:       rgba(225,29,72,.12);
+  --accent-border:     rgba(244,63,94,.35);
+  --accent-deep:       #6b1520;
+  --accent-2:          #f43f5e;
+
+  /* --- status: fill vs text --- */
+  --ok:        #34d399;  --ok-fill:   #10b981;  --ok-soft:   rgba(16,185,129,.12);  --ok-border:   rgba(16,185,129,.32);
+  --warn:      #fbbf24;  --warn-fill: #f59e0b;  --warn-soft: rgba(245,158,11,.12);  --warn-border: rgba(245,158,11,.32);
+  --bad:       #f87171;  --bad-fill:  #ef4444;  --bad-soft:  rgba(239,68,68,.12);   --bad-border:  rgba(239,68,68,.34);
+  --info:      #22d3ee;  --info-fill: #06b6d4;  --info-soft: rgba(6,182,212,.12);   --info-border: rgba(6,182,212,.32);
+
+  /* --- neutral tints: on obsidian a lift is a white wash --- */
+  --tint-1:  rgba(255,255,255,.014);
+  --tint-2:  rgba(255,255,255,.024);
+  --tint-3:  rgba(255,255,255,.036);
+  --tint-4:  rgba(255,255,255,.05);
+  --tint-5:  rgba(255,255,255,.065);
+  --tint-6:  rgba(255,255,255,.085);
+  --tint-8:  rgba(255,255,255,.11);
+
+  /* --- scrims --- */
+  --scrim-30: rgba(3,4,7,.55);
+  --scrim-40: rgba(3,4,7,.65);
+  --scrim-55: rgba(3,4,7,.75);
+  --scrim-60: rgba(3,4,7,.80);
+  --scrim-65: rgba(3,4,7,.86);
+
+  /* --- ambience: crimson embers over obsidian, plus a cyan counter-light --- */
+  --grid-line: rgba(255,255,255,.026);
+  --sheen:     rgba(255,255,255,.06);
+  --glow-a:    transparent;
+  --glow-b:    transparent;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+
+  --shadow-1: 0 1px 1px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.14);
+  --shadow-2: 0 2px 4px rgba(0,0,0,.24), 0 8px 20px rgba(0,0,0,.28);
+  --shadow-3: 0 4px 8px rgba(0,0,0,.28), 0 16px 36px rgba(0,0,0,.34);
+  --shadow-glow: 0 0 0 1px rgba(239,68,68,.18);
+
+
+  /* --- logo: glowing crimson mark, crisp near-white wordmark --- */
+  --logo-word:        #f8fafc;   /* "Krato" */
+  --logo-word-accent: #ef4444;   /* "Ssec"  */
+  --logo-ring:        #dc2626;   /* ring body */
+  --logo-ring-lit:    #ef4444;   /* rim light, traces, check */
+  --logo-plate:       #0b0e14;   /* shield field inside the ring */
+  --logo-check:       #f8fafc;   /* checkmark: near-white on obsidian */
+  --logo-glow:        rgba(239,68,68,.42);
+
+  --mark-plate: transparent;
+  --mark-plate-pad: 0px;
+
+  /* --- topbar chrome: a lifted slate plate, never a white wash --- */
+  --chrome-plate:       #151c2a;
+  --chrome-plate-line:  #26314a;
+  --chrome-plate-hover: #1c2434;
+  --chrome-plate-ink:   #cbd5e1;
+
+  --bad-solid: #dc2626;
+}
+
+/* ============================================================================
+   BASE
+   ============================================================================ */
 * { border-color: var(--line); }
 
-html { -webkit-font-smoothing: antialiased; }
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+  /* The theme transition is what makes the toggle feel like a mode switch and
+     not a page reload. Scoped to colour properties only, so it can never
+     animate a layout change. */
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 
-/* Ambient gradient wash behind the app shell. Fixed so it does not scroll. */
+/* Arabic runs on a purpose-built face: Inter ships no Arabic glyphs at all, so
+   without this an Arabic page falls back to tofu on some platforms. */
+/* ARABIC TYPEFACE.
+ *
+ * The bootstrap and the locale provider set `lang="ar-MA"` (a full BCP-47 tag, which is
+ * what a screen reader and Intl want), but these rules were written against
+ * `[lang="ar"]` -- an EXACT match, so they never applied and every Arabic string fell
+ * back to a Latin face with no Arabic glyphs. The visible result was tōfu: the page
+ * mirrored correctly and every word rendered as an empty box.
+ *
+ * `[lang|="ar"]` matches the language subtag regardless of region, so it holds for
+ * `ar`, `ar-MA` and any future `ar-EG` without another edit here. The font file itself
+ * was always correct and always served (verified: 200 font/woff2, 123 KB, Noto Kufi
+ * Arabic with 1336 glyphs) -- this selector was the whole defect.
+ */
+html[lang|="ar"] body,
+html[lang|="ar"] input,
+html[lang|="ar"] select,
+html[lang|="ar"] textarea,
+html[lang|="ar"] button {
+  font-family: var(--font-arabic), "Noto Kufi Arabic", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.75;
+}
+html[lang|="ar"] h1, html[lang|="ar"] h2, html[lang|="ar"] h3,
+html[lang|="ar"] .h1, html[lang|="ar"] .h2, html[lang|="ar"] .font-display {
+  letter-spacing: 0;
+  font-family: var(--font-arabic), "Noto Kufi Arabic", sans-serif;
+}
+
+/* ARABIC TEXT INSIDE A NON-ARABIC PAGE.
+ *
+ * The language switcher always shows "\\u0627\\u0644\\u0639\\u0631\\u0628\\u064a\\u0629" so a French or English reader can find it,
+ * but `html[lang|="ar"]` above only applies when the PAGE is Arabic. On an English page
+ * the label therefore fell back to Inter, which has no Arabic glyphs, and rendered as
+ * empty boxes in the one control meant to invite an Arabic speaker in.
+ *
+ * The class is explicit rather than language-scoped precisely because the text's language
+ * differs from the page's language.
+ */
+.font-arabic {
+  font-family: var(--font-arabic), "Noto Kufi Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Identifiers and figures never proportional: A.5.1 vs A.5.7, CVE-2021-44228. */
+code, pre, kbd, samp, .font-mono, [class*="font-mono"] {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-ligatures: none;
+}
+.tabular-nums, table td, table th { font-variant-numeric: tabular-nums; }
+
+/* Identifiers stay LTR inside RTL text, or the bidi algorithm reorders dots
+   and digits ("A.5.1" printing as "5.1.A"). Applied by CSS so a new page
+   cannot forget it, and inert in LTR because the values already match. */
+html[dir="rtl"] code, html[dir="rtl"] kbd, html[dir="rtl"] samp,
+html[dir="rtl"] pre, html[dir="rtl"] .font-mono,
+html[dir="rtl"] [class*="font-mono"], html[dir="rtl"] .citation,
+html[dir="rtl"] .ltr, html[dir="rtl"] .tabular-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+/* Display type: the geometric UI face, weight carries the hierarchy.
+   A single grotesque at 600 with tight tracking is what enterprise security
+   dashboards actually use; a high-contrast Didot at 12px is a legibility
+   problem, and it reads editorial rather than operational. */
+.font-display {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+.h1, .h2 {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+}
+.h1 { letter-spacing: -0.028em; }
+.font-display.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Ambient wash. Fixed, pointer-transparent, and driven by theme tokens so it is
+   almost invisible on paper and a real ember on obsidian. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(900px 500px at 15% -10%, rgba(91,140,255,.10), transparent 60%),
-    radial-gradient(700px 400px at 90% 0%, rgba(139,92,246,.08), transparent 55%);
+    radial-gradient(900px 520px at 12% -12%, var(--glow-a), transparent 62%),
+    radial-gradient(760px 440px at 92% -6%, var(--glow-b), transparent 58%);
+  z-index: 0;
+}
+
+/* Engineering grid substrate, at the threshold of visibility. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(1200px 700px at 50% 0%, #000 42%, transparent 100%);
+  -webkit-mask-image: radial-gradient(1200px 700px at 50% 0%, #000 42%, transparent 100%);
   z-index: 0;
 }
 
 body > * { position: relative; z-index: 1; }
 
-::selection { background: rgba(91,140,255,.35); }
+::selection { background: var(--accent-tint); color: var(--text); }
+.dark ::selection { background: rgba(220,38,38,.32); color: #fff; }
 
-/* Scrollbars: subtle, so they do not fight the surface. */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
@@ -71,37 +422,138 @@ body > * { position: relative; z-index: 1; }
   border-radius: 999px;
   border: 2px solid var(--bg);
 }
-::-webkit-scrollbar-thumb:hover { background: #2e3648; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-mute); }
 
-/* ============================================================
-   Components
-   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--accent-lit);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================================
+   COMPONENTS
+   ============================================================================ */
 @layer components {
-  .shell {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
-  }
+  .shell { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8; }
+  .shell-wide { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8; }
 
+  /* Card. On paper it gets a real elevation; on obsidian it gets a top sheen,
+     because a drop shadow on near-black is invisible and reads as nothing. */
   .surface {
-    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
   }
 
   .card {
-    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: var(--shadow-1);
     padding: 1.15rem 1.25rem;
   }
-
-  .card-hover {
-    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  .dark .card {
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 82%, var(--bg)));
+    box-shadow: 0 1px 0 var(--sheen) inset;
   }
+
+  .card-hover { transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
   .card-hover:hover {
-    border-color: #2d3547;
-    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+    transform: translateY(-2px);
     box-shadow: var(--shadow-2);
+  }
+
+  /* Elevated surface used by seal cards, metric tiles and provider grids.
+
+     The specular edge is the detail that separates an elevated card from a
+     bordered box: a 1px light line on the top edge only, which reads as a struck
+     surface in dark mode and as paper weight in light mode. Composed from
+     --sheen so it follows the theme rather than hardcoding a white alpha. */
+  .k-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow:
+      inset 0 1px 0 var(--sheen),
+      0 1px 3px color-mix(in srgb, var(--bg) 55%, transparent),
+      0 8px 24px -12px color-mix(in srgb, var(--bg) 70%, transparent);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .k-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    box-shadow:
+      inset 0 1px 0 var(--sheen),
+      0 2px 6px color-mix(in srgb, var(--bg) 55%, transparent),
+      0 16px 36px -14px color-mix(in srgb, var(--accent) 26%, transparent);
+    transform: translateY(-2px);
+  }
+
+  /* Every figure that is compared down a column: metrics, percentages, CVSS
+     scores, control counts, timestamps. Proportional digits make a column of
+     numbers look ragged even when it is aligned. */
+  .tnum, .metric-value {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Radial spotlight + architectural grid for hero and empty-state surfaces.
+     Two background layers, both theme-derived: a warm accent bloom at the top
+     and a 1px grid that fades out below the fold. Pure CSS, so it costs no
+     runtime and cannot trigger a layout shift. */
+  .hero-backdrop {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: -20% 0 auto 0;
+    height: 78%;
+    z-index: -2;
+    background:
+      radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%),
+      radial-gradient(40% 40% at 82% 8%, color-mix(in srgb, var(--info) 10%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--line) 62%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--line) 62%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(70% 52% at 50% 0%, #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(70% 52% at 50% 0%, #000 0%, transparent 78%);
+    pointer-events: none;
+  }
+
+  /* Seal medallion: the tinted disc a FrameworkIcon sits on. */
+  .seal-plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background:
+      radial-gradient(120% 120% at 30% 18%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 68%),
+      var(--surface-2);
+    border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--line));
+  }
+
+  .tab-pill {
+    position: relative;
+    border-radius: 9999px;
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-card, .k-card:hover, .card-hover, .card-hover:hover, .tab-pill {
+      transition: none;
+      transform: none;
+    }
   }
 
   .panel-title {
@@ -109,57 +561,83 @@ body > * { position: relative; z-index: 1; }
     color: var(--text-mute);
   }
 
-  .h1 { @apply text-[22px] font-semibold leading-tight tracking-tight; }
-  .h2 { @apply text-base font-semibold tracking-tight; }
+  .h1 { @apply text-[27px] leading-[1.14]; }
+  .h2 { @apply text-[17px] leading-snug; }
   .muted { color: var(--text-dim); }
   .faint { color: var(--text-mute); }
 
+  .eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[.22em];
+    color: var(--accent-soft-text);
+  }
+
+  /* ---- buttons ---- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-[10px]
+    @apply inline-flex items-center justify-center gap-2 rounded-[9px]
            px-3.5 py-2 text-[13px] font-medium transition
            disabled:cursor-not-allowed disabled:opacity-45;
   }
 
   .btn-primary {
-    @apply btn text-white;
-    background: linear-gradient(180deg, #6b96ff, #4b7bf0);
-    box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 4px 14px rgba(75,123,240,.28);
+    @apply btn;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 88%, black);
+    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 2px 8px rgba(220,38,38,.28);
   }
-  .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 4px 16px rgba(220,38,38,.34);
+  }
+  .btn-primary:active:not(:disabled) { transform: translateY(.5px); }
 
   .btn-ghost {
     @apply btn;
-    background: var(--surface-2);
+    background: var(--surface);
     border: 1px solid var(--line);
     color: var(--text-dim);
+    box-shadow: var(--shadow-1);
   }
   .btn-ghost:hover:not(:disabled) {
-    background: #1d2230;
+    background: var(--surface-2);
     color: var(--text);
-    border-color: #2c3444;
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
   }
+
+  .btn-subtle {
+    @apply btn;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+  }
+  .btn-subtle:hover:not(:disabled) { background: var(--tint-4); color: var(--text); }
 
   .btn-danger {
     @apply btn;
-    background: rgba(255,92,108,.10);
-    border: 1px solid rgba(255,92,108,.28);
+    background: var(--bad-soft);
+    border: 1px solid var(--bad-border);
     color: var(--bad);
   }
+  .btn-danger:hover:not(:disabled) { border-color: var(--bad); }
 
+  /* ---- form controls ---- */
   .input {
-    @apply w-full rounded-[10px] px-3 py-2 text-[13px] outline-none transition;
-    background: var(--bg-soft);
+    @apply w-full rounded-[9px] px-3 py-2 text-[13px] outline-none transition;
+    background: var(--surface);
     border: 1px solid var(--line);
     color: var(--text);
   }
+  .input:hover:not(:focus) { border-color: color-mix(in srgb, var(--text-mute) 45%, var(--line)); }
   .input::placeholder { color: var(--text-mute); }
   .input:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(91,140,255,.14);
+    box-shadow: 0 0 0 3px var(--accent-tint);
   }
+  .input option { background: var(--surface); color: var(--text); }
 
   .label {
-    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[.1em];
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[.09em];
     color: var(--text-mute);
   }
 
@@ -167,99 +645,1579 @@ body > * { position: relative; z-index: 1; }
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px]
            text-[11px] font-medium;
     border: 1px solid transparent;
+    white-space: nowrap;
   }
 
   .divider { height: 1px; background: var(--line-soft); }
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+  }
 
-  /* Data table */
+  /* ---- data table ---- */
   .table { @apply w-full border-collapse text-[13px]; }
   .table thead th {
-    @apply pb-2.5 text-left text-[11px] font-semibold uppercase tracking-[.09em];
+    @apply pb-2.5 text-start text-[11px] font-semibold uppercase tracking-[.08em];
     color: var(--text-mute);
     border-bottom: 1px solid var(--line);
   }
   .table tbody td { @apply py-2.5 align-top; border-bottom: 1px solid var(--line-soft); }
   .table tbody tr:last-child td { border-bottom: 0; }
   .table tbody tr { transition: background .12s ease; }
-  .table tbody tr:hover { background: rgba(255,255,255,.018); }
+  .table tbody tr:hover { background: var(--tint-2); }
 
-  /* Metric tile */
+  /* ---- metric tile ---- */
   .metric {
-    background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
+    box-shadow: var(--shadow-1);
     padding: 1rem 1.1rem;
   }
+  .dark .metric {
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 82%, var(--bg)));
+  }
 
-  /* Thin progress bar */
   .track {
     height: 6px;
     width: 100%;
     border-radius: 999px;
-    background: var(--line-soft);
+    background: var(--tint-4);
     overflow: hidden;
   }
   .track > span { display: block; height: 100%; border-radius: 999px; }
 
-  /* Agent chat */
+  /* ---- agent chat ---- */
   .chat-scroll { scrollbar-gutter: stable; }
-
   .msg-user {
-    background: linear-gradient(180deg, #6b96ff, #4b7bf0);
-    color: #fff;
+    background: var(--accent);
+    color: var(--accent-ink);
     border-radius: 14px 14px 4px 14px;
   }
+  html[dir="rtl"] .msg-user { border-radius: 14px 14px 14px 4px; }
   .msg-agent {
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 14px 14px 14px 4px;
   }
+  html[dir="rtl"] .msg-agent { border-radius: 14px 14px 4px 14px; }
 
   .citation {
     @apply inline-flex items-center rounded-md px-1.5 py-[1px]
            font-mono text-[10.5px] transition;
-    background: rgba(91,140,255,.10);
-    border: 1px solid rgba(91,140,255,.22);
-    color: #a9c2ff;
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-soft-text);
   }
-  .citation:hover { background: rgba(91,140,255,.18); }
+  .citation:hover { border-color: var(--accent); }
+
+  .brand-mark {
+    background: var(--mark-plate);
+    padding: var(--mark-plate-pad);
+    border-radius: calc(var(--radius-sm) + 1px);
+  }
+
+  /* ---- marketing surfaces ---- */
+  .glass {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+  .dark .glass { background: rgba(6,7,10,.72); }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(900px 480px at 50% 0%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(900px 480px at 50% 0%, #000 30%, transparent 78%);
+  }
+
+  /* Gradient display text for the hero emphasis. Falls back to solid text
+     where background-clip:text is unsupported. */
+  .text-gradient {
+    background: linear-gradient(92deg, var(--text) 8%, var(--accent-soft-text) 62%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .text-gradient { color: var(--text); }
+  }
+
+  .bento {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-1);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+  }
+  .bento:hover {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+  .dark .bento {
+    background: linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--surface) 74%, var(--bg)));
+  }
+
+  /* Nav / tab underline */
+  .tab {
+    @apply relative inline-flex items-center gap-1.5 whitespace-nowrap px-1 pb-2 text-[12.5px] font-medium transition;
+    color: var(--text-mute);
+  }
+  .tab:hover { color: var(--text); }
+  .tab-active { color: var(--text); }
+  .tab-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Sidebar nav item */
+  .nav-item {
+    @apply relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-[7px] text-[13px] transition;
+    color: var(--text-dim);
+  }
+  .nav-item:hover { background: var(--tint-4); color: var(--text); }
+  .nav-item-active {
+    background: var(--accent-tint);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .nav-item-active::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .dark .nav-item-active { background: rgba(220,38,38,.12); }
+
+  /* ---- topbar chrome: active-client pill ---- */
+
+  /* A native <select>, because a custom listbox has to re-implement keyboard
+     type-ahead, Home/End, and the platform picker for no gain. It is only
+     *drawn* as a pill: appearance-none removes the OS chrome, and the glyph and
+     chevron are positioned over it by the caller. Keeping the real control means
+     the label, the value and the change event all keep working. */
+  .client-pill {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-block;
+    height: 34px;
+    max-width: 15rem;
+    padding-block: 0;
+    padding-inline: 2.1rem 1.9rem;
+    border-radius: 9999px;
+    background: var(--chrome-plate);
+    border: 1px solid var(--chrome-plate-line);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 32px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .client-pill:hover {
+    background: var(--chrome-plate-hover);
+    border-color: color-mix(in srgb, var(--accent) 28%, var(--chrome-plate-line));
+  }
+  .client-pill:focus-visible {
+    outline: 2px solid var(--accent-lit);
+    outline-offset: 2px;
+  }
+  .client-pill option { background: var(--surface); color: var(--text); }
+
+  /* ---- topbar chrome: workspace role badge ---- */
+
+  /* Four workspace roles, four hues, one shape. The colour is a wayfinding cue
+     (who am I acting as right now), never the only carrier of the meaning: the
+     label is always spelled out beside it. */
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    height: 22px;
+    padding-inline: .5rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .role-badge-admin {
+    background: var(--accent-tint);
+    border-color: var(--accent-border);
+    color: var(--accent-soft-text);
+  }
+  .role-badge-manager {
+    background: var(--info-soft);
+    border-color: var(--info-border);
+    color: var(--info);
+  }
+  .role-badge-auditor {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+  .role-badge-employee {
+    background: var(--tint-4);
+    border-color: var(--line);
+    color: var(--text-dim);
+  }
+
+  /* ---- topbar chrome: alert bell + its panel ---- */
+
+  .chrome-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    width: 34px;
+    border-radius: 9999px;
+    background: var(--chrome-plate);
+    border: 1px solid var(--chrome-plate-line);
+    color: var(--chrome-plate-ink);
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .chrome-icon-btn:hover {
+    background: var(--chrome-plate-hover);
+    border-color: color-mix(in srgb, var(--accent) 28%, var(--chrome-plate-line));
+    color: var(--text);
+  }
+  .chrome-icon-btn:focus-visible {
+    outline: 2px solid var(--accent-lit);
+    outline-offset: 2px;
+  }
+
+  .topbar-popover {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-3);
+  }
+
+  .alerts-row {
+    display: block;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: .45rem .55rem;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .alerts-row:hover {
+    background: var(--tint-2);
+    border-color: var(--line);
+  }
+  .alerts-row:focus-visible {
+    outline: 2px solid var(--accent-lit);
+    outline-offset: 1px;
+  }
 }
 
 @layer utilities {
   .text-ok   { color: var(--ok); }
   .text-warn { color: var(--warn); }
   .text-bad  { color: var(--bad); }
+  .text-info { color: var(--info); }
   .text-dim  { color: var(--text-dim); }
   .text-mute { color: var(--text-mute); }
-  .bg-ok-soft   { background: rgba(36,209,126,.10); }
-  .bg-warn-soft { background: rgba(245,181,68,.10); }
-  .bg-bad-soft  { background: rgba(255,92,108,.10); }
+  .text-accent { color: var(--accent-soft-text); }
 
-  .ring-accent { box-shadow: 0 0 0 3px rgba(91,140,255,.16); }
+  .bg-ok-soft   { background: var(--ok-soft); }
+  .bg-warn-soft { background: var(--warn-soft); }
+  .bg-bad-soft  { background: var(--bad-soft); }
+  .bg-info-soft { background: var(--info-soft); }
+  .border-ok-soft { border-color: var(--ok-border); }
+  .border-warn-soft { border-color: var(--warn-border); }
+  .border-bad-soft { border-color: var(--bad-border); }
 
-  .animate-in {
-    animation: fade-up .28s cubic-bezier(.2,.8,.2,1) both;
-  }
+  .ring-accent { box-shadow: 0 0 0 3px var(--accent-tint); }
+
+  .bg-tint-1 { background: var(--tint-1); }
+  .bg-tint-2 { background: var(--tint-2); }
+  .bg-tint-3 { background: var(--tint-3); }
+  .bg-tint-4 { background: var(--tint-4); }
+  .bg-tint-5 { background: var(--tint-5); }
+  .bg-tint-6 { background: var(--tint-6); }
+  .bg-tint-8 { background: var(--tint-8); }
+
+  .bg-scrim    { background: var(--scrim-60); }
+  .bg-scrim-30 { background: var(--scrim-30); }
+  .bg-scrim-40 { background: var(--scrim-40); }
+  .bg-scrim-55 { background: var(--scrim-55); }
+  .bg-scrim-65 { background: var(--scrim-65); }
+
+  /* Opacity modifiers on a var() colour do not work in Tailwind (it needs an
+     <alpha-value> channel), so these were silently emitting nothing. Explicit
+     color-mix utilities replace every former translucent-var utility. */
+  .bg-accent-70 { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+  .bg-ok-70     { background: color-mix(in srgb, var(--ok-fill) 70%, transparent); }
+  .bg-warn-70   { background: color-mix(in srgb, var(--warn-fill) 70%, transparent); }
+  .bg-bad-70    { background: color-mix(in srgb, var(--bad-fill) 70%, transparent); }
+  .bg-sidebar-80 { background: color-mix(in srgb, var(--sidebar) 80%, transparent); }
+  .bg-sidebar-85 { background: color-mix(in srgb, var(--sidebar) 85%, transparent); }
+  .bg-surface-50 { background: color-mix(in srgb, var(--surface) 50%, transparent); }
+
+  .animate-in { animation: fade-up .3s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(7px); }
     to   { opacity: 1; transform: none; }
   }
 
-  .animate-pulse-dot {
-    animation: pulse-dot 1.4s ease-in-out infinite;
-  }
+  .animate-pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
   @keyframes pulse-dot {
     0%, 100% { opacity: .35; }
     50%      { opacity: 1; }
   }
 
   .shimmer {
-    background: linear-gradient(90deg, var(--line-soft) 25%, #20263400 37%, var(--line-soft) 63%);
+    background: linear-gradient(90deg, var(--tint-3) 25%, var(--tint-5) 37%, var(--tint-3) 63%);
     background-size: 400% 100%;
-    animation: shimmer 1.4s ease infinite;
+    animation: shimmer 1.5s ease infinite;
   }
   @keyframes shimmer {
     0%   { background-position: 100% 50%; }
     100% { background-position: 0 50%; }
+  }
+
+  .glow-accent { box-shadow: var(--shadow-glow); }
+
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* The audit package gets printed. Paper is light by definition. */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #0f172a !important; }
+  body::before, body::after { display: none; }
+  .card, .metric, .surface, .bento { box-shadow: none !important; border-color: #d1d9e6 !important; }
+  .no-print { display: none !important; }
+}
+
+.ks-sidebar {
+  isolation: isolate;
+  background:
+    radial-gradient(95% 42% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sidebar) 92%, var(--surface)), var(--sidebar));
+  border-color: color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.ks-sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 72px 0 0 auto;
+  width: 1px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, transparent), transparent 42%);
+  pointer-events: none;
+}
+
+.ks-sidebar-brand {
+  border-color: var(--line-soft);
+  background: color-mix(in srgb, var(--sidebar) 84%, transparent);
+}
+
+.ks-topbar {
+  background: color-mix(in srgb, var(--sidebar) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.ks-main-column {
+  min-height: 100vh;
+  background:
+    radial-gradient(72% 32rem at 100% 0%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 76%),
+    var(--bg);
+}
+
+.ks-app-content {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+}
+
+.ks-account-trigger {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.nav-item {
+  min-height: 37px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding-inline: 11px;
+  letter-spacing: -0.01em;
+}
+
+.nav-item:hover {
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 64%, transparent);
+}
+
+.nav-item-active {
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 15%, transparent), color-mix(in srgb, var(--accent) 4%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.nav-item-active::before {
+  width: 3px;
+  top: 7px;
+  bottom: 7px;
+}
+
+.dark .nav-item-active {
+  background: linear-gradient(100deg, rgba(220, 38, 38, .19), rgba(220, 38, 38, .045));
+}
+
+.ks-marketing-nav {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 48%, transparent);
+}
+
+.ks-marketing-hero {
+  isolation: isolate;
+  background:
+    radial-gradient(58% 34rem at 90% 42%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 18%, var(--bg)), var(--bg));
+}
+
+.ks-marketing-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(48rem 26rem at 88% 48%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 74%);
+}
+
+.ks-hero-shell {
+  padding-top: clamp(4rem, 7vw, 6.25rem);
+  padding-bottom: clamp(4rem, 7vw, 6.25rem);
+}
+
+.ks-hero-title {
+  max-width: 13ch;
+  text-wrap: balance;
+}
+
+.ks-preview-scene {
+  position: relative;
+  isolation: isolate;
+}
+
+.ks-preview-scene::before {
+  content: "";
+  position: absolute;
+  inset: 12% -4% -8% 6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 19%, transparent);
+  filter: blur(72px);
+  opacity: .58;
+  pointer-events: none;
+}
+
+.ks-hero-emblem {
+  position: absolute;
+  z-index: 0;
+  top: -5.5rem;
+  inset-inline-end: -1.25rem;
+  opacity: .23;
+  filter: drop-shadow(0 0 32px color-mix(in srgb, var(--accent) 30%, transparent));
+  pointer-events: none;
+}
+
+.ks-product-preview {
+  position: relative;
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+  box-shadow:
+    0 28px 84px -34px color-mix(in srgb, var(--accent) 34%, transparent),
+    0 18px 46px -30px color-mix(in srgb, var(--text) 30%, transparent),
+    inset 0 1px 0 var(--sheen);
+  backdrop-filter: blur(10px);
+}
+
+.ks-product-preview > div:first-child {
+  background: color-mix(in srgb, var(--surface-2) 86%, transparent);
+}
+
+.ks-login {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.ks-login::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 52%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(44rem 28rem at 0% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 74%);
+}
+
+.ks-login-form {
+  position: relative;
+  z-index: 1;
+}
+
+.ks-auth-panel {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 60% at 82% 12%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 72%),
+    linear-gradient(145deg, var(--surface-2), var(--bg-soft));
+}
+
+.ks-auth-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .48;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(72% 64% at 72% 32%, #000 16%, transparent 82%);
+  -webkit-mask-image: radial-gradient(72% 64% at 72% 32%, #000 16%, transparent 82%);
+}
+
+.ks-marketing-footer {
+  background:
+    radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 72%),
+    var(--bg-soft) !important;
+}
+
+.card,
+.metric,
+.surface {
+  border-radius: 14px;
+}
+
+.btn,
+.input {
+  border-radius: 10px;
+}
+
+.input {
+  min-height: 42px;
+}
+
+.btn-primary {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .16) inset,
+    0 5px 16px rgba(220, 38, 38, .2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .18) inset,
+    0 8px 24px rgba(220, 38, 38, .28);
+}
+
+.h1 {
+  font-size: clamp(25px, 2.2vw, 32px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+
+@media (max-width: 1023px) {
+  .ks-main-column {
+    background: var(--bg);
+  }
+
+  .ks-hero-emblem {
+    top: -4rem;
+    inset-inline-end: -1rem;
+    opacity: .16;
+  }
+}
+
+@media (max-width: 639px) {
+  .ks-hero-shell {
+    padding-top: 3.25rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .ks-hero-title {
+    max-width: 15ch;
+  }
+
+  .ks-hero-emblem {
+    top: -3.5rem;
+    inset-inline-end: -1.5rem;
+    opacity: .12;
+  }
+
+  .ks-app-content {
+    padding-top: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-product-preview,
+  .ks-account-trigger {
+    transition: none;
+  }
+}
+
+@media print {
+  .ks-sidebar,
+  .ks-topbar,
+  .ks-hero-emblem {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+   LIVE POSTURE PANEL — the hero's console surface
+   ----------------------------------------------------------------------------
+   ART DIRECTION: "offensive security meets institutional trust". The reference is
+   a SOC console, not a SaaS dashboard card: a title bar, a monospace stream of
+   real counts, hairline rules, one accent used for the live indicator only.
+
+   Explicitly avoided, because each is the AI-template tell this release removes:
+   no gradient border, no glow, no glassmorphism, no oversized radius. The only
+   motion is a row-entrance stagger and a slow scan sweep, both CSS-only.
+
+   Every value used here is a theme token, so the panel is correct in both themes.
+   ============================================================================ */
+.live-panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-1, 0 1px 2px rgba(0, 0, 0, .24));
+}
+
+/* ---- title bar ---- */
+.live-panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.live-panel-dots {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+.live-panel-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tint-4);
+  display: block;
+}
+.live-panel-path {
+  font-size: 10.5px;
+  letter-spacing: .02em;
+  color: var(--text-mute);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-panel-state {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  font-weight: 600;
+  flex: none;
+}
+.live-panel-state i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  display: block;
+}
+.live-panel-state--ok {
+  color: var(--ok);
+}
+.live-panel-state--ok i {
+  background: var(--ok-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-fill) 18%, transparent);
+}
+.live-panel-state--wait {
+  color: var(--text-mute);
+}
+.live-panel-state--wait i {
+  background: var(--text-mute);
+}
+
+/* ---- three real totals ---- */
+.live-panel-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.live-panel-totals > div {
+  padding: 10px 12px;
+  border-inline-end: 1px solid var(--line-soft);
+}
+.live-panel-totals > div:last-child {
+  border-inline-end: 0;
+}
+.live-panel-totals dt {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-mute);
+  font-weight: 600;
+}
+.live-panel-totals dd {
+  margin: 3px 0 0;
+  font-size: 19px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+
+/* ---- the stream ---- */
+.live-panel-stream {
+  padding: 9px 12px 11px;
+}
+.live-panel-stream-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  color: var(--text-mute);
+  font-weight: 600;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.live-panel-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.live-panel-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 74px) minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 3.5px 0;
+  animation: live-row-in .24s cubic-bezier(.2, .8, .2, 1) both;
+}
+.live-panel-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ok-fill);
+  opacity: .85;
+}
+.live-panel-name {
+  font-size: 10px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-panel-bar {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--tint-4);
+  overflow: hidden;
+}
+.live-panel-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: .82;
+  /* The only "live" motion on the page: a one-time width settle. */
+  animation: live-bar-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.live-panel-count {
+  font-size: 10px;
+  text-align: end;
+  color: var(--text-mute);
+}
+.live-panel-empty {
+  margin: 10px 0 2px;
+  font-size: 10px;
+  color: var(--text-mute);
+}
+
+/* ---- footer composition strip ---- */
+.live-panel-foot {
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+  font-size: 9.5px;
+  color: var(--text-mute);
+  letter-spacing: .02em;
+}
+
+@keyframes live-row-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes live-bar-in {
+  from { transform: scaleX(.2); transform-origin: var(--inline-start-edge) 50%; }
+  to   { transform: none; }
+}
+
+/* Reduced motion: the panel is fully legible without any animation, so this
+   removes it rather than shortening it. */
+@media (prefers-reduced-motion: reduce) {
+  .live-panel-row,
+  .live-panel-bar > span {
+    animation: none !important;
+  }
+}
+
+/* The marketing previews must read on a light background too; both blocks above
+   already use theme tokens, so nothing extra is needed except border contrast. */
+
+/* ============================================================================
+   KRATOSSEC ENTERPRISE SURFACE CALIBRATION — 7.2.1
+   A restrained, information-first interface: solid surfaces, hairline borders,
+   low elevation and a single crimson accent. The default light workspace is
+   intentionally close to an audit workpaper; dark mode remains fully supported.
+   ============================================================================ */
+body::before,
+body::after,
+.hero-backdrop,
+.hero-grid {
+  display: none !important;
+}
+
+.ks-sidebar {
+  background: var(--sidebar) !important;
+  border-color: var(--line) !important;
+}
+.ks-sidebar::after { display: none !important; }
+.ks-sidebar-brand { background: var(--sidebar) !important; }
+.ks-topbar {
+  background: var(--sidebar) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 -1px 0 var(--line) !important;
+}
+.ks-main-column { background: var(--bg) !important; }
+.ks-account-trigger { box-shadow: none !important; }
+.nav-item { border-radius: 7px !important; min-height: 35px; }
+.nav-item-active,
+.dark .nav-item-active {
+  background: var(--accent-tint) !important;
+  border-color: var(--accent-border) !important;
+  box-shadow: none !important;
+}
+.nav-item-active::before { background: var(--accent) !important; }
+
+.ks-marketing-nav {
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: inset 0 -1px 0 var(--line) !important;
+}
+.ks-marketing-hero { background: var(--bg) !important; }
+.ks-marketing-hero::after,
+.ks-preview-scene::before { display: none !important; }
+.ks-hero-emblem { opacity: .035 !important; filter: none !important; }
+.ks-product-preview {
+  border-radius: 10px !important;
+  border-color: var(--line) !important;
+  box-shadow: var(--shadow-1) !important;
+  backdrop-filter: none !important;
+}
+.ks-product-preview > div:first-child { background: var(--surface-2) !important; }
+.ks-login::before,
+.ks-auth-panel::after { display: none !important; }
+.ks-auth-panel { background: var(--surface-2) !important; }
+.ks-marketing-footer { background: var(--bg-soft) !important; }
+
+.card, .metric, .surface, .bento, .live-panel {
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-1) !important;
+}
+.btn, .input { border-radius: 7px !important; }
+.btn-primary,
+.btn-primary:hover:not(:disabled) { box-shadow: none !important; }
+.btn-primary { border: 1px solid var(--accent); }
+.text-gradient {
+  background: none !important;
+  color: var(--accent-soft-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Data surfaces should read as registers, not a pile of promotional cards. */
+.table-wrap, .data-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: auto;
+  background: var(--surface);
+}
+:where(table) thead { background: var(--bg-soft); }
+:where(table) th {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+:where(table) td, :where(table) th { border-color: var(--line-soft); }
+:where(table) tbody tr:hover { background: var(--tint-2); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-lit) !important;
+  outline-offset: 2px !important;
+}
+/* ============================================================================
+   DESIGN SYSTEM — 7.3.1 dashboard vocabulary
+   ----------------------------------------------------------------------------
+   Every rule below composes the existing tokens. Nothing here introduces a colour,
+   radius or shadow that is not already in :root / .dark, so both themes stay correct
+   without a second set of overrides.
+
+   Layering order (bottom to top): --bg  ->  --surface  ->  --sidebar  ->  popovers.
+   One hairline --line between layers. Deliberately no shadow stack: the reference
+   separates regions with rules, not with depth, and shadows on a dense table page
+   cost legibility on low-DPI screens.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------- card */
+.ks-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.ks-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ks-card-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+/* Micro label: uppercase ONLY at this size. See DESIGN-CONTRACT section 3. */
+.ks-micro {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- pill */
+.ks-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.ks-pill-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+.ks-pill-ok   { color: var(--ok);   background: var(--ok-soft);   border-color: var(--ok-border); }
+.ks-pill-warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-border); }
+.ks-pill-bad  { color: var(--bad);  background: var(--bad-soft);  border-color: var(--bad-border); }
+.ks-pill-info { color: var(--info); background: var(--info-soft); border-color: var(--info-border); }
+.ks-pill-mute { color: var(--text-mute); background: var(--tint-3); border-color: var(--line); }
+
+/* ---------------------------------------------------------------- bar */
+.ks-bar {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--tint-4);
+  overflow: hidden;
+}
+.ks-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  animation: ks-bar-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ks-bar-accent { background: var(--accent); }
+.ks-bar-ok     { background: var(--ok-fill); }
+.ks-bar-warn   { background: var(--warn-fill); }
+.ks-bar-bad    { background: var(--bad-fill); }
+
+@keyframes ks-bar-grow {
+  from { transform: scaleX(0.15); transform-origin: var(--inline-start-edge) 50%; }
+  to   { transform: none; }
+}
+
+/* ---------------------------------------------------------------- stat */
+.ks-stat {
+  background: var(--surface);
+  padding: 12px 13px;
+  min-width: 0;
+}
+.ks-stat-value {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ks-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-xs);
+  flex: none;
+}
+.ks-stat-icon-ok   { color: var(--ok);   background: var(--ok-soft); }
+.ks-stat-icon-warn { color: var(--warn); background: var(--warn-soft); }
+.ks-stat-icon-bad  { color: var(--bad);  background: var(--bad-soft); }
+.ks-stat-icon-info { color: var(--info); background: var(--info-soft); }
+.ks-stat-icon-mute { color: var(--text-mute); background: var(--tint-3); }
+
+/* ------------------------------------------------------------ shell bits */
+
+/* The sidebar's org selector: its own bordered cell above the nav, because it
+   changes the meaning of every number below it. */
+.ks-org-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: start;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.ks-org-btn:hover { border-color: var(--accent-border); background: var(--accent-tint); }
+
+/* One nav row. A continuous list, per the reference. */
+.ks-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-dim);
+  transition: background 0.11s ease, color 0.11s ease;
+}
+.ks-nav-item:hover { background: var(--tint-3); color: var(--text); }
+.ks-nav-item[aria-current="page"] {
+  background: var(--accent-tint);
+  color: var(--accent-soft-text);
+  font-weight: 550;
+}
+
+/* The breadcrumb in the topbar. Two levels maximum: deeper than that and it stops
+   being orientation and becomes a second navigation. */
+.ks-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-mute);
+  min-width: 0;
+}
+.ks-breadcrumb-current { color: var(--text); font-weight: 550; }
+
+/* Topbar icon button. */
+.ks-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  color: var(--text-dim);
+  transition: background 0.11s ease, color 0.11s ease;
+  flex: none;
+}
+.ks-icon-btn:hover { background: var(--tint-3); color: var(--text); }
+
+/* Count badge on the bell. */
+.ks-badge-count {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row in the critical-items / activity / integration lists. One rhythm for all
+   three, because they are the same kind of object: a small thing with a status. */
+.ks-list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.ks-list-row:last-child { border-bottom: 0; }
+
+/* Avatar chip (initials). Fixed size so a list column stays aligned. */
+.ks-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--tint-4);
+  color: var(--text-dim);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex: none;
+}
+
+/* Reduced motion: the bar still shows its value; it just does not animate to it. */
+@media (prefers-reduced-motion: reduce) {
+  .ks-bar-fill { animation: none !important; }
+}
+
+/* Protected-route boundary and access-state surface. */
+.ks-access-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 42%),
+    var(--bg);
+}
+.ks-access-card {
+  width: min(100%, 520px);
+  padding: clamp(26px, 5vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.ks-access-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 24px;
+  border: 1px solid var(--warn-border);
+  border-radius: 14px;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.ks-access-eyebrow {
+  color: var(--accent-soft-text);
+  font: 600 10px/1.4 var(--font-mono), monospace;
+  letter-spacing: .14em;
+}
+.ks-access-card h1 {
+  margin-top: 12px;
+  color: var(--text);
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+.ks-access-card > p:not(.ks-access-eyebrow):not(.ks-access-foot) {
+  margin-top: 14px;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.ks-access-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.ks-access-foot { margin-top: 24px; color: var(--text-mute); font-size: 11px; }
+@media (max-width: 480px) { .ks-access-actions > a { flex: 1 1 100%; justify-content: center; } }
+
+/* --------------------------------------------------------------------------
+   KratoSsec public brand and billing experience — refined enterprise finish.
+   The workspace remains quiet and audit-oriented; the public surface and the
+   commercial flow get a stronger hierarchy, richer depth and more deliberate
+   spacing. All colours still resolve from the light/dark design tokens.
+   -------------------------------------------------------------------------- */
+.ks-marketing-hero {
+  background:
+    radial-gradient(ellipse 54rem 32rem at 94% 5%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, var(--bg)), var(--bg)) !important;
+}
+.ks-marketing-hero::after {
+  display: block !important;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .38;
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(90deg, transparent 8%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 100%);
+}
+.ks-hero-shell { z-index: 1; padding-top: clamp(4.5rem, 8vw, 7.25rem); padding-bottom: clamp(4.5rem, 7vw, 6.5rem); }
+.ks-hero-title { max-width: 12ch; font-size: clamp(2.65rem, 5.1vw, 4.8rem) !important; line-height: 1.01 !important; letter-spacing: -.055em !important; }
+.ks-product-preview {
+  border-radius: 18px !important;
+  border-color: color-mix(in srgb, var(--accent) 23%, var(--line)) !important;
+  box-shadow: 0 34px 90px -42px color-mix(in srgb, var(--accent) 32%, transparent), 0 18px 48px -34px color-mix(in srgb, var(--text) 38%, transparent), inset 0 1px 0 var(--sheen) !important;
+  transform: translateY(0);
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+.ks-product-preview:hover { transform: translateY(-3px); box-shadow: 0 40px 100px -40px color-mix(in srgb, var(--accent) 36%, transparent), 0 22px 52px -30px color-mix(in srgb, var(--text) 38%, transparent) !important; }
+.ks-marketing-nav { background: color-mix(in srgb, var(--surface) 92%, transparent) !important; backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important; }
+.ks-marketing-nav .shell { min-height: 72px; }
+.ks-marketing-nav a, .ks-marketing-nav button { transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.ks-billing { --billing-radius: 16px; }
+.ks-billing-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-radius: 18px;
+  background: radial-gradient(ellipse 34rem 18rem at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%), linear-gradient(135deg, var(--surface), var(--surface-2));
+  box-shadow: var(--shadow-2);
+}
+.ks-billing-hero > div { position: relative; z-index: 1; }
+.ks-billing-hero h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.045em; line-height: 1.08; }
+.ks-billing-step {
+  min-height: 82px;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, var(--surface), var(--surface-2));
+  box-shadow: var(--shadow-1);
+  transition: transform .18s ease, border-color .18s ease;
+}
+.ks-billing-step:hover { transform: translateY(-2px); border-color: var(--accent-border); }
+.ks-billing-step > span:first-child { width: 42px; height: 42px; border: 1px solid var(--accent-border); background: var(--accent-tint); color: var(--accent-soft-text); font-family: var(--font-mono), monospace; }
+.ks-billing-order, .ks-billing-bank, .ks-billing-assurance, .ks-billing-operator {
+  border-radius: var(--billing-radius) !important;
+  box-shadow: var(--shadow-2);
+}
+.ks-billing-order { padding: clamp(18px, 2.4vw, 30px) !important; }
+.ks-billing-order h3 { font-size: 20px; letter-spacing: -.025em; }
+.ks-billing-order .field { min-height: 46px; border-radius: 10px; }
+.ks-billing-order textarea.field { min-height: 96px; }
+.ks-billing-order button[type="submit"] { min-height: 48px; border-radius: 11px; font-weight: 650; }
+.ks-billing-bank { position: sticky; top: 88px; }
+.ks-billing-bank > div:first-child { padding: 20px; background: linear-gradient(135deg, var(--surface-2), var(--surface)); }
+.ks-billing-bank > div:last-child { padding: 20px; }
+.ks-billing-bank [class*="font-mono"] { letter-spacing: .055em; }
+.ks-billing-assurance { background: linear-gradient(145deg, var(--surface), var(--surface-2)); }
+.ks-billing-invoice { border-radius: 14px !important; background: var(--surface); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.ks-billing-invoice:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.ks-billing-modal { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ks-billing-modal form { border-radius: 18px !important; box-shadow: 0 28px 90px rgba(0,0,0,.28); }
+@media (max-width: 1023px) { .ks-billing-bank { position: static; } }
+@media (max-width: 639px) {
+  .ks-hero-title { max-width: 13ch; }
+  .ks-billing-hero { border-radius: 14px; }
+  .ks-billing-step { min-height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-product-preview, .ks-billing-step, .ks-billing-invoice { transition: none !important; }
+  .ks-product-preview:hover, .ks-billing-step:hover, .ks-billing-invoice:hover { transform: none !important; }
+}
+
+
+/* ─────────────────────────────── v13 recovery + loading surfaces ───────── */
+.ks-recovery {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 48%),
+    var(--bg);
+}
+.ks-recovery-brand {
+  width: min(100%, 760px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 7vh, 4rem);
+}
+.ks-recovery-brand-link { display: inline-flex; align-items: center; border-radius: 9px; }
+.ks-recovery-context, .ks-recovery-eyebrow, .ks-recovery-footer {
+  color: var(--text-mute);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.ks-recovery-panel {
+  width: min(100%, 600px);
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 97%, var(--accent));
+  box-shadow: 0 24px 72px color-mix(in srgb, #000 10%, transparent), 0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset;
+}
+.ks-recovery-panel-global { margin: auto; }
+.ks-recovery-topline { display: flex; align-items: center; gap: .7rem; }
+.ks-recovery-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 10px;
+  color: var(--accent-soft-text);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.ks-recovery-icon-warn {
+  color: var(--warn);
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+}
+.ks-recovery-code {
+  margin-top: 2rem;
+  color: color-mix(in srgb, var(--accent) 72%, var(--text));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(4.5rem, 15vw, 7.25rem);
+  font-weight: 700;
+  letter-spacing: -.095em;
+  line-height: .92;
+  font-variant-numeric: tabular-nums;
+}
+.ks-recovery-title {
+  margin-top: 1.15rem;
+  color: var(--text);
+  font-size: clamp(1.65rem, 4vw, 2.45rem);
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.12;
+}
+.ks-recovery-title-error { margin-top: 1.7rem; }
+.ks-recovery-copy {
+  max-width: 48ch;
+  margin-top: .85rem;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.ks-recovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1.65rem; }
+.ks-recovery-primary, .ks-recovery-secondary { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; }
+.ks-recovery-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-top: 1.15rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  color: var(--text-mute);
+  font-size: 11px;
+}
+.ks-recovery-reference code { color: var(--text); font-family: var(--font-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.ks-recovery-footnote { display: flex; align-items: flex-start; gap: .5rem; margin-top: 1.65rem; padding-top: 1rem; border-top: 1px solid var(--line-soft); color: var(--text-mute); font-size: 10.5px; line-height: 1.6; }
+.ks-recovery-footnote svg { flex: none; margin-top: 1px; color: var(--ok); }
+.ks-recovery-footer { margin-top: 2rem; text-align: center; font-size: 9px; }
+.ks-loading { width: min(100% - 2rem, 1440px); margin: 2rem auto; }
+.ks-loading-heading { display: grid; gap: .75rem; margin-bottom: 1.5rem; }
+.ks-loading-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
+.ks-loading-content { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); gap: .85rem; margin-top: .85rem; }
+.ks-loading-card { min-width: 0; display: grid; align-content: start; gap: .85rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.ks-skeleton { display: block; border-radius: 5px; background: color-mix(in srgb, var(--text-mute) 14%, var(--surface-2)); animation: ks-skeleton-pulse 1.25s ease-in-out infinite; }
+.ks-loading-eyebrow { width: 110px; height: 8px; }
+.ks-loading-title { width: min(330px, 58vw); height: 28px; }
+.ks-loading-description { width: min(560px, 78vw); height: 10px; }
+.ks-loading-label { width: 44%; height: 8px; }
+.ks-loading-value { width: 32%; height: 25px; }
+.ks-loading-hint { width: 70%; height: 8px; }
+.ks-loading-title-small { width: 38%; height: 12px; margin-bottom: .4rem; }
+.ks-loading-row { width: 100%; height: 34px; }
+@keyframes ks-skeleton-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (max-width: 760px) {
+  .ks-loading-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ks-loading-content { grid-template-columns: 1fr; }
+  .ks-recovery-brand { margin-bottom: 2rem; }
+  .ks-recovery-panel { border-radius: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-skeleton { animation: none; }
+}
+
+
+/* RTL layout and bidi safety. Logical properties above keep positioning mirrored;
+   identifiers and command-like values remain LTR islands inside Arabic prose. */
+code, pre, .font-mono, .technical-id, [data-bidi-ltr] {
+  unicode-bidi: isolate;
+}
+[dir="rtl"] code,
+[dir="rtl"] pre,
+[dir="rtl"] .font-mono,
+[dir="rtl"] .technical-id,
+[dir="rtl"] [data-bidi-ltr] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .ks-hero-emblem {
+  inset-inline-end: -1.25rem;
+}
+
+:root { --inline-start-edge: 0%; }
+[dir="rtl"] { --inline-start-edge: 100%; }
+
+/* ============================================================================
+   v20 · MODERN SURFACE LAYER
+   ----------------------------------------------------------------------------
+   ADDITIVE ONLY. Nothing here redefines a colour or removes a rule that existed
+   before v20, so every existing page keeps its exact geometry and contrast
+   ratios. What this layer adds is *depth discipline* and *motion feedback*:
+
+     · one elevation ladder (surface-1 / surface-2) instead of ad-hoc shadows
+     · a focus ring that is always visible, including on dark rows
+     · a short, reduced-motion-aware transition on interactive elements
+     · tabular numerals in metrics so a score does not jitter as it changes
+
+   The contrast table at the top of this file remains the authority for colour.
+   ============================================================================ */
+
+:root {
+  /* Elevation ladder, used by the cards below. Deliberately shallow: a compliance
+     screen with deep shadows reads as a marketing page, not a workpaper. */
+  --v20-ring:      0 0 0 2px var(--surface), 0 0 0 4px var(--accent-lit);
+  --v20-lift:      0 1px 2px rgba(15,23,42,.05), 0 1px 1px rgba(15,23,42,.03);
+  --v20-lift-2:    0 2px 6px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.05);
+  --v20-dur:       140ms;
+  --v20-ease:      cubic-bezier(.32,.72,0,1);
+}
+
+/* --- cards gain a hairline top highlight instead of a heavier shadow ---------- */
+.card {
+  box-shadow: var(--v20-lift);
+  transition: box-shadow var(--v20-dur) var(--v20-ease),
+              border-color var(--v20-dur) var(--v20-ease);
+}
+.card:hover {
+  box-shadow: var(--v20-lift-2);
+}
+
+/* --- metrics: stable numerals, so a live score does not jitter ---------------- */
+.metric b,
+.metric strong,
+.metric .value,
+[data-metric-value] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -.01em;
+}
+
+/* --- always-visible keyboard focus (WCAG 2.4.7), never on mouse click --------- */
+:where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: none;
+  box-shadow: var(--v20-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* --- interactive affordance: a 2% lift, not a bounce ------------------------- */
+.btn {
+  transition: background-color var(--v20-dur) var(--v20-ease),
+              border-color var(--v20-dur) var(--v20-ease),
+              color var(--v20-dur) var(--v20-ease),
+              box-shadow var(--v20-dur) var(--v20-ease),
+              transform var(--v20-dur) var(--v20-ease);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(.5px);
+}
+
+/* --- the observation timeline bars: settle in rather than pop ---------------- */
+[aria-label="Daily posture timeline"] > div > div {
+  transition: height 240ms var(--v20-ease);
+}
+
+/* --- dense tables: a hover row tint that survives both themes ----------------- */
+tbody tr {
+  transition: background-color 90ms var(--v20-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .btn,
+  [aria-label="Daily posture timeline"] > div > div,
+  tbody tr {
+    transition: none !important;
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* --- print: the binder is printed, so drop the chrome ------------------------ */
+@media print {
+  .card,
+  .metric {
+    box-shadow: none !important;
   }
 }

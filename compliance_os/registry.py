@@ -25,11 +25,11 @@ import os
 import re
 import shutil
 import tempfile
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import yaml
 
-from compliance_os.models import Assessment, Client, Framework, SCHEMA_VERSION
+from compliance_os.models import SCHEMA_VERSION, Assessment, Client, Framework
 
 FRAMEWORK_DIR = os.path.join(os.path.dirname(__file__), "data", "frameworks")
 
@@ -49,7 +49,14 @@ class SchemaError(ComplianceError):
 _cache: Dict[str, Framework] = {}
 
 
+# Frameworks that failed to load, with the reason. Reported through the API so
+# an operator sees "your iso-27017.yaml is broken at line 561" instead of a
+# mysteriously empty framework list.
+_broken: Dict[str, str] = {}
+
+
 def framework_ids() -> List[str]:
+    """Every framework file on disk, whether or not it parses."""
     if not os.path.isdir(FRAMEWORK_DIR):
         return []
     return sorted(
@@ -57,6 +64,34 @@ def framework_ids() -> List[str]:
         for fn in os.listdir(FRAMEWORK_DIR)
         if fn.endswith((".yaml", ".yml"))
     )
+
+
+def healthy_framework_ids() -> List[str]:
+    """Only the frameworks that actually load.
+
+    This exists because a single malformed YAML file used to raise out of
+    load_framework() and take down every API endpoint that iterated frameworks --
+    the whole product went dark because one data file had a stray colon. A data
+    file must be able to fail without the application failing.
+    """
+    good: List[str] = []
+    for fid in framework_ids():
+        try:
+            load_framework(fid)
+            good.append(fid)
+        except Exception:
+            continue
+    return good
+
+
+def broken_frameworks() -> Dict[str, str]:
+    """Framework id -> parse error, for everything that failed."""
+    for fid in framework_ids():
+        try:
+            load_framework(fid)
+        except Exception:
+            continue
+    return dict(_broken)
 
 
 def load_framework(fid: str) -> Framework:
@@ -67,8 +102,15 @@ def load_framework(fid: str) -> Framework:
     for ext in (".yaml", ".yml"):
         path = os.path.join(FRAMEWORK_DIR, fid + ext)
         if os.path.isfile(path):
-            with open(path, encoding="utf-8") as f:
-                fw = Framework.from_dict(yaml.safe_load(f))
+            try:
+                with open(path, encoding="utf-8") as f:
+                    fw = Framework.from_dict(yaml.safe_load(f))
+            except Exception as exc:
+                _broken[fid] = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+                raise SchemaError(
+                    "framework %r failed to load: %s" % (fid, _broken[fid])
+                ) from exc
+            _broken.pop(fid, None)
             _cache[fid] = fw
             return fw
     raise ComplianceError(

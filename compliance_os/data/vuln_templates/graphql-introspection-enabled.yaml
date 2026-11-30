@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: graphql-introspection-enabled
+info:
+  name: GraphQL introspection enabled
+  severity: low
+  category: panel
+  description: GraphQL introspection answers on a GET request. The full schema -- every type, field
+    and argument -- can be extracted, and an unexpected mutation surface often follows.
+  tags:
+  - panel
+  - exposure
+  prerequisites: GraphQL endpoint at /graphql that answers GET requests
+http:
+- method: GET
+  path: /graphql?query=%7B__schema%7BqueryType%7Bname%7D%7D%7D
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: __schema
+  - kind: body_contains
+    value: queryType
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Disable introspection in production, or restrict it to authenticated operators.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

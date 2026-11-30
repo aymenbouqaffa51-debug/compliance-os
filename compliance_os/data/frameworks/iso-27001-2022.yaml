@@ -1,12 +1,3 @@
-# ISO/IEC 27001:2022 — Annex A (sélection opérationnelle)
-# Cadre: ISO/IEC 27001:2022, Annexe A (93 mesures)
-# Note: cette sélection couvre les thèmes A.5 à A.8 les plus fréquemment
-# demandés par les acheteurs européens. Elle n'est pas exhaustive : ajouter les
-# contrôles manquants selon le périmètre du client.
-#
-# Le champ « maps_to » contient les correspondances vers les cadres marocains
-# (ids MA09-08-* et MA05-20-*), ce qui permet de produire en une passe un pack
-# de preuves utilisable à la fois pour l'ISO 27001 et pour la Loi 09-08.
 id: iso-27001-2022
 name: ISO/IEC 27001:2022 — Annexe A (sélection opérationnelle)
 version: '2022'
@@ -78,7 +69,9 @@ controls:
   title: Usage acceptable des informations et des actifs
   ref: A.5.10
   theme: A.5 Organisationnel
-  objective: Les règles d'usage acceptable sont définies et appliquées.
+  objective: Les règles d'usage acceptable des informations et des actifs sont définies, communiquées
+    et acceptées. L'usage personnel des équipements, le transfert de données vers des services non approuvés
+    et l'usage de supports amovibles sont explicitement encadrés, et un manquement est traité.
   weight: 1.0
   evidence:
   - Politique d'usage acceptable
@@ -89,7 +82,9 @@ controls:
   title: Classification de l'information
   ref: A.5.12
   theme: A.5 Organisationnel
-  objective: L'information est classifiée selon une échelle définie.
+  objective: L'information est classifiée selon une échelle définie et comprise de tous, en fonction de
+    sa sensibilité, de sa valeur et des exigences légales. La classification est revue lorsque le contexte
+    change, et chaque actif informationnel porte une classification explicite.
   weight: 2.0
   evidence:
   - Schéma de classification
@@ -100,7 +95,9 @@ controls:
   title: Marquage de l'information
   ref: A.5.13
   theme: A.5 Organisationnel
-  objective: Les procédures de marquage sont définies et appliquées.
+  objective: Une procédure de marquage traduit la classification en mentions visibles et exploitables
+    sur les documents, les supports et les systèmes. Le marquage est cohérent avec la classification et
+    reste appliqué lors des échanges avec des tiers.
   weight: 1.0
   evidence:
   - Procédure de marquage
@@ -136,7 +133,9 @@ controls:
   title: Gestion des identités
   ref: A.5.16
   theme: A.5 Organisationnel
-  objective: Le cycle de vie des identités est géré.
+  objective: 'Le cycle de vie des identités est géré de bout en bout : création sur base d''une demande
+    autorisée, unicité et traçabilité de l''identité, rattachement aux rôles, suspension lors d''une absence
+    longue, et suppression effective au départ.'
   weight: 2.0
   evidence:
   - Procédure d'arrivée/départ
@@ -147,7 +146,9 @@ controls:
   title: Informations d'authentification
   ref: A.5.17
   theme: A.5 Organisationnel
-  objective: Les secrets d'authentification sont gérés et protégés.
+  objective: Les secrets d'authentification sont générés, distribués, stockés et renouvelés de manière
+    sûre, sans transmission en clair ni partage entre personnes. L'authentification multifacteur est exigée
+    pour les accès à distance et les comptes à privilèges.
   weight: 2.0
   evidence:
   - Politique de mots de passe / MFA
@@ -209,7 +210,9 @@ controls:
   title: Surveillance et revue des services fournisseurs
   ref: A.5.22
   theme: A.5 Organisationnel
-  objective: La prestation des fournisseurs est surveillée et revue.
+  objective: Les niveaux de service rendus par les fournisseurs sont mesurés, revus et comparés aux engagements
+    contractuels. Les écarts déclenchent une action formelle, et un fournisseur critique fait l'objet
+    d'une revue au moins annuelle.
   weight: 2.0
   evidence:
   - Revues de service documentées
@@ -232,7 +235,9 @@ controls:
   title: Évaluation des événements de sécurité et décisions
   ref: A.5.25
   theme: A.5 Organisationnel
-  objective: Les événements de sécurité sont évalués et classés.
+  objective: Les événements de sécurité sont évalués selon des critères définis pour décider s'ils constituent
+    un incident. La décision, son auteur et sa justification sont tracés afin que le tri ne dépende pas
+    de l'interprétation d'un individu.
   weight: 2.0
   evidence:
   - Registre des incidents et triage
@@ -265,7 +270,9 @@ controls:
   title: Préparation des TIC pour la continuité d'activité
   ref: A.5.30
   theme: A.5 Organisationnel
-  objective: La continuité des TIC est planifiée et testée.
+  objective: Les exigences de continuité des TIC sont identifiées à partir de l'analyse d'impact sur l'activité,
+    puis couvertes par des dispositions de résilience, de basculement et de restauration dont l'efficacité
+    est testée.
   weight: 2.0
   evidence:
   - Plan de reprise TIC
@@ -341,7 +348,9 @@ controls:
   title: Responsabilités après la fin ou le changement d'emploi
   ref: A.6.5
   theme: A.6 Personnes
-  objective: Les responsabilités de sécurité subsistent après le départ.
+  objective: Les responsabilités de sécurité et les obligations de confidentialité qui subsistent après
+    la fin du contrat sont rappelées formellement, et les accès, actifs et secrets détenus sont restitués
+    ou révoqués avant le dernier jour.
   weight: 1.0
   evidence:
   - Clause de confidentialité post-départ
@@ -363,7 +372,9 @@ controls:
   title: Surveillance de la sécurité physique
   ref: A.7.4
   theme: A.7 Physique
-  objective: Les locaux sont surveillés en continu.
+  objective: Les locaux sont surveillés en continu par des moyens proportionnés au risque (gardiennage,
+    contrôle d'accès, vidéosurveillance), et les enregistrements sont conservés, protégés et exploitables
+    en cas d'investigation.
   weight: 1.0
   evidence:
   - Preuve de vidéosurveillance ou de gardiennage
@@ -386,7 +397,9 @@ controls:
   title: Privilèges d'accès
   ref: A.8.2
   theme: A.8 Technologique
-  objective: Les privilèges sont restreints et gérés.
+  objective: 'L''attribution, l''usage et le retrait des privilèges d''administration sont formellement
+    contrôlés : comptes nominatifs, élévation temporaire justifiée, authentification renforcée et revue
+    périodique des membres des groupes privilégiés.'
   weight: 3.0
   evidence:
   - Liste des comptes à privilèges
@@ -422,7 +435,9 @@ controls:
   title: Gestion des configurations
   ref: A.8.9
   theme: A.8 Technologique
-  objective: Les configurations de sécurité sont définies et appliquées.
+  objective: Les configurations de sécurité des systèmes sont définies dans des référentiels, appliquées
+    par des moyens automatisés lorsque possible, et surveillées pour détecter et corriger toute dérive
+    par rapport à l'état approuvé.
   weight: 2.0
   evidence:
   - Configurations de référence
@@ -470,7 +485,9 @@ controls:
   title: Sauvegarde de l'information
   ref: A.8.13
   theme: A.8 Technologique
-  objective: Les sauvegardes sont réalisées et testées régulièrement.
+  objective: Les informations sont sauvegardées selon une politique qui définit la fréquence, la portée
+    et la durée de rétention, et une restauration est réellement testée à intervalles planifiés. Une sauvegarde
+    jamais restaurée n'est pas une sauvegarde.
   weight: 3.0
   evidence:
   - Politique de sauvegarde
@@ -481,7 +498,9 @@ controls:
   title: Journalisation
   ref: A.8.15
   theme: A.8 Technologique
-  objective: Les événements sont journalisés et les journaux protégés.
+  objective: Les journaux d'événements sont produits pour les systèmes, applications et accès critiques,
+    protégés contre l'altération et la suppression, et conservés pour une durée compatible avec les besoins
+    d'investigation et les obligations légales.
   weight: 3.0
   evidence:
   - Liste des sources de journaux
@@ -540,7 +559,9 @@ controls:
   title: Codage sécurisé
   ref: A.8.28
   theme: A.8 Technologique
-  objective: Des principes de codage sécurisé sont appliqués.
+  objective: 'Des principes de codage sécurisé sont appliqués et vérifiés dans le cycle de développement
+    : validation des entrées, gestion sûre des erreurs, absence de secrets dans le code, et analyse statique
+    avant mise en production.'
   weight: 2.0
   evidence:
   - Règles de codage
@@ -573,11 +594,14 @@ controls:
   title: Protection des systèmes d'information pendant les tests d'audit
   ref: A.8.34
   theme: A.8 Technologique
-  objective: Les tests d'audit n'altèrent pas la production.
+  objective: Les tests de sécurité et d'audit sont planifiés et convenus par écrit avec le responsable
+    du système afin qu'ils n'altèrent ni la disponibilité ni l'intégrité de la production, et les accès
+    accordés pour l'audit sont ensuite retirés.
   weight: 1.0
   evidence:
   - Plan de test d'audit
   - Accord écrit du client
+  maps_to: []
 - id: A.5.11
   title: Restitution des actifs
   ref: A.5.11
@@ -586,6 +610,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Preuve de restitution signee lors d un depart
   maps_to:
   - MA05-20-03
 - id: A.5.23
@@ -597,6 +622,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Clauses de securite et de localisation du contrat cloud
   maps_to:
   - MA05-20-09
   - MA05-20-10
@@ -608,6 +634,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Compte rendu de revue post-incident
   maps_to:
   - MA05-20-07
 - id: A.5.28
@@ -618,6 +645,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Registre de chaine de conservation des preuves
   maps_to:
   - MA05-20-07
 - id: A.5.4
@@ -628,6 +656,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Matrice RACI de la securite de l information
   maps_to:
   - MA05-20-01
   - MA05-20-04
@@ -640,6 +669,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Registre des accords de confidentialite signes
   maps_to:
   - MA09-08-09
 - id: A.8.14
@@ -650,6 +680,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Procedure de traitement des donnees en environnements non productifs
   maps_to:
   - MA05-20-08
 - id: A.8.17
@@ -660,6 +691,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Procedure de restriction des utilitaires d administration
   maps_to:
   - MA05-20-06
 - id: A.8.20
@@ -670,6 +702,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Matrice des flux reseau autorises
   maps_to:
   - MA05-20-12
 - id: A.8.21
@@ -680,6 +713,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Configuration des services reseau exposes
   maps_to:
   - MA05-20-12
 - id: A.8.22
@@ -690,6 +724,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Justification documentee de chaque service expose publiquement
   maps_to:
   - MA05-20-12
 - id: A.8.23
@@ -700,6 +735,7 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Configuration du filtrage web et preuve de blocage
   maps_to:
   - MA05-20-12
 - id: A.8.33
@@ -710,14 +746,15 @@ controls:
   weight: 1.5
   evidence:
   - Element de preuve documente
+  - Procedure d anonymisation des jeux de donnees de test
   maps_to:
   - MA05-20-05
-
 - id: A.8.4
   title: Acces au code source
   ref: A.8.4
   theme: A.8 Technologique
-  objective: L acces en lecture et en ecriture au code source, aux outils de developpement et aux bibliotheques est gere de maniere appropriee.
+  objective: L acces en lecture et en ecriture au code source, aux outils de developpement et aux bibliotheques
+    est gere de maniere appropriee.
   weight: 2.0
   evidence:
   - Politique d acces au depot de code
@@ -725,3 +762,413 @@ controls:
   - Preuve de revue des acces
   maps_to:
   - MA05-20-11
+- id: A.5.3
+  title: Séparation des tâches
+  ref: A.5.3
+  theme: A.5 Organisationnel
+  objective: Les tâches et responsabilités incompatibles sont séparées afin de réduire le risque de fraude,
+    d'erreur ou de détournement de privilège. La séparation est décrite et vérifiée, notamment entre développement,
+    mise en production et contrôle des accès.
+  weight: 2.0
+  evidence:
+  - Matrice des rôles et incompatibilités documentée
+  - Preuve de séparation entre développement et production
+  - Revue périodique des attributions sensibles
+  maps_to:
+  - MA05-20-11
+- id: A.5.5
+  title: Relation avec les autorités
+  ref: A.5.5
+  theme: A.5 Organisationnel
+  objective: Des contacts sont établis avec les autorités compétentes et les organismes de régulation,
+    et les modalités d'échange sont définies. Au Maroc, la notification d'incident impliquant des données
+    personnelles se fait auprès de la CNDP ; la coordination sectorielle se fait avec la DGSSI pour les
+    entités concernées.
+  weight: 2.0
+  evidence:
+  - Liste des autorités et points de contact
+  - Procédure de notification (CNDP, DGSSI)
+  - Preuve d'un test ou d'un échange récent
+  maps_to:
+  - MA05-20-07
+  - MA09-08-01
+- id: A.5.6
+  title: Relation avec les groupes d'intérêt et les forums spécialisés
+  ref: A.5.6
+  theme: A.5 Organisationnel
+  objective: Des relations avec les communautés professionnelles, forums et groupes de partage permettent
+    de maintenir la veille, d'échanger sur les vulnérabilités et d'aligner les pratiques sur l'état de
+    l'art.
+  weight: 1.0
+  evidence:
+  - Liste des adhésions et participations
+  - Preuve de veille (bulletins, comptes-rendus)
+- id: A.5.8
+  title: Sécurité de l'information dans la gestion de projet
+  ref: A.5.8
+  theme: A.5 Organisationnel
+  objective: 'La sécurité est intégrée dès la conception et tout au long du projet : exigences de sécurité
+    formalisées, analyse de risque projet, revues de sécurité aux jalons et prise en compte de la protection
+    des données personnelles avant la mise en service.'
+  weight: 2.0
+  evidence:
+  - Exigences de sécurité dans le cahier des charges
+  - Analyse de risque par projet
+  - Trace de revue de sécurité avant mise en service
+  maps_to:
+  - MA05-20-02
+  - MA09-08-06
+- id: A.5.32
+  title: Droits de propriété intellectuelle
+  ref: A.5.32
+  theme: A.5 Organisationnel
+  objective: Les obligations légales sur la propriété intellectuelle et l'usage de logiciels sont identifiées
+    et respectées. Les composants tiers (bibliothèques, modèles, contenus) sont inventoriés avec leur
+    licence afin d'éviter une exposition juridique.
+  weight: 1.0
+  evidence:
+  - Inventaire des licences logicielles
+  - Politique d'usage des composants tiers
+- id: A.5.35
+  title: Revue indépendante de la sécurité de l'information
+  ref: A.5.35
+  theme: A.5 Organisationnel
+  objective: La sécurité de l'information est revue de manière indépendante à intervalles planifiés, ou
+    lors de changements majeurs. La revue est proportionnée à l'importance du périmètre examiné et s'appuie
+    sur des preuves, non sur des déclarations.
+  weight: 2.0
+  evidence:
+  - Rapport de revue indépendante daté
+  - Plan d'action issu de la revue
+  - Preuve de traitement des écarts
+  maps_to:
+  - MA05-20-05
+- id: A.5.36
+  title: Conformité aux politiques, règles et normes de sécurité
+  ref: A.5.36
+  theme: A.5 Organisationnel
+  objective: La conformité aux politiques internes et aux exigences externes est vérifiée et prouvée régulièrement.
+    Les écarts sont tracés, avec un responsable et une échéance, et leur correction est vérifiée.
+  weight: 2.0
+  evidence:
+  - Programme de contrôle de conformité
+  - Registre des écarts et plan de correction
+  - Preuve de clôture des écarts
+  maps_to:
+  - MA05-20-05
+- id: A.5.37
+  title: Procédures d'exploitation documentées
+  ref: A.5.37
+  theme: A.5 Organisationnel
+  objective: Les procédures d'exploitation des systèmes, des services et du traitement des données sont
+    documentées, tenues à jour et accessibles aux personnes qui en ont besoin. Les opérations courantes
+    ne reposent pas sur la mémoire d'une seule personne.
+  weight: 1.0
+  evidence:
+  - Procédures d'exploitation documentées
+  - Preuve de revue périodique
+  maps_to:
+  - MA05-20-01
+- id: A.6.1
+  title: Sélection du personnel
+  ref: A.6.1
+  theme: A.6 Personnes
+  objective: Les vérifications antérieures à l'embauche sont menées selon la loi applicable, le rôle et
+    le niveau de sensibilité des données accessibles. Les critères sont proportionnés et leurs limites
+    juridiques sont respectées.
+  weight: 1.5
+  evidence:
+  - Critères de vérification par type de poste
+  - Preuve de vérification (modèle anonymisé)
+  - Clause de conformité au droit du travail
+- id: A.6.2
+  title: Termes et conditions d'emploi
+  ref: A.6.2
+  theme: A.6 Personnes
+  objective: Les obligations de sécurité et de confidentialité sont formalisées dans le contrat ou un
+    avenant signé, avant l'accès aux informations. Le salarié et, le cas échéant, les sous-traitants acceptent
+    explicitement leurs responsabilités.
+  weight: 2.0
+  evidence:
+  - Clause de confidentialité signée
+  - Avenant sécurité / protection des données
+  - Preuve de signature avant accès
+  maps_to:
+  - MA09-08-09
+- id: A.6.7
+  title: Travail à distance
+  ref: A.6.7
+  theme: A.6 Personnes
+  objective: 'Les activités en télétravail sont sécurisées : poste géré, accès distant chiffré contrôlé,
+    périmètre physique adapté et règles explicites sur l''impression, le stockage local et l''usage des
+    réseaux publics.'
+  weight: 1.5
+  evidence:
+  - Politique de travail à distance
+  - Preuve d'accès distant chiffré
+  - Attestation d'acceptation par les collaborateurs
+  maps_to:
+  - MA05-20-11
+- id: A.6.8
+  title: Déclaration d'événement de sécurité
+  ref: A.6.8
+  theme: A.6 Personnes
+  objective: Un mécanisme simple et connu permet à tout collaborateur de signaler rapidement un événement
+    ou une faiblesse suspectée, sans crainte de sanction, et les signalements sont traités selon la procédure
+    d'incident.
+  weight: 1.5
+  evidence:
+  - Canal de signalement communiqué
+  - Procédure de tri des signalements
+  - Trace d'un signalement traité
+  maps_to:
+  - MA05-20-07
+- id: A.7.2
+  title: Périmètre de sécurité physique
+  ref: A.7.2
+  theme: A.7 Physique
+  objective: Des périmètres de sécurité protègent les zones contenant des informations et des actifs.
+    Les limites sont définies, visibles et justifiées, et les zones de haute sécurité sont séparées des
+    zones ouvertes.
+  weight: 1.5
+  evidence:
+  - Plan des zones et périmètres
+  - Preuve de contrôle d'accès par zone
+- id: A.7.3
+  title: Sécurisation des bureaux, des salles et des équipements
+  ref: A.7.3
+  theme: A.7 Physique
+  objective: 'Les bureaux, salles et équipements sont protégés selon leur sensibilité : fermeture, contrôle
+    d''accès, protection contre l''environnement (eau, incendie, alimentation) et présence d''issu de
+    secours.'
+  weight: 1.5
+  evidence:
+  - Description des protections physiques
+  - Preuve de contrôle d'accès aux salles
+- id: A.7.5
+  title: Protection contre les menaces physiques et environnementales
+  ref: A.7.5
+  theme: A.7 Physique
+  objective: Une protection est en place contre les menaces physiques et environnementales (incendie,
+    dégât d'eau, surtension, température), proportionnée au risque et vérifiée périodiquement.
+  weight: 1.5
+  evidence:
+  - Inventaire des mesures de protection
+  - Preuve de maintenance / test (onduleurs, détection)
+- id: A.7.6
+  title: Travail dans les zones sécurisées
+  ref: A.7.6
+  theme: A.7 Physique
+  objective: 'Les activités dans les zones sécurisées sont encadrées : autorisation, traçabilité des entrées,
+    escorte des visiteurs, restriction des appareils enregistreurs et fin d''accès lors d''un départ.'
+  weight: 1.5
+  evidence:
+  - Règlement des zones sécurisées
+  - Registre des entrées et sorties
+- id: A.7.7
+  title: Bureau propre et écran vide
+  ref: A.7.7
+  theme: A.7 Physique
+  objective: Des règles de bureau propre et d'écran vide réduisent l'exposition visuelle des informations
+    sensibles, avec verrouillage automatique des sessions et rangement des supports.
+  weight: 1.0
+  evidence:
+  - Règle écrite et diffusée
+  - Preuve de verrouillage automatique
+- id: A.7.8
+  title: Emplacement et protection des équipements
+  ref: A.7.8
+  theme: A.7 Physique
+  objective: Les équipements sont positionnés et protégés de manière à réduire les risques d'accès non
+    autorisé, de dégât et de vol, en tenant compte de la sensibilité des informations traitées.
+  weight: 1.0
+  evidence:
+  - Plan d'implantation
+  - Preuve de fixation / protection des équipements
+- id: A.7.9
+  title: Sécurité des actifs hors locaux
+  ref: A.7.9
+  theme: A.7 Physique
+  objective: Les actifs sortis des locaux (postes portables, supports amovibles, documents) sont protégés
+    et suivis. Le transport des supports contenant des données personnelles est encadré et son accès limité.
+  weight: 2.0
+  evidence:
+  - Politique de sortie d'actifs
+  - Registre des actifs nomades
+  - Preuve de chiffrement des postes portables
+  maps_to:
+  - MA09-08-06
+- id: A.7.10
+  title: Supports de stockage
+  ref: A.7.10
+  theme: A.7 Physique
+  objective: 'Les supports de stockage sont gérés selon leur classification tout au long de leur cycle
+    de vie : acquisition, usage, transport, mise au rebut ou réutilisation, avec effacement prouvé avant
+    réaffectation.'
+  weight: 2.0
+  evidence:
+  - Procédure de gestion des supports
+  - Preuve d'effacement avant mise au rebut
+  - Registre des supports sensibles
+  maps_to:
+  - MA09-08-06
+- id: A.7.11
+  title: Services généraux
+  ref: A.7.11
+  theme: A.7 Physique
+  objective: Les équipements de support (alimentation, climatisation, câblage, télécoms) sont maintenus
+    et leur défaillance est anticipée, afin que leur panne ne devienne pas un incident de service.
+  weight: 1.0
+  evidence:
+  - Contrat / plan de maintenance
+  - Preuve de test des éléments critiques
+- id: A.7.12
+  title: Sécurité du câblage
+  ref: A.7.12
+  theme: A.7 Physique
+  objective: Le câblage porteur d'information est protégé contre l'interception, l'interférence et le
+    dommage, avec séparation des réseaux et étiquetage permettant d'identifier une connexion non autorisée.
+  weight: 1.0
+  evidence:
+  - Plan du câblage sécurisé
+  - Preuve de séparation des réseaux
+  maps_to:
+  - MA05-20-12
+- id: A.7.13
+  title: Maintenance des équipements
+  ref: A.7.13
+  theme: A.7 Physique
+  objective: Les équipements sont maintenus correctement, dans le respect des calendriers et des règles
+    du fournisseur, avec traçabilité des interventions et restriction des accès liés à la maintenance.
+  weight: 1.0
+  evidence:
+  - Calendrier de maintenance
+  - Registre des interventions
+- id: A.7.14
+  title: Mise au rebut ou réutilisation sécurisée de l'équipement
+  ref: A.7.14
+  theme: A.7 Physique
+  objective: Les équipements contenant des informations sont vérifiés, effacés ou détruits avant mise
+    au rebut ou réutilisation. Les données sensibles et personnelles ne doivent pas être récupérables.
+  weight: 2.0
+  evidence:
+  - Procédure de mise au rebut
+  - Certificat d'effacement ou de destruction
+  - Registre des sorties d'équipement
+  maps_to:
+  - MA09-08-07
+- id: A.8.3
+  title: Restriction d'accès à l'information
+  ref: A.8.3
+  theme: A.8 Technologique
+  objective: L'accès aux informations et aux fonctions applicatives est restreint selon la politique de
+    contrôle d'accès et le principe du moindre privilège. Les permissions accordées sont justifiées et
+    revues.
+  weight: 3.0
+  evidence:
+  - Matrice des accès par application
+  - Preuve de revue des permissions
+  - Preuve de retrait lors d'un départ
+  maps_to:
+  - MA05-20-11
+  - MA09-08-06
+- id: A.8.6
+  title: Gestion de la capacité
+  ref: A.8.6
+  theme: A.8 Technologique
+  objective: Les besoins de capacité sont surveillés et ajustés en fonction de l'usage, afin d'éviter
+    la saturation ou la dégradation du service. La capacité critique est revue à l'avance des pics prévisibles.
+  weight: 1.5
+  evidence:
+  - Suivi des indicateurs de charge
+  - Plan de capacité revu
+  maps_to:
+  - MA05-20-08
+- id: A.8.7
+  title: Protection contre les malwares
+  ref: A.8.7
+  theme: A.8 Technologique
+  objective: 'Les systèmes sont protégés contre les logiciels malveillants par des contrôles proportionnés
+    : filtrage, détection sur les postes et serveurs, gestion des supports amovibles, et capacité de restauration
+    après infection.'
+  weight: 2.5
+  evidence:
+  - Preuve de déploiement de l'antivirus / EDR
+  - Politique sur les supports amovibles
+  - Trace de détection traitée
+  maps_to:
+  - MA05-20-06
+- id: A.8.18
+  title: Utilisation de programmes utilitaires privilégiés
+  ref: A.8.18
+  theme: A.8 Technologique
+  objective: L'usage d'utilitaires capables de contourner les contrôles est limité, identifié et journalisé.
+    Leur usage est restreint aux administrateurs et justifié par un besoin opérationnel.
+  weight: 1.5
+  evidence:
+  - Inventaire des utilitaires privilégiés
+  - Journalisation de leur usage
+  - Procédure d'autorisation d'usage
+  maps_to:
+  - MA05-20-11
+- id: A.8.19
+  title: Installation de logiciels sur les systèmes en exploitation
+  ref: A.8.19
+  theme: A.8 Technologique
+  objective: L'installation de logiciels est contrôlée par des procédures et une validation appropriées.
+    Un logiciel non autorisé ne doit pas atteindre un environnement de production.
+  weight: 2.0
+  evidence:
+  - Procédure d'installation
+  - Inventaire des logiciels autorisés
+  - Preuve de blocage ou de détection d'une installation non autorisée
+  maps_to:
+  - MA05-20-11
+- id: A.8.27
+  title: Principes d'architecture et d'ingénierie sécurisées
+  ref: A.8.27
+  theme: A.8 Technologique
+  objective: 'Les systèmes sont conçus avec des principes de sécurité établis : cloisonnement des environnements,
+    défense en profondeur, moindre privilège, validation des entrées et gestion sûre des erreurs.'
+  weight: 2.5
+  evidence:
+  - Référentiel d'architecture sécurisée
+  - Preuve d'application sur un système récent
+  - Revue de conception
+  maps_to:
+  - MA05-20-02
+  - MA09-08-06
+- id: A.8.30
+  title: Développement externalisé
+  ref: A.8.30
+  theme: A.8 Technologique
+  objective: 'Le développement confié à des tiers est encadré : exigences de sécurité contractuelles,
+    suivi de la qualité du code livré, droit d''audit et clauses de protection des données lorsque des
+    données personnelles sont traitées.'
+  weight: 2.0
+  evidence:
+  - Clause de sécurité dans le contrat de développement
+  - Preuve de revue du code livré
+  - Clause de sous-traitance au sens de l'article 23
+  maps_to:
+  - MA05-20-09
+  - MA09-08-03
+- id: A.8.31
+  title: Séparation des environnements de développement, de test et de production
+  ref: A.8.31
+  theme: A.8 Technologique
+  objective: Les environnements de développement, de test et de production sont séparés, et les données
+    de production ne sont pas utilisées en test sans masquage. Une séparation insuffisante expose la production
+    à un changement de test.
+  weight: 2.0
+  evidence:
+  - Schéma de séparation des environnements
+  - Preuve de non-utilisation des données réelles en test
+  - Contrôle d'accès par environnement
+  maps_to:
+  - MA05-20-11
+  - MA09-08-06
+catalogue_type: curated
+category: security
+region: global
+jurisdiction: ISO/IEC (international standard)

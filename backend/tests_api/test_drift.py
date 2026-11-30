@@ -72,8 +72,34 @@ def test_drift_detected_across_consecutive_api_runs():
             facts = json.loads(rec.footprint or "{}")
             facts["domain"] = "example.com"
             rec.footprint = json.dumps(facts)
+
+            # FOUND BY INDEPENDENT VERIFICATION: the perimeter collector now
+            # refuses to probe a domain with no ownership proof (RC finding #5).
+            # Without this row the two runs below are rejected with 400 and the
+            # drift assertions never execute -- the test would look green while
+            # checking nothing. This mirrors what POST /assets + /verify stores.
+            import datetime as _dt
+            import uuid
+
+            now = _dt.datetime.now(_dt.timezone.utc)
+            proof = models.VerifiedAsset(
+                tenant_id=rec.tenant_id, client_id=cid, hostname="example.com",
+                method="dns_txt", token="kratossec-verify-" + uuid.uuid4().hex,
+                verified=True, verified_at=now,
+                verified_until=now + _dt.timedelta(days=90))
+            db.add(proof)
             db.commit()
+            asset_id = proof.id
             db.close()
+
+            # v16: a verified asset is never silently made the scan target. This is the
+            # explicit Connect step an administrator performs in the UI; without it the
+            # monitor run correctly answers 400 rather than probing an unselected host.
+            connected = c.post(
+                "/api/clients/%s/integrations/perimeter/connect" % cid,
+                headers=h, json={"asset_id": asset_id},
+            )
+            assert connected.status_code == 200, connected.text
 
             r1 = c.post("/api/clients/%s/monitor/run" % cid, headers=h)
             assert r1.status_code == 200, r1.text
@@ -105,7 +131,6 @@ def test_drift_detected_across_consecutive_api_runs():
             # Score must have dropped
             assert run2["score"] < run1["score"], (
                 "score did not drop: %s -> %s" % (run1["score"], run2["score"]))
-            return True
     finally:
         collectors_cloud.collect_perimeter = original
 
@@ -131,8 +156,32 @@ def test_previous_fingerprint_is_recorded():
             facts = json.loads(rec.footprint or "{}")
             facts["domain"] = "example.com"
             rec.footprint = json.dumps(facts)
+
+            # FOUND BY INDEPENDENT VERIFICATION: the perimeter collector now
+            # refuses to probe a domain with no ownership proof (RC finding #5).
+            # Without this row the two runs below are rejected with 400 and the
+            # drift assertions never execute -- the test would look green while
+            # checking nothing. This mirrors what POST /assets + /verify stores.
+            import datetime as _dt
+            import uuid
+
+            now = _dt.datetime.now(_dt.timezone.utc)
+            proof = models.VerifiedAsset(
+                tenant_id=rec.tenant_id, client_id=cid, hostname="example.com",
+                method="dns_txt", token="kratossec-verify-" + uuid.uuid4().hex,
+                verified=True, verified_at=now,
+                verified_until=now + _dt.timedelta(days=90))
+            db.add(proof)
             db.commit()
+            asset_id = proof.id
             db.close()
+
+            # v16: Connect is an explicit step; a verified asset is not auto-selected.
+            connected = c.post(
+                "/api/clients/%s/integrations/perimeter/connect" % cid,
+                headers=h, json={"asset_id": asset_id},
+            )
+            assert connected.status_code == 200, connected.text
 
             a = c.post("/api/clients/%s/monitor/run" % cid, headers=h).json()
             b = c.post("/api/clients/%s/monitor/run" % cid, headers=h).json()
@@ -145,7 +194,6 @@ def test_previous_fingerprint_is_recorded():
                 "previous_fingerprint not linked: %r vs %r"
                 % (rows[1].previous_fingerprint, rows[0].fingerprint))
             db.close()
-            return True
     finally:
         collectors_cloud.collect_perimeter = original
 

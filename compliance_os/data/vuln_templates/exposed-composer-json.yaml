@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-composer-json
+info:
+  name: composer.json leakage
+  severity: low
+  category: exposure
+  description: composer.json is served. It discloses the PHP dependency set and versions, which is
+    enough to select a matching known vulnerability for this build.
+  tags:
+  - exposure
+  - php
+http:
+- method: GET
+  path: /composer.json
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"require"'
+  - kind: body_contains
+    value: '"autoload"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Keep composer.json and composer.lock outside the public document root.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

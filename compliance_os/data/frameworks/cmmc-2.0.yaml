@@ -1,0 +1,156 @@
+id: cmmc-2.0
+name: CMMC 2.0 — Cybersecurity Maturity Model Certification
+version: '2.0'
+locale: en
+authority: U.S. Department of Defense
+source_url: https://dodcio.defense.gov/CMMC/
+description: Modèle de certification en trois niveaux pour les contractants du Department of Defense traitant
+  des informations contrôlées non classifiées. La sélection couvre les pratiques des niveaux 1 et 2, alignées
+  sur NIST 800-171.
+disclaimer: La certification est délivrée par un organisme d'évaluation accrédité. Ce fichier reformule
+  les pratiques pour la préparation et ne reproduit pas le texte du modèle.
+controls:
+- id: CMMC-AC
+  title: Contrôle d'accès
+  ref: CMMC-AC
+  theme: AC — Access Control
+  objective: L'accès aux informations contrôlées non classifiées est limité aux utilisateurs autorisés,
+    avec comptes nominatifs, moindre privilège et revue périodique documentée.
+  weight: 4.5
+  evidence:
+  - Matrice des accès
+  - Preuve de revue des habilitations
+  - Preuve de retrait au départ
+  maps_to:
+  - A.5.15
+  - A.8.2
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-AU
+  title: Audit et responsabilité
+  ref: CMMC-AU
+  theme: AU — Audit
+  objective: Les événements sont journalisés et revus, avec une capacité d'identifier qui a fait quoi
+    et quand sur les systèmes traitant des informations contrôlées.
+  weight: 4.0
+  evidence:
+  - Configuration de journalisation
+  - Preuve de revue des journaux
+  - Durée de conservation
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-CM
+  title: Gestion de la configuration
+  ref: CMMC-CM
+  theme: CM — Configuration
+  objective: Les configurations de référence sont établies et appliquées, avec un contrôle formel des
+    changements et un inventaire à jour.
+  weight: 4.0
+  evidence:
+  - Configurations de référence
+  - Procédure de changement
+  - Inventaire des composants
+  maps_to:
+  - A.8.9
+  - A.8.32
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-IA
+  title: Identification et authentification
+  ref: CMMC-IA
+  theme: IA — Identification
+  objective: Les utilisateurs sont identifiés de manière unique et authentifiés, avec une authentification
+    multifacteur pour les accès privilégiés et distants.
+  weight: 4.5
+  evidence:
+  - Configuration MFA
+  - Preuve d'identifiants nominatifs
+  maps_to:
+  - A.8.5
+  - A.5.16
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-IR
+  title: Réponse aux incidents
+  ref: CMMC-IR
+  theme: IR — Incident Response
+  objective: Un plan de réponse aux incidents est en place, exercé, et couvre la notification au DoD pour
+    les incidents affectant des informations contrôlées.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents
+  - Procédure de notification DoD
+  - Preuve d'exercice
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-SC
+  title: Protection des communications
+  ref: CMMC-SC
+  theme: SC — Communications
+  objective: Les informations contrôlées sont chiffrées en transit et au repos, et les frontières réseau
+    sont définies et protégées.
+  weight: 4.5
+  evidence:
+  - Preuve de chiffrement en transit et au repos
+  - Schéma des frontières réseau
+  maps_to:
+  - A.8.20
+  - A.8.24
+  - MA05-20-12
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-SI
+  title: Intégrité du système et de l'information
+  ref: CMMC-SI
+  theme: SI — Integrity
+  objective: Les vulnérabilités sont identifiées et corrigées, avec une protection anti-malware et une
+    gestion des alertes de sécurité.
+  weight: 4.5
+  evidence:
+  - Rapports de scan de vulnérabilités
+  - Délais de correction
+  - Configuration anti-malware
+  maps_to:
+  - A.8.8
+  - A.8.7
+  - MA05-20-02
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+- id: CMMC-GOV
+  title: Gouvernance et plan d'évaluation
+  ref: CMMC-GOV
+  theme: Programme — Gouvernance
+  objective: Un plan d'évaluation documente le périmètre, les pratiques appliquées et les responsabilités,
+    et il est revu à chaque changement significatif du périmètre contractuel.
+  weight: 4.0
+  evidence:
+  - Plan d'évaluation documenté
+  - Preuve de revue après changement de périmètre
+  maps_to:
+  - A.5.36
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant du Department of Defense.
+granularity: practice-domain
+category: government
+coverage_note: Domaines de pratiques des niveaux 1 et 2. Les 110 pratiques du niveau 2 ne sont pas individualisées
+  dans ce jeu.
+catalogue_type: curated
+jurisdiction: U.S. Department of Defense
+region: us

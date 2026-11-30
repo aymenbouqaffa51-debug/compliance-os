@@ -1,0 +1,18 @@
+id: saudi-pdpl
+name: Saudi Personal Data Protection Law (PDPL)
+version: '2023'
+locale: en
+authority: Saudi Data & AI Authority
+source_url: https://dgp.sdaia.gov.sa/
+description: Saudi personal data protection law and implementing regulations. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: mena
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Saudi Data & AI Authority

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-git-head
+info:
+  name: Exposed .git/HEAD
+  severity: high
+  category: exposure
+  description: The git HEAD ref is retrievable at /.git/HEAD. On its own it names the checked-out
+    branch; combined with an exposed object store it is the first step to full source disclosure.
+    Confirmed only when the body is actually a git ref, not on a bare 200.
+  tags:
+  - exposure
+  - git
+http:
+- method: GET
+  path: /.git/HEAD
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: 'ref: refs/heads/'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Deny /.git/ at the web server (or move the checkout out of the document root). Then treat
+  any credentials reachable from the repository history as exposed.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

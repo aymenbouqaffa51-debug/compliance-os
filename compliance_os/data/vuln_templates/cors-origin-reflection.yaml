@@ -1,0 +1,37 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: cors-origin-reflection
+info:
+  name: CORS reflects an arbitrary origin
+  severity: high
+  category: configuration
+  description: 'The response echoes the Origin header back in Access-Control-Allow-Origin and allows
+    credentials. Any site can therefore read authenticated responses: the allow list is effectively
+    whatever the attacker sends.'
+  tags:
+  - cors
+  - browser
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: header
+    name: access-control-allow-origin
+    value: kratossec-lab.example
+  - kind: header
+    name: access-control-allow-credentials
+    value: 'true'
+  headers:
+    Origin: https://kratossec-lab.example
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Validate Origin against a fixed server-side allow list and reject anything else, rather
+  than echoing the header back.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

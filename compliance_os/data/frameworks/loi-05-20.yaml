@@ -1,25 +1,9 @@
-# Loi 05-20 — Cybersécurité (Maroc)
-# Cadre: loi n° 05-20 (dahir 1-20-69, 25 juillet 2020), décrets 2-21-406 et 2-24-921
-# Autorité: DGSSI — Administration de la Défense Nationale
-#
-# ⚠️ AVERTISSEMENT CRITIQUE DE PÉRIMÈTRE
-# La loi 05-20 s'applique aux « entités » (administrations, collectivités,
-# établissements et entreprises publics), aux infrastructures d'importance vitale
-# (IIV) et à cinq catégories d'« opérateurs ». Elle ne crée PAS d'obligation
-# générale pour les sociétés privées ordinaires.
-#
-# L'article 49 punit de 200 000 à 400 000 MAD quiconque fournit des prestations
-# d'audit de sécurité de systèmes sensibles d'IIV, ou des prestations de
-# cybersécurité, sans qualification DGSSI. Ce cadre est donc utilisé ici comme
-# RÉFÉRENTIEL DE BONNES PRATIQUES pour des clients privés, et non comme base
-# d'une obligation légale. Ne jamais présenter ces contrôles comme obligatoires
-# pour une société privée non entité et non IIV.
 id: loi-05-20
 name: Loi 05-20 — Cybersécurité (Maroc) — référentiel de bonnes pratiques
 version: '2020'
 locale: fr
 authority: DGSSI — Direction Générale de la Sécurité des Systèmes d'Information
-source_url: https://www.dgssi.gov.ma
+source_url: https://www.dgssi.gov.ma/fr/textes-legislatifs-et-reglementaires/loi-ndeg-05-20-relative-la-cybersecurite/
 description: 'Exigences de sécurité des systèmes d''information issues de la loi 05-20 et de ses décrets
   d''application. Utilisé comme référentiel de maturité pour les clients privés, et comme base de préparation
   lorsqu''un client est fournisseur d''une entité publique ou d''une IIV.
@@ -344,3 +328,7 @@ controls:
   - A.8.23
   - CC6.3
   - CC6.6
+catalogue_type: curated
+category: security
+region: morocco
+jurisdiction: Morocco (Law 05-20, DGSSI)

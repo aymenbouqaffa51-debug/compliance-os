@@ -1,0 +1,18 @@
+id: morocco-national-cybersecurity-strategy-2030
+name: Morocco National Cybersecurity Strategy 2030
+version: '2030'
+locale: fr
+authority: DGSSI — Administration de la Défense Nationale
+source_url: https://www.dgssi.gov.ma/fr/publications/strategie-nationale-de-cybersecurite/
+description: National strategic direction for Moroccan cybersecurity governance, resilience, skills development
+  and international cooperation through 2030. Reference entry only.
+disclaimer: Policy strategy reference only. It is not a statutory control catalogue, certification scheme,
+  or legal applicability assessment.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: government
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Administration de la Défense Nationale

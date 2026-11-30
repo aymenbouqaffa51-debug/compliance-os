@@ -1,0 +1,19 @@
+id: argentina-pdpa
+name: Argentina Personal Data Protection Act 25.326
+version: '2000'
+locale: en
+authority: Agencia de Acceso a la Informacion Publica - Argentina
+source_url: https://www.argentina.gob.ar/aaip
+description: Argentine data protection act, the first in Latin America to be recognised as providing an
+  adequate level of protection by the European Commission. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: latam
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Argentina (Law 25.326)

@@ -1,0 +1,214 @@
+id: fedramp
+name: FedRAMP Rev 5 — autorisation fédérale
+version: Rev 5
+locale: en
+authority: FedRAMP — General Services Administration
+source_url: https://www.fedramp.gov/2026/providers/rev5/rules/fedramp-certification/
+description: Exigences d'autorisation pour les fournisseurs de services cloud traitant des données fédérales
+  américaines, fondées sur NIST 800-53. La sélection couvre les familles de contrôles et les artefacts
+  d'autorisation (SSP, SAR, POA&M, plan de continuité).
+disclaimer: L'autorisation est délivrée par une agence ou le programme FedRAMP après évaluation par un
+  évaluateur tiers accrédité. Ce fichier reformule les exigences documentaires et les familles de contrôles
+  pour la préparation.
+controls:
+- id: FR-AC
+  title: Contrôle d'accès
+  ref: FR-AC
+  theme: AC — Access Control
+  objective: L'accès au système fédéral est limité aux utilisateurs autorisés, selon le moindre privilège,
+    avec des comptes nominatifs, une revue périodique et une séparation des rôles documentée dans le SSP.
+  weight: 5.0
+  evidence:
+  - Section AC du SSP
+  - Matrice des rôles et autorisations
+  - Preuve de revue périodique des accès
+  maps_to:
+  - A.5.15
+  - A.8.2
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-AU
+  title: Audit et responsabilité
+  ref: FR-AU
+  theme: AU — Audit and Accountability
+  objective: Les événements du système sont journalisés, protégés, revus et conservés selon la politique
+    fédérale, avec une capacité de corrélation et de production de rapports d'audit.
+  weight: 4.5
+  evidence:
+  - Section AU du SSP
+  - Politique de journalisation avec durée de conservation
+  - Preuve de revue des journaux
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-CM
+  title: Gestion de la configuration
+  ref: FR-CM
+  theme: CM — Configuration Management
+  objective: Les configurations de référence sont établies, appliquées et contrôlées, avec une gestion
+    formelle des changements et un inventaire des composants.
+  weight: 4.5
+  evidence:
+  - Configurations de référence approuvées
+  - Procédure de changement
+  - Inventaire des composants
+  maps_to:
+  - A.8.9
+  - A.8.32
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-CP
+  title: Planification de contingence
+  ref: FR-CP
+  theme: CP — Contingency Planning
+  objective: Un plan de contingence est documenté, testé annuellement et maintenu, avec des objectifs
+    de reprise, une capacité de basculement et une restauration prouvée.
+  weight: 5.0
+  evidence:
+  - Plan de contingence approuvé
+  - Preuve de test annuel
+  - Objectifs RTO/RPO documentés
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-IA
+  title: Identification et authentification
+  ref: FR-IA
+  theme: IA — Identification
+  objective: Les utilisateurs et dispositifs sont identifiés de manière unique et authentifiés selon le
+    niveau d'assurance requis par le système.
+  weight: 5.0
+  evidence:
+  - Section IA du SSP
+  - Configuration MFA
+  - Correspondance avec le niveau d'assurance requis
+  maps_to:
+  - A.8.5
+  - A.5.16
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-IR
+  title: Réponse aux incidents
+  ref: FR-IR
+  theme: IR — Incident Response
+  objective: Un plan de réponse aux incidents est en place, exercé, et intégré au centre de coordination
+    fédéral avec des délais de notification définis.
+  weight: 5.0
+  evidence:
+  - Plan de réponse aux incidents
+  - Preuve d'exercice
+  - Procédure de notification fédérale
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-RA
+  title: Évaluation des risques
+  ref: FR-RA
+  theme: RA — Risk Assessment
+  objective: Les risques sont évalués périodiquement et à chaque changement significatif, avec une analyse
+    de vulnérabilités et une revue des risques documentée.
+  weight: 4.5
+  evidence:
+  - Analyse de risque documentée
+  - Rapport d'analyse de vulnérabilités
+  - Preuve de revue après changement majeur
+  maps_to:
+  - A.5.8
+  - A.8.8
+  - MA05-20-02
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-SA
+  title: Acquisition de systèmes et services
+  ref: FR-SA
+  theme: SA — System Acquisition
+  objective: Les exigences de sécurité sont intégrées au cycle d'acquisition, avec évaluation des composants
+    tiers et contrôle de la chaîne d'approvisionnement.
+  weight: 4.0
+  evidence:
+  - Exigences de sécurité contractuelles
+  - Évaluation des composants tiers
+  - Politique de chaîne d'approvisionnement
+  maps_to:
+  - A.5.19
+  - A.8.25
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-SC
+  title: Protection des communications
+  ref: FR-SC
+  theme: SC — Communications Protection
+  objective: Les communications sont chiffrées et les frontières du système sont explicitement définies
+    et protégées, avec une séparation des réseaux documentée.
+  weight: 5.0
+  evidence:
+  - Schéma des frontières du système
+  - Preuve de chiffrement en transit
+  - Configuration des contrôles de frontière
+  maps_to:
+  - A.8.20
+  - A.8.24
+  - MA05-20-12
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-SI
+  title: Intégrité du système et de l'information
+  ref: FR-SI
+  theme: SI — System Integrity
+  objective: La détection et la correction des vulnérabilités sont continues, avec une protection contre
+    les malwares et une gestion des alertes de sécurité.
+  weight: 5.0
+  evidence:
+  - Preuve de scan continu de vulnérabilités
+  - Délais de correction par criticité
+  - Configuration de protection anti-malware
+  maps_to:
+  - A.8.8
+  - A.8.7
+  - MA05-20-02
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+- id: FR-DOC
+  title: Artefacts d'autorisation
+  ref: FR-DOC
+  theme: Programme — Documentation
+  objective: 'Le paquet d''autorisation est complet et à jour : plan de sécurité du système, évaluation
+    de sécurité, plan d''action et jalons, et inventaire des contrôles hérités.'
+  weight: 4.5
+  evidence:
+  - SSP à jour
+  - SAR de l'évaluateur tiers
+  - POA&M avec échéances
+  maps_to:
+  - A.5.36
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement dans le cadre d'une autorisation federale poursuivie.
+granularity: control-family
+category: government
+coverage_note: Familles de contrôles NIST 800-53 modérées et artefacts d'autorisation. Le catalogue 800-53
+  complet n'est pas reproduit ici.
+catalogue_type: curated
+region: us
+jurisdiction: GSA / FedRAMP PMO (United States)

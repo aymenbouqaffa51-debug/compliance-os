@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-ds-store
+info:
+  name: Exposed .DS_Store directory index
+  severity: low
+  category: exposure
+  description: A macOS .DS_Store file is served. It enumerates filenames in the directory, which gives
+    an attacker a free listing of an otherwise unindexed path.
+  tags:
+  - exposure
+  - listing
+http:
+- method: GET
+  path: /.DS_Store
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: Bud1
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Block dotfiles at the web server and stop committing .DS_Store to deployed trees.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

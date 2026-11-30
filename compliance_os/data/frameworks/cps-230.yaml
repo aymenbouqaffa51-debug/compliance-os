@@ -1,0 +1,141 @@
+id: cps-230
+name: CPS 230 — Operational Risk Management (APRA)
+version: '2025'
+locale: en
+authority: Australian Prudential Regulation Authority (APRA)
+source_url: https://www.apra.gov.au/standards/cps-230
+description: Exigences de gestion du risque opérationnel pour les entités régulées australiennes, couvrant
+  la continuité d'activité, la gestion des prestataires de services critiques et le contrôle de la chaîne
+  de dépendance.
+disclaimer: Ce fichier reformule les exigences prudentielles pour la préparation et ne reproduit pas le
+  texte de la norme.
+controls:
+- id: CPS230-OR
+  title: Cadre de gestion du risque opérationnel
+  ref: CPS230-OR
+  theme: Risque opérationnel
+  objective: Un cadre de gestion du risque opérationnel identifie les processus critiques, évalue les
+    risques et définit des tolérances approuvées par l'organe de direction.
+  weight: 4.5
+  evidence:
+  - Cadre de risque opérationnel approuvé
+  - Identification des processus critiques
+  - Tolérances approuvées
+  maps_to:
+  - A.5.1
+  - A.5.8
+  - MA05-20-02
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-BC
+  title: Continuité d'activité
+  ref: CPS230-BC
+  theme: Continuité
+  objective: Un plan de continuité couvre les processus critiques et est testé périodiquement, avec des
+    objectifs de reprise définis et une capacité de fonctionnement en mode dégradé documentée.
+  weight: 4.5
+  evidence:
+  - Plan de continuité approuvé
+  - Preuve de test avec scénarios
+  - Objectifs de reprise par processus
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-MAT
+  title: Cartographie des dépendances critiques
+  ref: CPS230-MAT
+  theme: Dépendances
+  objective: Les dépendances critiques, y compris les services partagés et les prestataires tiers, sont
+    cartographiées avec leur niveau de concentration et leur importance pour les processus critiques.
+  weight: 4.5
+  evidence:
+  - Cartographie des dépendances
+  - Analyse de concentration
+  - Lien dépendance vers processus critique
+  maps_to:
+  - A.5.21
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-MSA
+  title: Accords de service critiques
+  ref: CPS230-MSA
+  theme: Prestataires
+  objective: Chaque prestataire de service critique est couvert par un accord écrit incluant les niveaux
+    de service, les obligations de notification, le droit d'audit et les modalités de sortie.
+  weight: 4.5
+  evidence:
+  - Accords de service critiques signés
+  - Clause de notification et d'audit
+  - Modalités de sortie définies
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-SURV
+  title: Surveillance et reporting des prestataires
+  ref: CPS230-SURV
+  theme: Surveillance
+  objective: La performance des prestataires critiques est surveillée avec des indicateurs définis, et
+    les écarts déclenchent une action formelle suivie jusqu'à résolution.
+  weight: 4.0
+  evidence:
+  - Tableau de bord des indicateurs fournisseurs
+  - Registre des écarts et actions
+  - Preuve de suivi jusqu'à clôture
+  maps_to:
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-EXIT
+  title: Plans de sortie exécutables
+  ref: CPS230-EXIT
+  theme: Sortie
+  objective: Un plan de sortie réaliste existe pour chaque service critique, il est revu périodiquement
+    et sa faisabilité est testée ou évaluée documentairement.
+  weight: 4.0
+  evidence:
+  - Plan de sortie par service critique
+  - Preuve de revue ou de test
+  - Évaluation de faisabilité
+  maps_to:
+  - A.5.22
+  - MA05-20-10
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+- id: CPS230-INC
+  title: Gestion et notification des incidents
+  ref: CPS230-INC
+  theme: Incidents
+  objective: Les incidents opérationnels significatifs sont gérés selon une procédure définie et notifiés
+    à l'APRA dans les délais requis, avec une analyse des causes et des leçons documentées.
+  weight: 4.5
+  evidence:
+  - Procédure de gestion des incidents
+  - Procédure de notification APRA
+  - Analyses de causes racines
+  maps_to:
+  - A.5.26
+  - A.5.27
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites regulees par l'APRA.
+granularity: requirement
+category: financial
+catalogue_type: curated
+region: apac
+jurisdiction: APRA (Australia)

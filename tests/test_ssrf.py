@@ -13,7 +13,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from compliance_os import ssrf
 
-
 # Ranges that MUST be refused, with the reason each matters.
 BLOCKED = [
     ("127.0.0.1", "IPv4 loopback - the API itself"),
@@ -52,7 +51,6 @@ def test_blocked_ranges_are_rejected():
         if ok:
             failures.append("%s (%s) was ALLOWED" % (ip, why))
     assert not failures, "SSRF guard allowed: %r" % failures
-    return True
 
 
 def test_public_ranges_are_allowed():
@@ -61,7 +59,6 @@ def test_public_ranges_are_allowed():
         ok, reason = ssrf.is_public_ip(ip)
         if not ok:
             failures.append("%s (%s) was blocked: %s" % (ip, why, reason))
-    return True
 
 
 def test_metadata_endpoint_specifically_blocked():
@@ -69,7 +66,6 @@ def test_metadata_endpoint_specifically_blocked():
     ok, reason = ssrf.is_public_ip("169.254.169.254")
     assert not ok, "cloud metadata endpoint was reachable"
     assert "169.254" in reason or "link-local" in reason.lower(), reason
-    return True
 
 
 def test_hostname_validation_rejects_internal_names():
@@ -83,7 +79,6 @@ def test_hostname_validation_rejects_internal_names():
         except ssrf.SSRFBlocked:
             pass
     assert not failures, "single-label/internal hostnames accepted: %r" % failures
-    return True
 
 
 def test_hostname_validation_rejects_reserved_suffixes():
@@ -96,7 +91,6 @@ def test_hostname_validation_rejects_reserved_suffixes():
         except ssrf.SSRFBlocked:
             pass
     assert not failures, "reserved suffixes accepted: %r" % failures
-    return True
 
 
 def test_hostname_validation_rejects_url_injection():
@@ -115,13 +109,11 @@ def test_hostname_validation_rejects_url_injection():
             failures.append(h)
         except ssrf.SSRFBlocked:
             pass
-    return True
 
 
 def test_public_hostname_passes_validation():
     for h in ["example.com", "ovh.com", "sub.domain.co.uk"]:
         ssrf.validate_hostname(h)  # must not raise
-    return True
 
 
 def test_resolve_rejects_loopback_hostname():
@@ -130,7 +122,7 @@ def test_resolve_rejects_loopback_hostname():
         ssrf.resolve_and_validate("localhost", 443)
         raise AssertionError("localhost was resolved and accepted")
     except ssrf.SSRFBlocked:
-        return True
+        pass  # the block is the assertion; reaching `raise` above would have failed
 
 
 def test_collect_perimeter_blocks_metadata_ip():
@@ -141,7 +133,6 @@ def test_collect_perimeter_blocks_metadata_ip():
     assert "blocked" in joined or "denied" in joined or "not a valid ip" in joined, obs.errors
     # And it must not have reported a TLS version, which would mean it connected.
     assert obs.values.get("tls", {}).get("min_version") is None, obs.values.get("tls")
-    return True
 
 
 def test_collect_perimeter_blocks_private_ip():
@@ -149,7 +140,6 @@ def test_collect_perimeter_blocks_private_ip():
     obs = collectors_cloud.collect_perimeter(domain="10.0.0.1")
     joined = " ".join(obs.errors).lower()
     assert "blocked" in joined or "denied" in joined, obs.errors
-    return True
 
 
 def test_collect_perimeter_blocks_ipv6_loopback():
@@ -157,7 +147,6 @@ def test_collect_perimeter_blocks_ipv6_loopback():
     obs = collectors_cloud.collect_perimeter(domain="::1")
     joined = " ".join(obs.errors).lower()
     assert "blocked" in joined or "denied" in joined, obs.errors
-    return True
 
 
 def test_pinned_connection_refuses_private_ip():
@@ -166,7 +155,7 @@ def test_pinned_connection_refuses_private_ip():
             pass
         raise AssertionError("pinned_connection connected to loopback")
     except ssrf.SSRFBlocked:
-        return True
+        pass  # the expected exception is the assertion
 
 
 if __name__ == "__main__":

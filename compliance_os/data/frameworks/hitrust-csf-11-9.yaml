@@ -1,0 +1,18 @@
+id: hitrust-csf-11-9
+name: HITRUST CSF v11.9
+version: 11.9 (effective 2026-09-24)
+authority: HITRUST Alliance
+category: healthcare
+region: us
+sector: healthcare and regulated data
+source_url: https://23257256.fs1.hubspotusercontent-na1.net/hubfs/23257256/Agreements/HITRUST%20CSF%20License%20Agreement.pdf
+description: Current published HITRUST CSF release, confirmed by the v11.9 license agreement effective
+  24 September 2026.
+disclaimer: Reference-only in this release. No v11.9 assessment requirements or certification scoring
+  are included. Obtain licensed materials and use an authorized assessment route.
+coverage_note: Current v11.9 release; the existing curated v11.0 summary is version-bound and not equivalent.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: HITRUST Alliance

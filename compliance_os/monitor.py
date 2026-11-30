@@ -183,9 +183,28 @@ def run_monitors(
         try:
             obs = fn()
         except Exception as exc:  # a collector crash must not abort the run
-            obs = Observation(source=source, errors=["collector raised %s" % type(exc).__name__])
+            from compliance_os.redaction import redact
+            detail = redact(str(exc)).text or type(exc).__name__
+            obs = Observation(source=source, errors=["Collector failed (%s): %s" % (type(exc).__name__, detail[:280])])
+        # A collector that returns something other than an Observation is a bug,
+        # but it must still not cost the other sources their evidence: 13 real
+        # integrations run in one cycle, and one returning None would otherwise
+        # raise inside evaluate_all and lose the lot.
+        if not isinstance(obs, Observation):
+            obs = Observation(
+                source=source,
+                errors=["collector returned %s, not an Observation"
+                        % type(obs).__name__],
+            )
         collected[source] = obs
-        run.results.extend(check_engine.evaluate_all(obs))
+        try:
+            run.results.extend(check_engine.evaluate_all(obs))
+        except Exception as exc:  # same rule for evaluation, per source
+            from compliance_os.redaction import redact
+            detail = redact(str(exc)).text or type(exc).__name__
+            obs.errors.append("Check evaluation failed: %s" % detail[:300])
+            run.results.extend(check_engine.evaluate_all(
+                Observation(source=source, errors=list(obs.errors))))
         if source not in run.sources:
             run.sources.append(source)
 
@@ -199,7 +218,8 @@ def run_monitors(
         run.results.append(CheckResult(
             check_id=chk.id, title=chk.title, outcome=check_engine.NOT_APPLICABLE,
             severity=chk.severity, controls=list(chk.controls), maps_to=list(chk.maps_to),
-            source=chk.source, message="source %r was not collected in this run" % chk.source,
+            frameworks=list(chk.frameworks), source=chk.source,
+            message="source %r was not collected in this run" % chk.source,
             remediation=chk.remediation,
         ))
 
@@ -256,4 +276,91 @@ def build_collectors_from_env(domain: str = "", org: str = "") -> Dict[str, Call
         out["aws"] = lambda: cc.collect_aws()
     if os.environ.get("WORKSPACE_DOMAIN"):
         out["workspace"] = lambda: cc.collect_workspace()
+    # GCP: the CIS-aligned collector in collectors_gcp produces ~40 facts, so it is
+    # preferred; the older two-fact collector in collectors_cloud is only a fallback for
+    # a runtime without the Google client libraries. Using the older one silently would
+    # leave every newer GCP check UNKNOWN -- honest, but useless as evidence.
+    if os.environ.get("GOOGLE_CLOUD_PROJECT"):
+        proj = os.environ.get("GOOGLE_CLOUD_PROJECT", "")
+        out["gcp"] = lambda: _gcp_collector(proj)
+    # `google_workspace` is a DIFFERENT source from the legacy `workspace` collector
+    # (see data/checks/google_workspace.yaml), so both are registered: each catalogue
+    # then has a real collector behind it instead of a row of UNKNOWN results.
+    if os.environ.get("WORKSPACE_DOMAIN"):
+        out["google_workspace"] = lambda: _workspace_collector()
+    for env, source in (
+        ("ENTRA_TENANT_ID", "entra"),
+        ("OKTA_ORG_URL", "okta"),
+        ("MDM_PROVIDER", "mdm"),
+    ):
+        if os.environ.get(env):
+            out[source] = _identity_collector(source)
+
+    # Cloudflare, Kubernetes and database follow the same rule as every source above:
+    # registered only when something is configured, so an unconfigured family reads as
+    # NOT_APPLICABLE rather than as a pass. The Kubernetes family has no credential at
+    # all -- its configuration is the manifest path, which is the point of a manifest
+    # evaluator: it can run in CI before anything is deployed.
+    if os.environ.get("CLOUDFLARE_ZONE_ID"):
+        from compliance_os import collectors_cloudflare as cfc
+        out["cloudflare"] = lambda: cfc.collect_cloudflare()
+    if os.environ.get("K8S_MANIFEST_PATH"):
+        from compliance_os import collectors_k8s as ck
+        out["kubernetes"] = lambda: ck.collect_kubernetes()
+    if os.environ.get("DATABASE_DSN") or os.environ.get("DATABASE_SNAPSHOT_PATH"):
+        from compliance_os import collectors_database as cdb
+        out["database"] = lambda: cdb.collect_database()
+    # Azure and CI/CD had a full YAML catalogue (36 and 4 checks) and a working
+    # collector, but no entry here -- so an operator could never dispatch them.
+    # That is the "advertised but silent" trap tests/test_integrations.py exists
+    # for: the catalogue is what makes the checks appear in a readiness report, so
+    # every catalogued source must also be reachable here. Both are registered on
+    # their own credentials, following the same never-claim-an-unreachable-source
+    # rule as every other family.
+    if os.environ.get("AZURE_SUBSCRIPTION_ID"):
+        from compliance_os import collectors_cicd as caz
+        out["azure"] = lambda: caz.collect_azure()
+    if os.environ.get("CICD_API_TOKEN"):
+        from compliance_os import collectors_cicd as ccd
+        out["cicd"] = lambda: ccd.collect_cicd()
+    # Ticketing and HRIS: read-only operational evidence. Registered only when the
+    # provider is configured, so a run never claims a source it cannot reach.
+    if (os.environ.get("TICKETING_PROVIDER") or os.environ.get("JIRA_API_TOKEN")
+            or os.environ.get("LINEAR_API_KEY")):
+        from compliance_os import collectors_ticketing as _ct
+        out["ticketing"] = lambda: _ct.collect_ticketing()
+    if (os.environ.get("HRIS_PROVIDER") or os.environ.get("HRIS_API_TOKEN")
+            or os.environ.get("BAMBOOHR_API_TOKEN")):
+        from compliance_os import collectors_hris as _ch
+        out["hris"] = lambda: _ch.collect_hris()
     return out
+
+
+def _gcp_collector(project: str):
+    """Prefer the CIS-aligned GCP collector, falling back only on a missing library."""
+    from compliance_os import collectors_gcp
+
+    try:
+        return collectors_gcp.collect_gcp(project=project)
+    except Exception:  # pragma: no cover - collect_gcp is written never to raise
+        from compliance_os import collectors_cloud as cc
+
+        return cc.collect_gcp(project=project)
+
+
+def _workspace_collector():
+    from compliance_os import collectors_workspace
+
+    return collectors_workspace.collect_google_workspace()
+
+
+def _identity_collector(source: str):
+    """A zero-arg thunk for one identity/MDM source, for the monitor run map.
+
+    Built by name rather than imported eagerly so a run that has no Okta token never
+    pays for the Okta import path.
+    """
+    from compliance_os import collectors_identity as ci
+
+    fn = {"entra": ci.collect_entra, "okta": ci.collect_okta, "mdm": ci.collect_mdm}[source]
+    return lambda: fn()

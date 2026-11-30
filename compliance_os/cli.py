@@ -10,20 +10,18 @@ import argparse
 import os
 import sys
 
-from compliance_os import __version__
-from compliance_os import cndp
-from compliance_os import registry, scoring
+from compliance_os import __version__, cndp, registry, scoring
 from compliance_os.models import (
     STATE_GAP,
     STATE_IMPLEMENTED,
+    STATE_LABEL,
     STATE_NOT_APPLICABLE,
     STATE_NOT_ASSESSED,
     STATE_PARTIAL,
     STATES,
-    STATE_LABEL,
     EvidenceItem,
 )
-from compliance_os.report import write_gap_report, write_evidence_register, write_client_summary
+from compliance_os.report import write_client_summary, write_evidence_register, write_gap_report
 
 DEFAULT_WORKSPACE = os.environ.get(
     "COMPLIANCE_WORKSPACE", os.path.join(os.path.expanduser("~"), "compliance-workspace")
@@ -133,7 +131,9 @@ def cmd_client_new(args):
             address=getattr(args, "address", "") or "",
             signatory_title=getattr(args, "signatory_title", "") or "",
             hosting_region=getattr(args, "hosting_region", "") or "eu-west-3",
-            hosting_country=getattr(args, "hosting_country", "") or "France",
+            # No default: an operator who does not state the hosting country must
+            # not have one invented for them (see compliance_os/models.py).
+            hosting_country=getattr(args, "hosting_country", "") or "",
             is_iiv=bool(getattr(args, "iiv", False)),
         )
     except registry.ComplianceError as exc:
@@ -396,8 +396,8 @@ def cmd_template(args):
                   PROVIDER_SIGNATORY=args.signatory or "[REPRESENTANT]",
                   PROVIDER_CONTACT=args.email or "[EMAIL]",
                   HOSTING_REGION=args.region or "eu-west-3 (France)",
-                  HOSTING_COUNTRY=args.country or "France",
-                  ON_CNDP_LIST=args.country_on_cndp_list if hasattr(args, "country_on_cndp_list") else cndp.transfer_position(args.country or "France")["on_list_text"],
+                  HOSTING_COUNTRY=args.country or "",
+                  ON_CNDP_LIST=args.country_on_cndp_list if hasattr(args, "country_on_cndp_list") else cndp.transfer_position(args.country or "")["on_list_text"],
                   SIGNATURE_DATE=__import__("datetime").date.today().isoformat())
 
     if args.client:
@@ -430,7 +430,7 @@ def cmd_template(args):
                 LIABILITY_CAP=args.liability_cap or "[MONTANT]",
                 JURISDICTION=args.jurisdiction or "Casablanca",
                 HOSTING_REGION=args.region or (client.hosting_region or "eu-west-3"),
-                HOSTING_COUNTRY=args.country or (client.hosting_country or "France"),
+                HOSTING_COUNTRY=args.country or (client.hosting_country or ""),
                 SERVICE_DESCRIPTION=getattr(args, "service", None) or "Prestation de preparation a la certification et de collecte de preuves de conformite",
                 SUBPROCESSORS=getattr(args, "subprocessors", None) or "| [A completer] | [Service] | [Pays] | [Base] |",
                 SUBPROCESSORS_TABLE=getattr(args, "subprocessors", None) or "| [A completer] | [Service] | [Pays] | [Base de transfert] |",
@@ -448,7 +448,7 @@ def cmd_template(args):
     # and a _CNDP_STATES set here that omitted it. For a Croatian hosting
     # country the rendered pack said ON_CNDP_LIST=Oui and F118_REQUIRED=Oui in
     # the same document. compliance_os.cndp is now the only definition.
-    _country = (values.get("HOSTING_COUNTRY") or "France").strip()
+    _country = (values.get("HOSTING_COUNTRY") or "").strip()
     _position = cndp.transfer_position(_country)
 
     # The explicit flags win if the operator supplied them; otherwise the

@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: wordpress-xmlrpc-enabled
+info:
+  name: WordPress xmlrpc.php enabled
+  severity: medium
+  category: fingerprint
+  description: xmlrpc.php answers. It is the classic amplification surface for password brute force
+    (system.multicall) and has carried its own remote code execution history.
+  tags:
+  - wordpress
+  - xmlrpc
+http:
+- method: GET
+  path: /xmlrpc.php
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: XML-RPC server accepts POST requests only
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Block xmlrpc.php at the web server unless a client genuinely depends on it, and enforce
+  rate limits and strong passwords where it stays enabled.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,17 +1,9 @@
-# Loi 09-08 — Protection des données à caractère personnel (Maroc)
-# Cadre: loi n° 09-08 (dahir 1-09-15, 18 février 2009), BO 5714, décret 2-09-165
-# Autorité: CNDP — https://www.cndp.ma
-#
-# ATTENTION: contenu de référence à valeur pédagogique. Ce n'est pas un avis
-# juridique. Les contrôles doivent être revus contre le texte primaire avant
-# toute utilisation contractuelle. Les numéros d'articles renvoient à la
-# traduction française officielle.
 id: loi-09-08
 name: Loi 09-08 — Protection des données personnelles (Maroc)
 version: '2009'
 locale: fr
 authority: CNDP — Commission Nationale de contrôle de la protection des Données à caractère Personnel
-source_url: https://www.cndp.ma
+source_url: https://www.dgssi.gov.ma/fr/textes-legislatifs-et-reglementaires/
 description: 'Obligations de protection des données personnelles applicables aux responsables de traitement
   établis au Maroc, et à leurs sous-traitants. C''est le texte qui vous engage personnellement lorsque
   vous traitez des données RH ou d''identité pour le compte d''un client.
@@ -244,6 +236,7 @@ controls:
   weight: 1.0
   evidence:
   - Capture du registre national montrant le traitement du client
+  - Preuve de mise a jour du registre national CNDP
   guidance: 'Conséquence commerciale directe : un client peut vérifier votre statut CNDP. Un sous-traitant
     non enregistré est invendable à une équipe sécurité européenne.
 
@@ -294,3 +287,7 @@ controls:
   - A.5.34
   - A.5.9
   - A.5.13
+catalogue_type: curated
+category: privacy
+region: morocco
+jurisdiction: Morocco (Law 09-08, CNDP)

@@ -1,0 +1,678 @@
+# Kubernetes / container hardening checks
+#
+# Fed by `collectors_k8s.collect_kubernetes`, which is a MANIFEST EVALUATOR: it reads
+# workload YAML and computes facts. There is no cluster client and no network call, so
+# every fact here is reproducible from the repository alone -- which is the only form of
+# evidence that exists before a workload is deployed.
+#
+# Two limits belong at the top of this file rather than in a footnote:
+#
+#   1. A PASS here means the manifest is hardened. A cluster can still accept a
+#      non-compliant pod through a different path (kubectl run, a Helm chart not in this
+#      manifest set, a mutating webhook that strips fields).
+#   2. Pod Security Standard checks read the namespace LABEL. Whether the API server
+#      actually enforces that level is an admission-controller question this evaluator
+#      cannot see.
+#
+# Empty violations lists are the pass condition, which is why the collector returns
+# `None` -- never `[]` -- when it had nothing to evaluate. `len_eq 0` on `None` resolves
+# to UNKNOWN, not PASS. See collectors_k8s.evaluate_manifests.
+
+source: kubernetes
+collector: collect_kubernetes
+checks:
+- id: K8S-01
+  title: No privileged containers
+  field: pod_security.privileged_containers
+  operator: len_eq
+  value: 0
+  severity: critical
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.2
+  - CC6.1
+  - CC6.6
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A privileged container has every capability the host kernel offers and can mount the node''s
+    filesystem. One privileged pod is a node compromise, and the container boundary that the rest of this
+    catalogue depends on stops existing.
+
+    '
+  remediation: 'Remove privileged: true. Grant the specific capability the workload needs with capabilities.add
+    instead. If a workload genuinely needs host-level access (a CNI plugin, a storage driver), run it
+    in a dedicated namespace and note it as a reviewed exception rather than leaving it in a normal application
+    chart.
+
+    '
+- id: K8S-02
+  title: Privilege escalation is disabled on every container
+  field: pod_security.allow_privilege_escalation_violations
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.2
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A setuid binary inside the image lets a process gain privileges its container should not
+    have. allowPrivilegeEscalation: false sets no_new_privs, which closes that path even in an otherwise
+    ordinary container. The restricted Pod Security Standard requires the field, so "not set" is also
+    a violation -- and the finding text says which case applies.
+
+    '
+  remediation: 'Set securityContext.allowPrivilegeEscalation: false on every container, including init
+    containers. Enforce it namespace-wide with the restricted Pod Security Standard so the next chart
+    cannot omit it.
+
+    '
+- id: K8S-03
+  title: Containers run as non-root
+  field: pod_security.run_as_non_root_violations
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - A.8.9
+  - CC6.1
+  - CC6.3
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'UID 0 inside a container is UID 0 on the node unless user namespaces remap it, and most
+    clusters do not. Running as a non-root user is what makes a container escape attempt start from an
+    unprivileged position.
+
+    '
+  remediation: 'Set runAsNonRoot: true at pod level and a numeric runAsUser above 0 at container level.
+    Also set USER in the Dockerfile: a manifest override that disagrees with the image is a source of
+    confusion at 3am.
+
+    '
+- id: K8S-04
+  title: Container root filesystem is read-only
+  field: pod_security.read_only_root_fs_violations
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.28
+  - CC6.6
+  - CC7.1
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'A read-only root filesystem stops an attacker from writing a webshell, a cron entry or a
+    dropped binary into the container. It also forces every writable path to be declared, which makes
+    the container''s behaviour inspectable.
+
+    '
+  remediation: 'Set readOnlyRootFilesystem: true and mount emptyDir volumes for the paths the application
+    actually writes (/tmp, a cache directory, a socket directory).
+
+    '
+- id: K8S-05
+  title: hostNetwork is not used
+  field: pod_security.host_network_workloads
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'A hostNetwork pod bypasses the pod network, so NetworkPolicy no longer applies to it and
+    it can reach every node-local listener. Namespace-level network segregation silently fails for exactly
+    the workloads that forgot to opt out.
+
+    '
+  remediation: 'Remove hostNetwork: true and expose the workload through a Service. If a workload must
+    bind a host port, use a hostPort on a specific address and document why, or move it into a dedicated
+    node pool with the node-level firewall as the control.
+
+    '
+- id: K8S-06
+  title: hostPID is not used
+  field: pod_security.host_pid_workloads
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.9
+  - CC6.6
+  - CC6.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Sharing the host PID namespace lets a container see, signal and inspect every process on
+    the node -- including other tenants'' workloads and the kubelet. It is a lateral-movement primitive
+    disguised as a debugging convenience.
+
+    '
+  remediation: 'Remove hostPID: true. For debugging, use kubectl debug with an ephemeral container scoped
+    to the target pod rather than cluster-wide process visibility.
+
+    '
+- id: K8S-07
+  title: hostIPC is not used
+  field: pod_security.host_ipc_workloads
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.22
+  - A.8.9
+  - CC6.6
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'The host IPC namespace exposes shared memory segments on the node. A container that joins
+    it can read or corrupt memory belonging to processes it has no business touching.
+
+    '
+  remediation: 'Remove hostIPC: true. Use a shared emptyDir volume when two containers in the same pod
+    need to exchange data.
+
+    '
+- id: K8S-08
+  title: All Linux capabilities are dropped
+  field: pod_security.capabilities_not_dropped_all
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.2
+  - CC6.1
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - soc2-tsc
+  rationale: 'A default container still holds a set of capabilities (NET_RAW, CHOWN, SETUID and others)
+    that a normal application never uses. Dropping ALL and adding back only what is needed turns a broad
+    default into an enumerated grant.
+
+    '
+  remediation: 'Set capabilities: {drop: ["ALL"]} and add back specific capabilities only where a documented
+    need exists. NET_RAW in particular is enough to craft arbitrary packets from inside the pod.
+
+    '
+- id: K8S-09
+  title: seccomp profile is RuntimeDefault or Localhost
+  field: pod_security.seccomp_profile_violations
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.28
+  - CC7.1
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'Unconfined seccomp means the container may call any of roughly 400 kernel syscalls. RuntimeDefault
+    blocks the ones no ordinary application needs, which removes a large share of kernel-exploit primitives
+    at no cost to the application.
+
+    '
+  remediation: 'Set securityContext.seccompProfile.type: RuntimeDefault at pod level. The restricted Pod
+    Security Standard requires it explicitly, so an unset profile is a finding even on a runtime whose
+    default is already restrictive.
+
+    '
+- id: K8S-10
+  title: No container runs as UID 0
+  field: pod_security.runs_as_uid_zero
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - CC6.1
+  - CC6.3
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'runAsNonRoot: true and runAsUser: 0 contradict each other: the kubelet refuses to start
+    such a pod, but a manifest that sets only runAsUser: 0 starts happily as root. Checked separately
+    so the explicit-UID case cannot hide behind the boolean.
+
+    '
+  remediation: 'Remove runAsUser: 0 and set a numeric non-zero UID. Keep runAsNonRoot: true so the kubelet
+    fails the pod rather than silently running it as root.
+
+    '
+- id: K8S-11
+  title: No hostPath volumes
+  field: pod_security.hostpath_workloads
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.2
+  - CC6.1
+  - CC6.6
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A hostPath mount exposes a directory on the node to the container. Mounting /var/run/docker.sock
+    or / is a straightforward node takeover, and even an innocuous path becomes an escape once the attacker
+    can also create symlinks in it.
+
+    '
+  remediation: 'Use a PersistentVolume, a CSI driver, or an emptyDir instead. Where a hostPath is unavoidable
+    (node agents), set readOnly: true and restrict the path to the exact directory the agent needs.
+
+    '
+- id: K8S-12
+  title: Every container declares CPU limits
+  field: resources.containers_missing_cpu_limits
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.6
+  - A.8.9
+  - A1.1
+  - CC7.1
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'Without a CPU limit one runaway container starves its neighbours on the node. The symptom
+    is an unrelated service timing out, which is how a capacity incident becomes an availability incident
+    nobody attributes correctly.
+
+    '
+  remediation: 'Set resources.limits.cpu on every container, and resources.requests.cpu as well so the
+    scheduler places the pod correctly. Enforce with a LimitRange per namespace so a new chart cannot
+    omit it.
+
+    '
+- id: K8S-13
+  title: Every container declares memory limits
+  field: resources.containers_missing_memory_limits
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.6
+  - A.8.9
+  - A1.1
+  - CC7.1
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A container with no memory limit is a node-level denial of service waiting for a memory
+    leak. The kernel OOM killer then picks a victim -- often not the leaking container, and often the
+    one holding the database connection pool.
+
+    '
+  remediation: 'Set resources.limits.memory and resources.requests.memory. Keep the limit above the application''s
+    real peak: too tight a limit converts a leak into a crash loop rather than containing it.
+
+    '
+- id: K8S-14
+  title: No workload uses a mutable image tag
+  field: images.mutable_tag_images
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.9
+  - A.8.32
+  - CC8.1
+  - CC7.1
+  maps_to:
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: '":latest" is re-resolved on every pull, so two replicas of "the same" deployment can run
+    different code, and a restart can silently change what is in production with no change record. That
+    defeats A.8.32 and makes an incident timeline unreconstructable.
+
+    '
+  remediation: 'Pin an immutable tag (a version or a git SHA) or, better, a digest (image@sha256:...).
+    Enforce with an admission policy that rejects mutable tags.
+
+    '
+- id: K8S-15
+  title: No workload leaves the image tag implicit
+  field: images.tagless_images
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 30
+  controls:
+  - A.8.9
+  - A.8.32
+  - CC8.1
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'An image reference with no tag defaults to :latest. It reads as an omission rather than
+    a decision, which is exactly why it survives review -- and it has the same reproducibility problem.
+
+    '
+  remediation: 'Add an explicit tag or digest to every image reference in the manifest set.
+
+    '
+- id: K8S-16
+  title: Images come from approved registries only
+  field: images.unapproved_registry_images
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 30
+  controls:
+  - A.8.19
+  - A.8.21
+  - A.8.28
+  - CC6.8
+  - CC9.2
+  maps_to:
+  - MA05-20-10
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'An image pulled from an arbitrary registry has bypassed whatever scanning and signing your
+    own registry pipeline applies. Typosquatted public images are a documented supply-chain attack, and
+    this check is what makes the approved list real. It reports UNKNOWN when no approved list is supplied
+    rather than flagging every public image.
+
+    '
+  remediation: 'Set K8S_APPROVED_REGISTRIES (or pass approved_registries) to the registries your platform
+    team allows, mirror third-party images into your own registry, and enforce the list with an admission
+    policy at the cluster.
+
+    '
+- id: K8S-17
+  title: cluster-admin is not broadly bound
+  field: rbac.cluster_admin_subject_count
+  operator: lte
+  value: 2
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - A.5.15
+  - A.5.18
+  - CC6.1
+  - CC6.3
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'cluster-admin can read every secret in every namespace and disable every admission control.
+    More than two subjects bound to it is almost always a team that granted it to make a pipeline work.
+    The threshold of two is deliberately generous: it leaves room for a break-glass account and one platform
+    owner.
+
+    '
+  remediation: 'Bind narrower ClusterRoles (view, edit, or a purpose-built role) in each namespace. Keep
+    cluster-admin for a break-glass account whose use is alerted on, and record who holds it in the access
+    review.
+
+    '
+- id: K8S-18
+  title: No RBAC role grants wildcard verbs on wildcard resources
+  field: rbac.wildcard_rule_roles
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - A.5.15
+  - CC6.1
+  - CC6.3
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A rule with verbs: ["*"] over resources: ["*"] is cluster-admin under another name. It often
+    arrives as a "temporary" debugging role and stays, and it defeats any least-privilege statement in
+    the access policy.
+
+    '
+  remediation: 'Replace the wildcard with the verb/resource pairs the role actually needs (get/list/watch
+    on the objects it reads). Review custom ClusterRoles quarterly.
+
+    '
+- id: K8S-19
+  title: The default ServiceAccount does not automount tokens
+  field: service_accounts.default_automount_disabled
+  operator: is_true
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - A.8.5
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'A mounted ServiceAccount token is a live API credential inside the container. Every process
+    that can read the filesystem -- including one that arrived through a dependency compromise -- can
+    use it, and the default account is mounted by default.
+
+    '
+  remediation: 'Set automountServiceAccountToken: false on the default ServiceAccount in each namespace,
+    and on each pod spec, then grant explicit tokens only to the workloads that call the API.
+
+    '
+- id: K8S-20
+  title: Workloads do not rely on the implicit ServiceAccount token
+  field: service_accounts.workloads_with_implicit_automount
+  operator: len_eq
+  value: 0
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.2
+  - A.8.5
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'The ServiceAccount-level setting is a default; a pod spec that does not state its intent
+    inherits it. Checked per workload so an application chart that quietly depends on the mounted token
+    is visible instead of being covered by a namespace default somebody else set.
+
+    '
+  remediation: 'Add automountServiceAccountToken: false to each pod spec. Where a workload genuinely needs
+    API access, create a dedicated ServiceAccount with a narrow Role and set automountServiceAccountToken:
+    true explicitly on that pod only.
+
+    '
+- id: K8S-21
+  title: Every namespace running workloads has a NetworkPolicy
+  field: network_policy.namespaces_without_policy
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.20
+  - A.8.22
+  - A.8.23
+  - CC6.6
+  - CC6.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Kubernetes networking is flat and allow-all until a NetworkPolicy exists. One compromised
+    frontend container can therefore reach every database in the cluster. Namespace isolation is only
+    real if a policy selects the pods in that namespace.
+
+    '
+  remediation: 'Add a default-deny ingress and egress NetworkPolicy to every namespace that runs workloads,
+    then allow the specific flows the application needs. Use a CNI that actually enforces policy -- several
+    do not, and the manifest will look compliant while nothing is filtered.
+
+    '
+- id: K8S-22
+  title: Kubernetes Secrets are encrypted at rest
+  field: secrets.encryption_at_rest_enabled
+  operator: is_true
+  severity: critical
+  cadence_days: 365
+  controls:
+  - A.8.24
+  - A.8.10
+  - A.8.11
+  - CC6.1
+  - C1.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  rationale: 'By default a Secret is base64 in etcd, which is encoding, not encryption. Anyone with a
+    backup of etcd or a read of the volume has every database password in the cluster. An EncryptionConfiguration
+    with aescbc, aesgcm, secretbox or kms is what turns that into ciphertext.
+
+    '
+  remediation: 'Configure the API server with an EncryptionConfiguration listing a real provider for resources:
+    [secrets] and rewrite all existing Secrets after enabling it. Note that an "identity" provider first
+    in the list writes plaintext even when a real provider is present, which the collector treats as not
+    encrypted.
+
+    '
+- id: K8S-23
+  title: Namespaces enforce the baseline or restricted Pod Security Standard
+  field: pod_security_standards.namespaces_unenforced
+  operator: len_eq
+  value: 0
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.9
+  - A.8.2
+  - CC6.6
+  - CC7.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  rationale: 'Every other check on this page is a review of the manifests you supplied. The pod-security.kubernetes.io/enforce
+    label is the only one that constrains manifests nobody reviewed, which is how a privileged pod arrives
+    between two audits.
+
+    '
+  remediation: 'Label each application namespace: pod-security.kubernetes.io/enforce: restricted (or baseline
+    where restricted is not yet achievable), with warn and audit set to the same level so violations are
+    visible before they are blocked. Note that enforce: privileged or a missing label both leave the namespace
+    open.
+
+    '
+- id: K8S-24
+  title: Manifests were actually evaluated
+  field: workloads.total
+  operator: gt
+  value: 0
+  severity: info
+  cadence_days: 90
+  controls:
+  - A.5.9
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  rationale: 'Zero workloads means the path is wrong, the directory is empty, or the charts were never
+    committed. Reported explicitly so that twenty-three green rows above cannot be green because nothing
+    was read.
+
+    '
+  remediation: 'Point K8S_MANIFEST_PATH at the directory holding the rendered manifests, and render Helm/Kustomize
+    output into that directory in CI before this collector runs.
+
+    '

@@ -1,0 +1,907 @@
+id: nist-csf-2.0
+name: NIST Cybersecurity Framework 2.0 — Core (operational selection)
+version: '2.0'
+locale: en
+authority: NIST — National Institute of Standards and Technology (United States)
+source_url: https://github.com/usnistgov/oscal-content
+description: 'Operational selection of the NIST Cybersecurity Framework 2.0 Core: all six Functions (Govern,
+  Identify, Protect, Detect, Respond, Recover) with their Categories, reduced to the subcategories an
+  organisation of 15 to 200 people can realistically evidence. Govern is included because CSF 2.0 made
+  it a top-level Function and because it is the part European buyers now ask about.'
+disclaimer: This file is an engineering summary authored for tooling. It is not the normative text of
+  NIST CSF 2.0, not an official NIST publication, and not legal advice. Subcategory identifiers and short
+  outcome labels follow the CSF 2.0 Core published as NIST CSWP 29; the objective, evidence and guidance
+  text here is our own operational restatement and must be checked against the official framework before
+  any contractual or certification use. CSF is a voluntary framework and creates no legal obligation on
+  its own.
+controls:
+- id: CSF2-GV-OC-01
+  title: Organisational mission informs cyber risk management
+  ref: GV.OC-01
+  theme: GV — Govern / Organisational Context
+  objective: The organisation has written down why it exists and which business activities depend on information
+    systems, and that statement is the reference used when cyber risk is prioritised.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Mission or mandate statement approved by the governing body, dated within the last 24 months
+  - Service catalogue or business impact analysis mapping revenue-bearing services to the systems they
+    need
+  - Meeting minutes where a risk decision cites the mission statement or a named critical service
+  guidance: 'CSF 2.0 puts context first because a risk ranking without a mission statement cannot be defended.
+    For a small entity the artefact is one page: what we sell, to whom, and which three systems we cannot
+    operate without.'
+  maps_to:
+  - A.5.9
+- id: CSF2-GV-OC-03
+  title: Legal, regulatory and contractual requirements managed
+  ref: GV.OC-03
+  theme: GV — Govern / Organisational Context
+  objective: The organisation maintains a list of the laws, regulations and customer contracts that impose
+    security or privacy obligations on it, with an owner and the evidence each requirement demands.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Compliance obligations register listing each law, regulation and customer contract with its article
+    or clause reference
+  - Named owner and review date for each entry in that register
+  - Contract schedule map showing which customer security annexes are in force and which controls satisfy
+    them
+  guidance: 'This is the control that turns a shelf of PDFs into a scope decision. A Moroccan entity typically
+    needs at least: Law 09-08 (CNDP), Law 05-20 obligations where it is a public body or supplier to one,
+    and the security annex of every European customer.'
+  maps_to:
+  - A.5.31
+  - A.5.34
+- id: CSF2-GV-RM-01
+  title: Risk management objectives agreed with stakeholders
+  ref: GV.RM-01
+  theme: GV — Govern / Risk Management Strategy
+  objective: Risk management objectives are written down and agreed by the people who own the business,
+    not only by the person running security.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk management objectives document approved by executive management
+  - Board or management committee minutes recording approval of those objectives
+  guidance: 'Objectives that management has never seen are a personal opinion. One page with three to
+    five objectives (for example: no unplanned outage above four hours, no customer data loss) is enough.'
+  maps_to: []
+- id: CSF2-GV-RM-02
+  title: Risk appetite and tolerance statements established
+  ref: GV.RM-02
+  theme: GV — Govern / Risk Management Strategy
+  objective: The organisation states how much risk it is willing to accept, and by category, so that individual
+    risk decisions are judged against a stated threshold rather than re-argued each time.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk appetite statement approved by management, covering at minimum data confidentiality and service
+    availability
+  - Two or three closed risk register entries whose accept-or-mitigate decision references that statement
+  guidance: Risk appetite is the artefact an auditor uses to test whether the register is real. Without
+    it, 'accepted' is indistinguishable from 'ignored'.
+  maps_to: []
+- id: CSF2-GV-RM-03
+  title: Cyber risk included in enterprise risk management
+  ref: GV.RM-03
+  theme: GV — Govern / Risk Management Strategy
+  objective: Cyber risk appears in the organisation's overall risk register alongside commercial and financial
+    risk, with the same owner, scoring and review cycle.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Corporate or enterprise risk register extract containing at least one cyber entry
+  - Evidence the cyber entry follows the same review cadence as financial entries
+  guidance: 'Keeping cyber risk in a separate spreadsheet is the common failure: it is never seen by whoever
+    decides budgets. Merge the top cyber risks into the business register.'
+  maps_to: []
+- id: CSF2-GV-RM-06
+  title: Standardised method for calculating and prioritising risk
+  ref: GV.RM-06
+  theme: GV — Govern / Risk Management Strategy
+  objective: A single documented method is used to calculate, categorise and rank cyber risk, and the
+    register shows that method applied consistently.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk assessment methodology defining likelihood and impact scales and the resulting risk matrix
+  - Risk register export where each entry's score can be recomputed from the stated methodology
+  guidance: Consistency is what makes a risk score usable in a sales conversation. The method can be simple;
+    it must be stable and written down.
+  maps_to: []
+- id: CSF2-GV-RR-01
+  title: Leadership accountable for cyber risk
+  ref: GV.RR-01
+  theme: GV — Govern / Roles, Responsibilities and Authorities
+  objective: A named member of executive management is accountable for cyber risk, and the culture described
+    in policy is visibly backed by that person.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Job description or delegation letter naming the accountable executive for information security
+  - Signed security policy showing that person as approver
+  - Management review minutes where that person reports on security performance
+  guidance: Accountability is the difference between a policy that exists and a policy that is enforced.
+    For a small entity the accountable person is usually the founder or general manager, and that must
+    be written down.
+  maps_to:
+  - A.5.4
+- id: CSF2-GV-RR-02
+  title: Security roles, responsibilities and authorities defined
+  ref: GV.RR-02
+  theme: GV — Govern / Roles, Responsibilities and Authorities
+  objective: Security roles are defined, assigned to named people or functions, and the decision rights
+    of each role are clear and communicated.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Security roles and responsibilities matrix
+  - Named assignment for each role, such as an organigram or appointment letters
+  - Evidence the matrix was communicated, such as an intranet page or a briefing record
+  guidance: A one-person security function is acceptable; an undefined one is not. Show who decides, who
+    operates and who reviews, even if two of those are the same person with a compensating control.
+  maps_to:
+  - A.5.2
+- id: CSF2-GV-RR-04
+  title: Cybersecurity included in human resources practices
+  ref: GV.RR-04
+  theme: GV — Govern / Roles, Responsibilities and Authorities
+  objective: Security obligations are built into hiring, onboarding, role change and exit for every employee
+    and contractor who touches systems or data.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Security clause in the employment contract template and in contractor agreements
+  - Onboarding checklist including an acceptable use acknowledgement
+  - Exit checklist covering access removal and asset return, with one completed example
+  guidance: The exit path is where this control usually fails. A completed exit record for a real leaver
+    is the strongest evidence.
+  maps_to:
+  - A.6.3
+  - A.6.4
+  - A.6.5
+  - A.6.6
+- id: CSF2-GV-PO-01
+  title: Cybersecurity policy established and communicated
+  ref: GV.PO-01
+  theme: GV — Govern / Policy
+  objective: An approved cybersecurity policy sets the organisation's expectations and is communicated
+    to everyone it applies to, including contractors.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Cybersecurity policy document with version, approver and approval date
+  - Distribution record or acknowledgement log showing recipients
+  - Current published location such as an intranet page or handbook, reachable by staff
+  guidance: One top-level policy plus short topic policies beats a handbook nobody reads. The auditor
+    will ask an employee to find it, so make it findable.
+  maps_to:
+  - A.5.1
+  - A.6.4
+- id: CSF2-GV-PO-02
+  title: Policy reviewed and updated
+  ref: GV.PO-02
+  theme: GV — Govern / Policy
+  objective: The policy set is reviewed on a defined cycle and after significant change, with the review
+    recorded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Policy review schedule with dates
+  - Change log or document control page showing the last three revisions
+  - Review record signed by the approver for the most recent cycle
+  guidance: An undated policy is treated as unapproved. Document control metadata is the cheapest evidence
+    to produce and the most commonly missing.
+  maps_to:
+  - A.5.1
+- id: CSF2-GV-OV-03
+  title: Risk management performance measured
+  ref: GV.OV-03
+  theme: GV — Govern / Oversight
+  objective: The organisation measures whether its security programme is achieving its objectives and
+    reviews those measurements at management level.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Metrics definition sheet listing each measure, its target and its data source
+  - Dashboard or report showing at least two consecutive periods of results
+  - Management review minutes where the results were discussed
+  guidance: Two periods is the minimum that shows a trend rather than a snapshot. Choose measures you
+    can actually produce monthly, such as patch latency and open critical findings.
+  maps_to: []
+- id: CSF2-GV-SC-01
+  title: Supply chain risk management programme established
+  ref: GV.SC-01
+  theme: GV — Govern / Cybersecurity Supply Chain Risk Management
+  objective: A documented programme defines how suppliers are identified, assessed, contracted and monitored
+    for cyber risk, and who owns it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Supplier security management procedure with defined owners and tiers
+  - List of suppliers classified by criticality with the assessment each tier requires
+  - Evidence the programme has been applied to at least one supplier in the last 12 months
+  guidance: This control often decides enterprise deals, because the customer's own supply chain obligations
+    flow down to you as their processor or vendor.
+  maps_to:
+  - A.5.19
+  - A.5.21
+- id: CSF2-GV-SC-05
+  title: Supply chain requirements integrated into contracts
+  ref: GV.SC-05
+  theme: GV — Govern / Cybersecurity Supply Chain Risk Management
+  objective: Contracts with suppliers, and the downstream expectations of customers, carry explicit security
+    and privacy requirements prioritised by the risk of the relationship.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Standard security schedule or contract template used for supplier and customer agreements
+  - Signed agreement containing the security, confidentiality and data protection clauses for one critical
+    supplier
+  - Mapping showing which clause satisfies which requirement, including any processor obligations
+  guidance: 'The security schedule is a reusable asset: build it once, attach it to every contract. Where
+    personal data is processed, a written processor agreement is mandatory in both Moroccan and EU law.'
+  maps_to:
+  - A.5.20
+  - A.5.21
+- id: CSF2-GV-SC-06
+  title: Due diligence before entering supplier relationships
+  ref: GV.SC-06
+  theme: GV — Govern / Cybersecurity Supply Chain Risk Management
+  objective: Before a supplier or partner is engaged, its security posture is assessed in proportion to
+    the data and access it will receive, and the result is recorded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Completed pre-contract security questionnaire or due diligence record for a current critical supplier
+  - Evidence of the risk decision that followed the assessment
+  - Register entry showing date and outcome of the due diligence
+  guidance: Keep the questionnaire short for low-risk suppliers and deep only for those touching production
+    or personal data. A tiered approach is defensible; a blanket one gets abandoned.
+  maps_to:
+  - A.5.19
+  - A.5.21
+- id: CSF2-GV-SC-07
+  title: Supplier risk monitored across the relationship
+  ref: GV.SC-07
+  theme: GV — Govern / Cybersecurity Supply Chain Risk Management
+  objective: Supplier risk is reassessed on a defined cycle and when the relationship changes, and issues
+    found are tracked to closure.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Supplier review schedule with the last completed review per critical supplier
+  - Issue log showing supplier findings, owners and closure dates
+  - Evidence of a reassessment triggered by a supplier change or a public incident
+  guidance: Annual review is a reasonable default for stable suppliers; anything hosting production or
+    personal data warrants a mid-year check.
+  maps_to:
+  - A.5.19
+  - A.5.22
+- id: CSF2-ID-AM-01
+  title: Hardware inventory maintained
+  ref: ID.AM-01
+  theme: ID — Identify / Asset Management
+  objective: An inventory of hardware owned or managed by the organisation exists, is current, and records
+    enough detail to locate and identify each device.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Hardware inventory export from the asset management tool or MDM, dated within the last 90 days
+  - Asset tag or serial number, owner and location populated for a sample of five devices verified by
+    hand
+  - Procurement-to-inventory reconciliation for the most recent purchase
+  guidance: 'The test an auditor applies is simple: pick a laptop in the office and find it in the list.
+    Include employee-owned devices that reach production.'
+  maps_to:
+  - A.5.9
+- id: CSF2-ID-AM-02
+  title: Software, service and system inventory maintained
+  ref: ID.AM-02
+  theme: ID — Identify / Asset Management
+  objective: An inventory of software, services and systems exists, including cloud services and third-party
+    platforms, and is kept current as things are added and retired.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Software and service inventory export showing name, version where relevant, owner and environment
+  - Cloud subscription or SaaS billing export reconciled against that inventory
+  - Evidence decommissioned items were removed from the list
+  guidance: Source this from billing and from the cloud control plane rather than by asking people; self-reported
+    inventories decay within a quarter.
+  maps_to:
+  - A.5.9
+- id: CSF2-ID-AM-05
+  title: Assets prioritised by classification and criticality
+  ref: ID.AM-05
+  theme: ID — Identify / Asset Management
+  objective: Each asset carries a classification and a criticality rating, and those ratings determine
+    the protection applied to it.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Inventory export showing classification and criticality fields populated
+  - Classification criteria definition explaining what each level requires
+  - Example of a control difference between two assets of different classification
+  guidance: Two levels (internal, confidential) is enough to start and beats an unimplemented five-level
+    scheme. Criticality should be derivable from the business impact analysis.
+  maps_to:
+  - A.5.12
+  - A.5.9
+- id: CSF2-ID-AM-07
+  title: Data inventory and metadata maintained
+  ref: ID.AM-07
+  theme: ID — Identify / Asset Management
+  objective: For designated data types the organisation knows what data it holds, where it lives, who
+    owns it and how long it is kept.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data inventory or record of processing activities listing data categories, systems, owners and retention
+  - Data flow diagram covering the systems that store regulated data
+  - Retention and deletion configuration for at least one designated data type
+  guidance: For an entity handling personal data this inventory is also the record of processing activities
+    required by data protection law, so produce it once and use it twice.
+  maps_to:
+  - A.5.9
+- id: CSF2-ID-RA-01
+  title: Vulnerabilities identified, validated and recorded
+  ref: ID.RA-01
+  theme: ID — Identify / Risk Assessment
+  objective: Vulnerabilities in the organisation's assets are found through scanning and disclosure channels,
+    validated for applicability, and recorded with an owner and a decision.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Vulnerability scan report for the last cycle covering external and internal assets
+  - Finding tracker export showing severity, owner, due date and status
+  - Evidence one reported vulnerability was validated and either fixed or formally accepted
+  guidance: A scan nobody triaged is worse than no scan, because it proves findings were ignored. The
+    tracker with closure dates is the evidence.
+  maps_to:
+  - A.8.8
+- id: CSF2-ID-RA-04
+  title: Impacts and likelihoods of threats recorded
+  ref: ID.RA-04
+  theme: ID — Identify / Risk Assessment
+  objective: For identified threats the organisation records which vulnerabilities they could exploit,
+    the potential impact and how likely that is.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk register entries combining threat, vulnerability, impact and likelihood
+  - Threat catalogue or scenario list used as input
+  - Worked example showing how one scenario's impact and likelihood were estimated
+  guidance: Scenario-based analysis ('ransomware encrypts the file server') is more useful to a small
+    team than vulnerability counts.
+  maps_to:
+  - A.8.8
+  - A.5.7
+- id: CSF2-ID-RA-05
+  title: Risk response prioritisation informed by analysis
+  ref: ID.RA-05
+  theme: ID — Identify / Risk Assessment
+  objective: Threat, vulnerability, likelihood and impact are combined into an inherent risk figure that
+    drives the order in which remediation happens.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk register with scored entries sorted by score
+  - Remediation plan whose sequence matches the risk ranking
+  - Evidence a low-scored item was deliberately deferred in favour of a high-scored one
+  guidance: The purpose is to justify saying no to something. A defensible ranking lets you defer low-risk
+    work without it looking like neglect.
+  maps_to:
+  - A.8.8
+- id: CSF2-ID-RA-06
+  title: Risk responses chosen, planned, tracked and communicated
+  ref: ID.RA-06
+  theme: ID — Identify / Risk Assessment
+  objective: Each material risk has a chosen response, a named owner, a target date and a record of who
+    was told about it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Risk treatment plan listing response, owner, due date and status per material risk
+  - Evidence of communication to an accountable manager for accepted risks
+  - Closure or acceptance record for at least one risk in the last 12 months
+  guidance: 'Four responses are available: mitigate, transfer, avoid, accept. Recording which one was
+    chosen, and by whom, is what makes the register auditable.'
+  maps_to: []
+- id: CSF2-ID-RA-08
+  title: Vulnerability disclosure handling process
+  ref: ID.RA-08
+  theme: ID — Identify / Risk Assessment
+  objective: There is a defined way for external parties and internal testers to report a vulnerability,
+    with a commitment to acknowledge, analyse and respond.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Published security contact or vulnerability disclosure policy
+  - Intake log showing reports received, acknowledgement times and outcomes
+  - Internal procedure describing triage and remediation steps
+  guidance: A security point of contact on the website is often a customer requirement and costs nothing.
+    Record acknowledgement time as the measurable commitment.
+  maps_to:
+  - A.8.8
+- id: CSF2-ID-IM-01
+  title: Improvements identified from evaluations
+  ref: ID.IM-01
+  theme: ID — Identify / Improvement
+  objective: Results of audits, assessments and reviews are converted into tracked improvement actions
+    rather than filed and forgotten.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Improvement action log with source, owner and due date
+  - Assessment or audit report showing findings that appear in that log
+  - Closure evidence for an improvement implemented in the last 12 months
+  guidance: The link between a finding and a tracked action is the whole control. Without it, assessments
+    become recurring cost with no output.
+  maps_to: []
+- id: CSF2-ID-IM-02
+  title: Improvements identified from tests and exercises
+  ref: ID.IM-02
+  theme: ID — Identify / Improvement
+  objective: Lessons from authorised security testing, tabletop exercises and restore tests are captured
+    and turned into changes.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Test or exercise report with a lessons-learned section
+  - Action items from that report traced into the improvement log
+  - Evidence at least one action was implemented and re-tested
+  guidance: A restore test and a tabletop exercise are enough for a small entity, and both are cheap.
+  maps_to:
+  - A.8.29
+- id: CSF2-PR-AA-01
+  title: Identities and credentials managed
+  ref: PR.AA-01
+  theme: PR — Protect / Identity Management, Authentication and Access Control
+  objective: Accounts for users, services and devices are created, changed and removed through a defined
+    process, with an owner for each account.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Identity provider or directory export of active accounts with creation and last-login dates
+  - Joiner, mover and leaver procedure with one completed example
+  - List of non-human service accounts with their owner and purpose
+  guidance: Orphaned accounts are the most common real finding in a small environment. A quarterly export
+    reviewed against the staff list is a proportionate control.
+  maps_to:
+  - A.5.16
+  - A.5.17
+- id: CSF2-PR-AA-03
+  title: Users, services and hardware authenticated
+  ref: PR.AA-03
+  theme: PR — Protect / Identity Management, Authentication and Access Control
+  objective: Every access to a system is authenticated, and authentication strength matches the sensitivity
+    of what is behind it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Configuration evidence showing authentication is enforced on production systems and administrative
+    interfaces
+  - Screenshot of the identity provider policy requiring authentication for the relevant applications
+  - Inventory of systems with the authentication method recorded per system
+  guidance: Anything reachable from the internet and anything administrative should require a second factor.
+    That single rule covers the majority of realistic attack paths.
+  maps_to:
+  - A.5.17
+  - A.8.5
+- id: CSF2-PR-AA-05
+  title: Access permissions managed with least privilege
+  ref: PR.AA-05
+  theme: PR — Protect / Identity Management, Authentication and Access Control
+  objective: Access rights are defined in policy, granted on request, enforced technically and reviewed
+    on a schedule, with least privilege and separation of duties applied.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access control policy stating the request, approval and review process
+  - Export of privileged accounts with named holders and justification
+  - Most recent access review record with reviewer, date and decisions including removals
+  guidance: The access review record is the artefact auditors ask for first. Review privileged and production
+    access quarterly at minimum; review everything annually.
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+- id: CSF2-PR-AA-06
+  title: Physical access to assets managed and monitored
+  ref: PR.AA-06
+  theme: PR — Protect / Identity Management, Authentication and Access Control
+  objective: Physical access to locations holding systems or data is restricted to authorised people,
+    monitored, and proportionate to the risk.
+  applicability: conditional
+  condition: client.has_employees
+  weight: 2.0
+  evidence:
+  - List of people with physical access to server or comms rooms and the authorisation record
+  - Badge or key register with issue and return dates
+  - Visitor log or access control system export covering the last quarter
+  guidance: For a cloud-only company the relevant location is the office where laptops and screens live,
+    plus any colocation cage. Scope it honestly rather than claiming a data centre you only rent logically.
+  maps_to:
+  - A.5.15
+  - A.7.1
+  - A.7.4
+- id: CSF2-PR-AT-01
+  title: General security awareness and training
+  ref: PR.AT-01
+  theme: PR — Protect / Awareness and Training
+  objective: All personnel receive security awareness training that equips them to do their work with
+    cyber risk in mind, and completion is tracked.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Training material or platform record showing content and date
+  - Completion report per person with dates
+  - Phishing simulation result or a follow-up communication issued after an incident
+  guidance: Annual awareness plus onboarding is the baseline. Track completion by name; 'we sent an email'
+    is not evidence of training.
+  maps_to:
+  - A.6.3
+- id: CSF2-PR-AT-02
+  title: Specialised role training
+  ref: PR.AT-02
+  theme: PR — Protect / Awareness and Training
+  objective: People in security-specific roles receive training appropriate to those duties, and their
+    competence is evidenced.
+  applicability: all
+  weight: 1.0
+  evidence:
+  - Training records or certifications for people holding security responsibilities
+  - Role-specific training plan describing the required competencies
+  - Evidence of current attendance at a relevant course, conference or exercise
+  guidance: For a two-person function this can be one current certification and a documented annual training
+    budget.
+  maps_to:
+  - A.6.3
+- id: CSF2-PR-DS-01
+  title: Data at rest protected
+  ref: PR.DS-01
+  theme: PR — Protect / Data Security
+  objective: Stored data is protected in line with its classification, using encryption, access control
+    and storage segmentation as appropriate.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Configuration showing encryption at rest enabled on production databases and object storage
+  - Key management configuration showing who can access the keys
+  - List of data stores with the protection applied to each
+  guidance: Encryption at rest without key separation protects against stolen disks, not against a compromised
+    application. State which threat you are covering.
+  maps_to:
+  - A.5.10
+  - A.5.13
+  - A.5.33
+  - A.8.10
+  - A.8.11
+  - A.8.12
+  - A.8.24
+- id: CSF2-PR-DS-02
+  title: Data in transit protected
+  ref: PR.DS-02
+  theme: PR — Protect / Data Security
+  objective: Data moving between systems and to users is protected against interception and modification,
+    and insecure transport is not permitted.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - TLS configuration evidence for public endpoints, including protocol versions and cipher suites
+  - Scan or test result showing no plaintext administrative or database traffic
+  - Policy statement prohibiting unencrypted transport of confidential data
+  guidance: Internal traffic counts. A database reached over plaintext inside the network is still a finding
+    when the network is shared with an office LAN.
+  maps_to:
+  - A.5.14
+  - A.8.24
+  - A.8.26
+- id: CSF2-PR-DS-11
+  title: Backups created, protected, maintained and tested
+  ref: PR.DS-11
+  theme: PR — Protect / Data Security
+  objective: Data backups exist on a defined schedule, are protected from tampering and deletion, and
+    restoration is tested.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Backup configuration showing schedule, scope and retention
+  - Restore test record with date, scope, outcome and time to restore
+  - Evidence backups are isolated from the production account or credentials, such as a separate account,
+    immutable storage or an offline copy
+  guidance: The restore test is the only proof. Ransomware makes backup isolation the most important property;
+    a backup reachable with production credentials is not a backup.
+  maps_to:
+  - A.8.13
+- id: CSF2-PR-PS-01
+  title: Configuration management practices applied
+  ref: PR.PS-01
+  theme: PR — Protect / Platform Security
+  objective: Configuration baselines for systems and services are defined, applied and kept under change
+    control.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Configuration baseline document or infrastructure-as-code repository for at least the production systems
+  - Evidence of configuration drift detection or periodic baseline comparison
+  - Change history showing a baseline modification going through approval
+  guidance: Infrastructure as code makes this evidence nearly free and gives you the drift report as a
+    by-product.
+  maps_to:
+  - A.8.9
+- id: CSF2-PR-PS-04
+  title: Log records generated for continuous monitoring
+  ref: PR.PS-04
+  theme: PR — Protect / Platform Security
+  objective: Systems generate security-relevant log records with enough context to reconstruct an event,
+    and those records are available to monitoring.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Log configuration per system showing what is recorded and where it is sent
+  - Sample of log records containing timestamp, actor, action and result
+  - Evidence of clock synchronisation across log sources
+  guidance: Logs that live only on the host they describe are lost in the incident that matters. Centralise
+    them, and ensure time is synchronised so correlation works.
+  maps_to:
+  - A.8.15
+  - A.8.17
+- id: CSF2-PR-PS-06
+  title: Secure software development practices integrated
+  ref: PR.PS-06
+  theme: PR — Protect / Platform Security
+  objective: Secure development practices are built into the software lifecycle for software the organisation
+    builds, and their performance is monitored.
+  applicability: conditional
+  condition: client.has_source_code
+  weight: 2.0
+  evidence:
+  - Secure development policy covering design review, code review and security testing
+  - Evidence of security testing in the pipeline or in a recent release
+  - Dependency inventory or software bill of materials for one production application
+  guidance: This applies to anyone shipping code, which for a small consultancy usually means internal
+    tooling and client deliverables alike.
+  maps_to:
+  - A.8.25
+  - A.8.26
+  - A.8.28
+  - A.8.29
+- id: CSF2-DE-AE-02
+  title: Potentially adverse events analysed
+  ref: DE.AE-02
+  theme: DE — Detect / Adverse Event Analysis
+  objective: Alerts and unusual events are analysed by a named person or process to determine what happened,
+    and the analysis is recorded.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Alert or ticket records showing the analysis and conclusion for recent events
+  - Documented triage procedure with criteria for escalation
+  - Evidence of at least one analysed event that was correctly closed as benign
+  guidance: An unread alert queue is the standard failure. Record the disposition of each alert, including
+    the boring ones; that record is what proves analysis happens.
+  maps_to:
+  - A.5.25
+- id: CSF2-DE-AE-03
+  title: Information correlated from multiple sources
+  ref: DE.AE-03
+  theme: DE — Detect / Adverse Event Analysis
+  objective: Event data from different sources is brought together so related activity is seen as one
+    event rather than isolated alerts.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Central log or SIEM configuration showing multiple source types ingested
+  - A worked example where two sources were correlated into one incident
+  - Source inventory listing which systems feed monitoring and which do not
+  guidance: For a small environment, forwarding identity provider, cloud audit and endpoint logs into
+    one place achieves this without a commercial SIEM.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: CSF2-DE-CM-01
+  title: Networks and network services monitored
+  ref: DE.CM-01
+  theme: DE — Detect / Continuous Monitoring
+  objective: Network traffic and network services are monitored so that potentially adverse activity is
+    noticed rather than discovered later by a third party.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Evidence of network monitoring in place, such as flow logs, IDS or cloud network logging
+  - Retention setting for that monitoring data
+  - Example of an alert or review driven by network data
+  guidance: Cloud-native flow and DNS logs cover most of this. Ensure they are enabled and retained beyond
+    the default short window.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: CSF2-DE-CM-09
+  title: Computing assets and runtime environments monitored
+  ref: DE.CM-09
+  theme: DE — Detect / Continuous Monitoring
+  objective: Hosts, containers and their runtime environments are monitored for adverse events including
+    malware, unauthorised change and anomalous behaviour.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Endpoint or workload protection deployment report showing coverage of in-scope assets
+  - Evidence of alerting configuration and where alerts are delivered
+  - Coverage gap list for assets without monitoring, with justification
+  guidance: Declare the gaps. Claiming full coverage that an agent inventory contradicts is worse than
+    a documented gap with a plan.
+  maps_to:
+  - A.8.1
+  - A.8.16
+- id: CSF2-RS-MA-01
+  title: Incident response plan executed with third parties
+  ref: RS.MA-01
+  theme: RS — Respond / Incident Management
+  objective: A documented incident response plan assigns responsibilities and is activated in coordination
+    with relevant suppliers and authorities when an incident is declared.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Incident response plan with roles, escalation path and contact list
+  - Record of the most recent activation or exercise showing who was involved
+  - Supplier and authority contact list referenced by the plan, including the data protection authority
+    where personal data is affected
+  guidance: The plan must name who calls whom. For personal data incidents the clock starts immediately,
+    so the notification decision path belongs in the plan rather than in someone's memory.
+  maps_to:
+  - A.5.26
+- id: CSF2-RS-MA-02
+  title: Incident reports triaged and validated
+  ref: RS.MA-02
+  theme: RS — Respond / Incident Management
+  objective: Reports of potential incidents from any source are triaged against defined criteria and either
+    validated as incidents or closed with a reason.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Incident intake log showing source, triage decision and timestamp
+  - Triage criteria document distinguishing event, incident and breach
+  - Closed reports with recorded rationale
+  guidance: Separate 'event' from 'incident' explicitly. Most noise closes as events, and having that
+    vocabulary makes the log read as disciplined rather than empty.
+  maps_to:
+  - A.5.25
+- id: CSF2-RS-AN-03
+  title: Analysis establishes what happened and the root cause
+  ref: RS.AN-03
+  theme: RS — Respond / Incident Analysis
+  objective: Each incident is analysed to establish the sequence of events and the underlying cause, and
+    that analysis is retained.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Post-incident report containing a timeline and a stated root cause
+  - Analysis notes or ticket history supporting the conclusion
+  - Corrective actions traced from the root cause into the improvement log
+  guidance: Root cause is what prevents recurrence. A report that stops at 'the server was compromised'
+    produces no change.
+  maps_to:
+  - A.5.27
+- id: CSF2-RS-AN-07
+  title: Incident data and metadata collected with integrity preserved
+  ref: RS.AN-07
+  theme: RS — Respond / Incident Analysis
+  objective: Incident data and associated metadata are collected in a way that preserves integrity and
+    provenance, so they can support internal review, customer notification and legal process.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Evidence handling procedure describing collection, hashing and storage
+  - Example evidence package with hash values and a chain-of-custody record
+  - Storage location with access restricted to named individuals
+  guidance: Hashing collected artefacts at the time of collection is cheap and answers the integrity question
+    later. Document who had access and when.
+  maps_to:
+  - A.5.28
+- id: CSF2-RS-MI-01
+  title: Incidents contained
+  ref: RS.MI-01
+  theme: RS — Respond / Incident Mitigation
+  objective: Containment actions are defined and executed to limit the spread and impact of an incident
+    before full remediation.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Containment playbook listing actions per incident type, such as credential revocation and network
+    isolation
+  - Record of containment actions taken in the last real incident or exercise, with timestamps
+  - Evidence the ability to isolate an account or host has been tested
+  guidance: Pre-authorise containment. Deciding during an incident whether you may cut off a paying customer's
+    access costs hours you do not have.
+  maps_to:
+  - A.5.26
+- id: CSF2-RS-CO-02
+  title: Internal and external stakeholders notified of incidents
+  ref: RS.CO-02
+  theme: RS — Respond / Incident Response Reporting and Communication
+  objective: Notification obligations and recipients are defined in advance, and affected parties are
+    informed within the deadlines that apply to them.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Notification matrix naming each stakeholder, trigger and deadline
+  - Draft or sent notification for the most recent incident or exercise
+  - Record of notification timing against the deadline that applied
+  guidance: Where personal data is involved the regulatory deadline is short and the customer deadline
+    is contractual. Have both in the matrix, with the clock starting at awareness rather than at confirmation.
+  maps_to:
+  - A.5.26
+  - A.5.34
+- id: CSF2-RC-RP-01
+  title: Recovery portion of the plan executed
+  ref: RC.RP-01
+  theme: RC — Recover / Incident Recovery Plan Execution
+  objective: The recovery plan is activated from the incident process with defined entry criteria, owners
+    and sequence.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Recovery plan document with entry criteria and named recovery owner
+  - Record of the last activation or exercise
+  - Recovery time objectives for the critical services the plan covers
+  guidance: Recovery is a separate phase with its own decision point. Writing the entry criteria down
+    prevents recovery starting ad hoc while the incident is still unfolding.
+  maps_to:
+  - A.5.26
+  - A.5.29
+  - A.5.30
+- id: CSF2-RC-RP-03
+  title: Backup integrity verified before restoration
+  ref: RC.RP-03
+  theme: RC — Recover / Incident Recovery Plan Execution
+  objective: Backups and other restoration assets are verified as intact and clean before being used to
+    restore, so a compromised copy is not reinstated.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Restore procedure that includes integrity verification as a required step
+  - Evidence from the last restore test that verification was performed, and what it checked
+  - Record showing a backup was rejected or an earlier restore point chosen because verification failed
+  guidance: Restoring an infected backup re-runs the incident. Verify, and record the verification, or
+    the control cannot be shown.
+  maps_to:
+  - A.8.13
+- id: CSF2-RC-RP-05
+  title: Restored assets verified and normal operation confirmed
+  ref: RC.RP-05
+  theme: RC — Recover / Incident Recovery Plan Execution
+  objective: After restoration the integrity of restored assets is checked, services are confirmed working,
+    and the return to normal operation is formally confirmed.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Post-recovery verification checklist with completed results
+  - Service health evidence covering the restored components
+  - Sign-off recording that normal operation was confirmed, and by whom
+  guidance: The sign-off is the artefact. Without it nobody can say when the incident ended, which matters
+    for notification deadlines and for customer communication.
+  maps_to:
+  - A.5.30
+- id: CSF2-RC-CO-03
+  title: Recovery progress communicated
+  ref: RC.CO-03
+  theme: RC — Recover / Incident Recovery Communication
+  objective: Recovery activities and progress are communicated to the internal and external stakeholders
+    who need them, using agreed channels.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Communication plan naming stakeholder groups, channels and message owners
+  - Copies or records of recovery status updates sent during the last incident or exercise
+  - Template for customer-facing status communication
+  guidance: Have the template and the channel decided in advance. Improvised communication during recovery
+    is where trust is usually lost.
+  maps_to:
+  - A.5.26
+catalogue_type: curated
+category: security
+region: us
+jurisdiction: NIST (United States)

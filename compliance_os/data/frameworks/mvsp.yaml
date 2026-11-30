@@ -1,0 +1,213 @@
+id: mvsp
+name: MVSP — Minimum Viable Secure Product
+version: '1.0'
+locale: en
+authority: MVSP consortium (contributeurs industriels)
+source_url: https://www.mvsp.dev/mvsp.en/
+description: Liste de contrôle minimale de sécurité pour l'achat et la fourniture de logiciels B2B, organisée
+  en quatorze domaines. Conçue pour être évaluée par un questionnaire que l'acheteur peut traiter rapidement.
+disclaimer: Référentiel issu d'un consortium, non certifiant. Ce fichier reformule les quatorze domaines
+  pour l'auto-évaluation.
+controls:
+- id: MVSP-01
+  title: Sécurité du personnel
+  ref: MVSP-01
+  theme: Personnel
+  objective: Le fournisseur applique un processus de sélection du personnel, des obligations de confidentialité
+    et une formation de sécurité pour les personnes accédant aux données client.
+  weight: 3.0
+  evidence:
+  - Politique de sélection
+  - Clause de confidentialité
+  - Registre de formation de sécurité
+  maps_to:
+  - A.6.1
+  - A.6.2
+  - A.6.3
+- id: MVSP-02
+  title: Accès au produit et au support
+  ref: MVSP-02
+  theme: Product Access
+  objective: L'accès aux systèmes du produit et au support est contrôlé par des comptes nominatifs, MFA
+    et moindre privilège, avec revue périodique.
+  weight: 4.0
+  evidence:
+  - Matrice des accès
+  - Configuration MFA
+  - Preuve de revue des habilitations
+  maps_to:
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+- id: MVSP-03
+  title: Sécurité des applications
+  ref: MVSP-03
+  theme: Application Security
+  objective: 'Le fournisseur dispose d''un programme de développement sécurisé : revue de code, analyse
+    statique et dynamique, gestion des dépendances et traitement des vulnérabilités.'
+  weight: 4.0
+  evidence:
+  - Programme de développement sécurisé
+  - Rapports d'analyse statique
+  - Inventaire des dépendances avec vulnérabilités
+  maps_to:
+  - A.8.25
+  - A.8.28
+  - MA05-20-05
+- id: MVSP-04
+  title: Chiffrement
+  ref: MVSP-04
+  theme: Encryption
+  objective: Les données client sont chiffrées en transit et au repos, avec des algorithmes conformes
+    et une gestion des clés documentée.
+  weight: 4.5
+  evidence:
+  - Preuve de chiffrement en transit et au repos
+  - Politique de gestion des clés
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: MVSP-05
+  title: Gestion des surfaces d'attaque
+  ref: MVSP-05
+  theme: Attack Surface
+  objective: Les services et interfaces exposés sont inventoriés, durcis et surveillés, avec une revue
+    des expositions publiques.
+  weight: 4.0
+  evidence:
+  - Inventaire des services exposés
+  - Configuration durcie
+  - Preuve de revue des expositions
+  maps_to:
+  - A.8.20
+  - A.8.9
+- id: MVSP-06
+  title: Journalisation et surveillance
+  ref: MVSP-06
+  theme: Logging
+  objective: Les événements de sécurité sont journalisés et surveillés, avec une capacité de détection
+    d'activité anormale et une durée de conservation définie.
+  weight: 3.5
+  evidence:
+  - Sources de journaux
+  - Durée de conservation
+  - Configuration d'alerte
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: MVSP-07
+  title: Qualité de l'infrastructure
+  ref: MVSP-07
+  theme: Infrastructure
+  objective: L'infrastructure est durcie selon une configuration de référence, régulièrement analysée
+    et maintenue à jour.
+  weight: 3.5
+  evidence:
+  - Configuration durcie de référence
+  - Rapports d'analyse d'infrastructure
+  - Politique de mise à jour
+  maps_to:
+  - A.8.9
+  - A.8.8
+- id: MVSP-08
+  title: Gestion des vulnérabilités
+  ref: MVSP-08
+  theme: Vulnerability Management
+  objective: Un programme de gestion des vulnérabilités identifie et corrige les faiblesses selon des
+    délais définis par criticité, avec suivi des exceptions.
+  weight: 4.0
+  evidence:
+  - Programme de gestion des vulnérabilités
+  - Délais de correction par criticité
+  - Registre des exceptions
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: MVSP-09
+  title: Sécurité physique
+  ref: MVSP-09
+  theme: Physical Security
+  objective: Les installations hébergeant les services sont protégées par un contrôle d'accès physique
+    tracé et des protections environnementales.
+  weight: 3.0
+  evidence:
+  - Contrôle d'accès physique
+  - Journal des accès
+  - Protections environnementales
+  maps_to:
+  - A.7.2
+  - A.7.4
+- id: MVSP-10
+  title: Confidentialité des données client
+  ref: MVSP-10
+  theme: Data Confidentiality
+  objective: Les données client sont traitées selon les finalités convenues, avec une durée de conservation
+    définie et une suppression prouvable à l'échéance.
+  weight: 4.0
+  evidence:
+  - Finalités de traitement documentées
+  - Durée de conservation
+  - Preuve de suppression
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - MA09-08-07
+- id: MVSP-11
+  title: Réponse aux incidents
+  ref: MVSP-11
+  theme: Incident Response
+  objective: Un processus de réponse aux incidents est défini, avec un engagement de notification au client
+    et un retour d'expérience documenté.
+  weight: 4.0
+  evidence:
+  - Procédure de réponse aux incidents
+  - Engagement de notification client
+  - Post-mortems
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+- id: MVSP-12
+  title: Gestion des correctifs
+  ref: MVSP-12
+  theme: Patch Management
+  objective: Les correctifs de sécurité sont appliqués selon un calendrier défini et un délai maximum
+    par criticité, avec une traçabilité.
+  weight: 3.5
+  evidence:
+  - Politique de gestion des correctifs avec délais
+  - Preuve d'application dans les délais
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: MVSP-13
+  title: Contrôle des sous-traitants
+  ref: MVSP-13
+  theme: Subprocessors
+  objective: Les sous-traitants ultérieurs sont listés, évalués et soumis aux mêmes obligations de sécurité,
+    avec une notification préalable en cas de changement.
+  weight: 3.5
+  evidence:
+  - Liste des sous-traitants ultérieurs
+  - Évaluation de sécurité des sous-traitants
+  - Procédure de notification de changement
+  maps_to:
+  - A.5.19
+  - MA09-08-03
+- id: MVSP-14
+  title: Transparence et conformité
+  ref: MVSP-14
+  theme: Compliance
+  objective: Le fournisseur documente sa conformité (attestation indépendante, certification ou questionnaire)
+    et la communique à ses clients sous accord de confidentialité.
+  weight: 3.0
+  evidence:
+  - Rapport d'attestation ou questionnaire complété
+  - Procédure de communication sous accord de confidentialité
+  maps_to:
+  - A.5.35
+granularity: domain
+category: security
+catalogue_type: curated
+region: global
+jurisdiction: MasterCard (Merchant Vulnerability Program)

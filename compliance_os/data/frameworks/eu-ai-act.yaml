@@ -1,0 +1,199 @@
+id: eu-ai-act
+name: EU AI Act — Règlement (UE) 2024/1689
+version: 2024/1689
+locale: en
+authority: Union européenne — Parlement et Conseil
+source_url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+description: Obligations du règlement européen sur l'intelligence artificielle, structurées par rôle (fournisseur,
+  déployeur) et par niveau de risque. La sélection couvre les interdictions d'usage et les obligations
+  applicables à un fournisseur ou déployeur de système d'IA à haut risque.
+disclaimer: Ce fichier est une reformulation opérationnelle destinée à l'évaluation. Il ne reproduit pas
+  le texte du règlement. La qualification d'un système en haut risque relève d'une analyse juridique et
+  non de cette liste.
+controls:
+- id: AIA-5
+  title: Pratiques d'IA interdites
+  ref: AIA-5
+  theme: Art. 5 — Interdictions
+  objective: Aucun système d'IA pratiquant une manipulation préjudiciable, une exploitation de vulnérabilité,
+    une notation sociale généralisée ou une identification biométrique non ciblée n'est mis sur le marché
+    ou utilisé. L'organisation sait lesquels de ses usages tombent sous ces interdictions et une revue
+    bloque la mise en service.
+  weight: 5.0
+  evidence:
+  - Inventaire des cas d'usage IA avec qualification art. 5
+  - Procédure de blocage avant mise en service
+  - Trace de revue juridique de chaque cas d'usage
+  maps_to:
+  - A.5.8
+- id: AIA-6
+  title: Classification des systèmes à haut risque
+  ref: AIA-6
+  theme: Art. 6-7 — Classification
+  objective: Chaque système d'IA est qualifié au regard des annexes I et II, et sa qualification est documentée
+    avec sa justification. Un système qui satisfait une condition de l'annexe III est traité comme haut
+    risque jusqu'à preuve documentée du contraire.
+  weight: 4.0
+  evidence:
+  - Registre de classification avec justification par système
+  - Référentiel de décision annexe III
+  - Preuve de revue lors d'un changement de finalité
+  maps_to:
+  - A.5.9
+  - A.5.8
+- id: AIA-9
+  title: Système de gestion des risques
+  ref: AIA-9
+  theme: Art. 9 — Gestion des risques
+  objective: 'Un processus continu de gestion des risques est établi, documenté et maintenu pour toute
+    la durée de vie du système : identification des risques connus et raisonnablement prévisibles, mesures
+    d''atténuation, et acceptation explicite des risques résiduels par une personne nommée.'
+  weight: 5.0
+  evidence:
+  - Registre des risques IA avec mesures d'atténuation
+  - Preuve d'acceptation du risque résiduel par un responsable nommé
+  - Trace de revue à chaque évolution du modèle
+  maps_to:
+  - A.5.8
+  - A.8.8
+  - MA05-20-02
+- id: AIA-10
+  title: Gouvernance des données d'entraînement
+  ref: AIA-10
+  theme: Art. 10 — Données et gouvernance
+  objective: 'Les jeux de données d''entraînement, de validation et de test sont définis, documentés et
+    soumis à des contrôles de qualité : pertinence, représentativité, absence de biais préjudiciable,
+    et conformité aux règles de protection des données.'
+  weight: 4.5
+  evidence:
+  - Fiche descriptive de chaque jeu de données
+  - Rapport de contrôle de biais et de représentativité
+  - Preuve de base légale pour les données personnelles utilisées
+  maps_to:
+  - A.8.11
+  - MA09-08-06
+  - MA09-08-12
+- id: AIA-11
+  title: Documentation technique
+  ref: AIA-11
+  theme: Art. 11 — Documentation technique
+  objective: 'Une documentation technique est établie avant la mise sur le marché et tenue à jour : description
+    du système, usage prévu, architecture, données, métriques de performance, limites connues et mesures
+    de cybersécurité.'
+  weight: 3.5
+  evidence:
+  - Documentation technique versionnée par système
+  - Preuve de mise à jour après changement majeur
+  maps_to:
+  - A.5.37
+- id: AIA-12
+  title: Enregistrement automatique des événements
+  ref: AIA-12
+  theme: Art. 12 — Tenue de registres
+  objective: Le système enregistre automatiquement les événements utiles à la traçabilité de son fonctionnement,
+    avec une capacité d'identification des situations pouvant présenter un risque. Les journaux sont protégés
+    contre l'altération.
+  weight: 4.0
+  evidence:
+  - Configuration de journalisation du système IA
+  - Preuve d'intégrité des journaux et durée de conservation
+  maps_to:
+  - A.8.15
+  - MA05-20-06
+- id: AIA-13
+  title: Transparence et information des déployeurs
+  ref: AIA-13
+  theme: Art. 13 — Transparence
+  objective: Le système est accompagné d'une notice d'utilisation indiquant ses caractéristiques, ses
+    performances, ses limites et les mesures de supervision attendues, dans un langage compréhensible
+    par le déployeur.
+  weight: 3.5
+  evidence:
+  - Notice d'utilisation livrée avec le système
+  - Preuve de remise au déployeur
+  maps_to:
+  - A.5.37
+- id: AIA-14
+  title: Supervision humaine
+  ref: AIA-14
+  theme: Art. 14 — Supervision humaine
+  objective: 'Le système est conçu pour être effectivement supervisé par des personnes : capacité d''interrompre,
+    de corriger et de ne pas suivre une sortie. La supervision n''est pas une formalité documentaire mais
+    un contrôle opérationnel testé.'
+  weight: 5.0
+  evidence:
+  - Description des mécanismes d'arrêt et de reprise
+  - Preuve de test de la supervision humaine
+  - Désignation nominative des superviseurs formés
+  maps_to:
+  - A.5.4
+  - A.8.2
+- id: AIA-15
+  title: Exactitude, robustesse et cybersécurité
+  ref: AIA-15
+  theme: Art. 15 — Exactitude et robustesse
+  objective: Le système atteint des niveaux d'exactitude documentés et résiste aux erreurs, aux incohérences
+    et aux tentatives d'altération, y compris les attaques par empoisonnement de données ou par exemple
+    adversarial.
+  weight: 4.5
+  evidence:
+  - Métriques d'exactitude et de robustesse mesurées
+  - Résultats de tests adversariaux
+  - Analyse de risque de sécurité du modèle
+  maps_to:
+  - A.8.8
+  - A.8.25
+  - A.8.29
+- id: AIA-16
+  title: Système de management de la qualité
+  ref: AIA-16
+  theme: Art. 16-17 — SMQ
+  objective: 'Un système de management de la qualité couvre la conformité réglementaire : politique, responsabilités,
+    procédures de conception et de vérification, gestion des non-conformités et traçabilité documentaire.'
+  weight: 3.5
+  evidence:
+  - Manuel qualité couvrant les exigences art. 17
+  - Registre des non-conformités et actions correctives
+  maps_to:
+  - A.5.1
+  - A.5.36
+- id: AIA-26
+  title: Obligations du déployeur
+  ref: AIA-26
+  theme: Art. 26 — Déployeurs
+  objective: Lorsque l'organisation utilise un système d'IA à haut risque, elle applique les instructions
+    du fournisseur, surveille le fonctionnement, conserve les journaux et informe les personnes concernées
+    lorsque le système prend des décisions les affectant.
+  weight: 4.0
+  evidence:
+  - Preuve d'application de la notice fournisseur
+  - Registre de surveillance et conservation des journaux
+  - Information des personnes concernées
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+  applicability: conditional
+  condition: handles_personal_data
+  guidance: Ne s'applique qu'aux organisations qui déploient un système d'IA à haut risque.
+- id: AIA-27
+  title: Analyse d'impact sur les droits fondamentaux
+  ref: AIA-27
+  theme: Art. 27 — FRIA
+  objective: Avant la mise en service d'un système à haut risque dans certains domaines, une analyse d'impact
+    sur les droits fondamentaux est réalisée et documentée, puis notifiée à l'autorité de surveillance
+    du marché.
+  weight: 4.0
+  evidence:
+  - Analyse d'impact documentée
+  - Preuve de notification à l'autorité
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+  applicability: conditional
+  condition: handles_personal_data or is_public_entity
+  guidance: Requise pour les déployeurs de systèmes à haut risque dans les domaines de l'annexe III.
+granularity: article
+category: ai
+catalogue_type: curated
+region: eu
+jurisdiction: European Union (Regulation 2024/1689)

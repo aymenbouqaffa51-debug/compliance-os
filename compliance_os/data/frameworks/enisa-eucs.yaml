@@ -1,0 +1,19 @@
+id: enisa-eucs
+name: EU Cloud Services Scheme (EUCS) - candidate cybersecurity certification scheme
+version: '2024'
+locale: en
+authority: European Union Agency for Cybersecurity (ENISA)
+source_url: https://www.enisa.europa.eu/topics/certification/eu-cloud-services-scheme
+description: Candidate European cybersecurity certification scheme for cloud services, defining assurance
+  levels and sovereignty requirements. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: cloud
+region: eu
+catalogue_type: reference
+sector: cloud security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Union Agency for Cybersecurity (ENISA)

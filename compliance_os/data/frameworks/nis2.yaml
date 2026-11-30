@@ -1,0 +1,184 @@
+id: nis2
+name: NIS 2 — Directive (UE) 2022/2555
+version: 2022/2555
+locale: en
+authority: Union européenne — ENISA et autorités nationales
+source_url: https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng
+description: Obligations de gestion des risques de cybersécurité pour les entités essentielles et importantes,
+  telles que listées à l'article 21. La sélection couvre les dix domaines de mesures exigés, avec la gouvernance
+  et la notification d'incident.
+disclaimer: La transposition nationale détermine les entités effectivement concernées. Ce fichier reformule
+  les exigences de l'article 21 pour l'évaluation et ne reproduit pas le texte de la directive.
+controls:
+- id: NIS2-21-a
+  title: Analyse de risque et politique de sécurité
+  ref: NIS2-21-a
+  theme: Art. 21(2)(a) — Politiques
+  objective: Des politiques d'analyse de risque et de sécurité des systèmes d'information sont approuvées
+    par la direction, appliquées et revues, avec une méthode d'analyse de risque documentée et répétable.
+  weight: 4.5
+  evidence:
+  - Politique de sécurité approuvée
+  - Méthode d'analyse de risque documentée
+  - Rapport d'analyse de risque daté
+  maps_to:
+  - A.5.1
+  - A.5.8
+  - MA05-20-02
+- id: NIS2-21-b
+  title: Traitement des incidents de sécurité
+  ref: NIS2-21-b
+  theme: Art. 21(2)(b) — Incidents
+  objective: Les incidents sont détectés, traités et documentés selon une procédure définie, avec des
+    rôles attribués et une capacité de réponse hors heures ouvrées.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents avec astreinte
+  - Registre d'incidents
+  - Preuve d'exercice de simulation
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - MA05-20-07
+- id: NIS2-21-c
+  title: Continuité d'activité et reprise après sinistre
+  ref: NIS2-21-c
+  theme: Art. 21(2)(c) — Continuité
+  objective: La continuité des services est assurée par des sauvegardes, une redondance et un plan de
+    reprise testé, avec des objectifs de temps et de perte de données définis.
+  weight: 4.5
+  evidence:
+  - Plan de continuité et de reprise
+  - Preuve de test de restauration
+  - Objectifs RTO/RPO documentés
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+- id: NIS2-21-d
+  title: Sécurité de la chaîne d'approvisionnement
+  ref: NIS2-21-d
+  theme: Art. 21(2)(d) — Chaîne d'approvisionnement
+  objective: Les risques liés aux fournisseurs et prestataires directs sont évalués et gérés, avec des
+    exigences de sécurité contractuelles et une surveillance de la qualité de service.
+  weight: 4.0
+  evidence:
+  - Évaluation de risque fournisseur
+  - Clauses de sécurité contractuelles
+  - Registre fournisseurs avec criticité
+  maps_to:
+  - A.5.19
+  - A.5.21
+  - A.5.22
+  - MA05-20-09
+- id: NIS2-21-e
+  title: Acquisition, développement et maintenance
+  ref: NIS2-21-e
+  theme: Art. 21(2)(e) — Développement
+  objective: La sécurité est intégrée dans l'acquisition, le développement et la maintenance des systèmes,
+    avec des exigences de sécurité et une gestion des vulnérabilités traitée dans des délais définis.
+  weight: 4.0
+  evidence:
+  - Exigences de sécurité dans les projets
+  - Registre des vulnérabilités avec délais de correction
+  - Procédure de gestion des correctifs
+  maps_to:
+  - A.8.8
+  - A.8.25
+  - MA05-20-05
+- id: NIS2-21-f
+  title: Évaluation de l'efficacité des mesures
+  ref: NIS2-21-f
+  theme: Art. 21(2)(f) — Évaluation
+  objective: L'efficacité des mesures de gestion des risques est évaluée périodiquement, par des tests,
+    des revues ou des évaluations indépendantes, et les résultats alimentent un plan d'action.
+  weight: 3.5
+  evidence:
+  - Rapport d'évaluation des mesures
+  - Plan d'action issu de l'évaluation
+  - Preuve de suivi des actions
+  maps_to:
+  - A.5.35
+  - A.5.36
+- id: NIS2-21-g
+  title: Cybersécurité et hygiène de base
+  ref: NIS2-21-g
+  theme: Art. 21(2)(g) — Hygiène
+  objective: 'Des pratiques d''hygiène de base sont appliquées : formation, gestion des identifiants,
+    journalisation, durcissement des configurations et contrôle des logiciels autorisés.'
+  weight: 3.5
+  evidence:
+  - Programme de formation
+  - Configuration de référence durcie
+  - Inventaire des logiciels autorisés
+  maps_to:
+  - A.6.3
+  - A.8.9
+  - A.8.19
+- id: NIS2-21-h
+  title: Cryptographie et chiffrement
+  ref: NIS2-21-h
+  theme: Art. 21(2)(h) — Cryptographie
+  objective: 'Une politique d''usage de la cryptographie est définie et appliquée : algorithmes et longueurs
+    de clés approuvés, chiffrement en transit et au repos, gestion du cycle de vie des clés.'
+  weight: 4.0
+  evidence:
+  - Politique cryptographique
+  - Inventaire des algorithmes et clés
+  - Procédure de rotation et de révocation
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: NIS2-21-i
+  title: Sécurité des ressources humaines et contrôle d'accès
+  ref: NIS2-21-i
+  theme: Art. 21(2)(i) — Personnel et accès
+  objective: 'Les politiques de sécurité des ressources humaines et de contrôle d''accès sont appliquées
+    : vérification avant embauche, formation, moindre privilège, comptes nominatifs et revue des habilitations.'
+  weight: 4.0
+  evidence:
+  - Politique RH de sécurité
+  - Preuve de moindre privilège
+  - Revue périodique des habilitations
+  maps_to:
+  - A.6.1
+  - A.6.3
+  - A.8.2
+  - MA05-20-11
+- id: NIS2-21-j
+  title: Authentification multifacteur et communications sécurisées
+  ref: NIS2-21-j
+  theme: Art. 21(2)(j) — MFA
+  objective: L'authentification multifacteur est exigée pour les accès distants et les comptes privilégiés,
+    et les communications vocales, vidéo et textuelles sensibles sont chiffrées.
+  weight: 4.5
+  evidence:
+  - Configuration MFA sur les accès distants et admin
+  - Preuve de chiffrement des communications sensibles
+  maps_to:
+  - A.8.5
+  - A.5.14
+  - MA05-20-11
+- id: NIS2-23
+  title: Notification d'incident significatif
+  ref: NIS2-23
+  theme: Art. 23 — Notification
+  objective: Un incident significatif est notifié à l'autorité compétente ou au CSIRT dans les délais
+    réglementaires, avec une alerte précoce, une notification détaillée et un rapport final.
+  weight: 5.0
+  evidence:
+  - Procédure de notification avec jalons horaires
+  - Modèles d'alerte, de notification et de rapport
+  - Registre des notifications effectuées
+  maps_to:
+  - A.5.5
+  - A.5.26
+  - MA05-20-07
+granularity: article
+category: security
+coverage_note: Article 21(2) énumère dix domaines de mesures ; cette sélection couvre les dix domaines
+  plus la notification d'incident art. 23.
+catalogue_type: curated
+region: eu
+jurisdiction: European Union (Directive 2022/2555)

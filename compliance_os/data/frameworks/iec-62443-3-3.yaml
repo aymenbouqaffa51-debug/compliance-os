@@ -1,0 +1,141 @@
+id: iec-62443-3-3
+name: IEC 62443-3-3 - System security requirements and security levels (foundational requirement selection)
+version: '2013'
+locale: en
+authority: International Electrotechnical Commission
+source_url: https://webstore.iec.ch/en/publication/34421
+description: Foundational-requirement selection from IEC 62443-3-3, covering the seven requirement groups
+  that organise system security requirements for industrial automation and control systems, up to security
+  level 2.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: IEC33-FR1
+  title: Identification and authentication control
+  ref: SR 1.x
+  theme: FR 1 - Identification and Authentication Control
+  objective: Every human, process and device that can act on the control system is identified and authenticated
+    before it is allowed to act, including at the engineering workstation.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.5
+  evidence:
+  - Identity inventory covering users, software processes and devices
+  - Authentication configuration per interface
+  - Evidence of how shared or default accounts were removed
+  maps_to:
+  - A.5.16
+  - A.8.5
+  - MA05-20-11
+- id: IEC33-FR2
+  title: Use control
+  ref: SR 2.x
+  theme: FR 2 - Use Control
+  objective: Authorisation to act is granted by role and enforced where the action happens, with the ability
+    to change a running process limited to the roles that need it.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.5
+  evidence:
+  - Role and authorisation matrix per control system function
+  - Configuration showing the enforcement point
+  - Record of a role change and its effective date
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+- id: IEC33-FR3
+  title: System integrity
+  ref: SR 3.x
+  theme: FR 3 - System Integrity
+  objective: The integrity of the control system and its communications is protected and the protection
+    is verifiable, so tampering with code, configuration or messages is detected.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.5
+  evidence:
+  - Integrity mechanism in use for code, configuration and protocols
+  - Verification step performed on a schedule
+  - Record of a detected integrity failure and the response
+  maps_to:
+  - A.8.7
+  - A.8.9
+  - A.8.15
+- id: IEC33-FR4
+  title: Data confidentiality
+  ref: SR 4.x
+  theme: FR 4 - Data Confidentiality
+  objective: Data whose disclosure would affect the process is protected in storage and in transit, with
+    the protection chosen for the operational constraint rather than copied from IT.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.0
+  evidence:
+  - Data inventory showing which data is confidentiality-relevant
+  - Protection applied in storage and transit
+  - Note on any constraint that prevented stronger protection
+  maps_to:
+  - A.8.24
+  - A.8.12
+  - A.5.12
+- id: IEC33-FR5
+  title: Restricted data flow
+  ref: SR 5.x
+  theme: FR 5 - Restricted Data Flow
+  objective: The control system network is divided into zones and conduits, and traffic between them is
+    limited to what the process needs rather than left open.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 5.0
+  evidence:
+  - Zone and conduit diagram with the assets in each zone
+  - Rule set or firewall export for the conduit boundaries
+  - Evidence the rule set was reviewed against the diagram
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - MA05-20-12
+- id: IEC33-FR6
+  title: Timely response to events
+  ref: SR 6.x
+  theme: FR 6 - Timely Response to Events
+  objective: Security events in the control system are captured with reliable time and reach someone who
+    can act in time to affect the process.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.5
+  evidence:
+  - Event sources and the log destination
+  - Time source and synchronisation for each device
+  - Response time recorded for a recent event
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - A.8.17
+- id: IEC33-FR7
+  title: Resource availability
+  ref: SR 7.x
+  theme: FR 7 - Resource Availability
+  objective: The control system is designed and operated to remain available under load or partial failure,
+    and a denial-of-service condition has a defined response.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.5
+  evidence:
+  - Availability design showing redundancy or degradation behaviour
+  - Load or failover test result
+  - Response procedure for a denial-of-service condition
+  maps_to:
+  - A.8.6
+  - A.8.14
+  - A.5.29
+category: industrial
+region: global
+catalogue_type: curated
+sector: industrial
+granularity: foundational requirement (7 of the 7 FR groups; requirements up to SL 2)
+coverage_note: IEC 62443-3-3 defines seven foundational requirements broken into system requirements with
+  security levels 1-4. This selection keeps one control per foundational requirement and states the security
+  level addressed; it is not a certification of any zone or conduit.
+jurisdiction: IEC (international standard)

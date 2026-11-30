@@ -22,11 +22,18 @@ import csv
 import io
 import os
 import re
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from compliance_os import registry, scoring
-from compliance_os.models import Assessment, Client, Framework, STATE_GAP, STATE_IMPLEMENTED, STATE_NOT_ASSESSED, STATE_PARTIAL
+from compliance_os import export_safety, registry
+from compliance_os.models import (
+    STATE_GAP,
+    STATE_IMPLEMENTED,
+    STATE_NOT_ASSESSED,
+    STATE_PARTIAL,
+    Assessment,
+    Client,
+)
 
 # ---------------------------------------------------------------- confidence
 HIGH = "high"
@@ -138,15 +145,21 @@ def parse_csv(path_or_text: str, is_text: bool = False) -> List[Question]:
 
     if qcol is None:
         # Fall back: the widest text column.
-        widths = [(len(" ".join(r)), i) for i, r in enumerate(zip(*rows[header_idx + 1:]))] if len(rows) > header_idx + 1 else []
+        widths = [(len(" ".join(r)), i) for i, r in enumerate(zip(*rows[header_idx + 1:], strict=False))] if len(rows) > header_idx + 1 else []
         qcol = max(widths)[1] if widths else 0
 
     out: List[Question] = []
     for n, r in enumerate(rows[header_idx + 1:], start=header_idx + 2):
         if not r or all(not c.strip() for c in r):
             continue
-        def cell(i):
-            return r[i].strip() if i is not None and i < len(r) else ""
+        def cell(i, _row=r):
+            # `_row=r` BINDS the current row into the closure. Without it the function
+            # reads the loop variable `r` at CALL time, so any use after the loop advances
+            # would silently read the wrong row. It is currently called immediately, which
+            # is why no test caught it -- but the pattern is one refactor away from
+            # returning another question's answer, and this is exactly the class of bug
+            # that survives a green test suite.
+            return _row[i].strip() if i is not None and i < len(_row) else ""
         text = cell(qcol)
         if not text or len(text) < 3:
             continue
@@ -220,7 +233,7 @@ class ControlDoc:
 def build_index(framework_ids: Optional[List[str]] = None) -> List[ControlDoc]:
     """Build the searchable control corpus once per run."""
     docs: List[ControlDoc] = []
-    for fid in (framework_ids or registry.framework_ids()):
+    for fid in (framework_ids or registry.healthy_framework_ids()):
         try:
             fw = registry.load_framework(fid)
         except Exception:
@@ -271,19 +284,60 @@ def match_question(q: Question, docs: List[ControlDoc], top_k: int = 3) -> List[
 
     scored: List[Tuple[ControlDoc, float]] = []
     for d in docs:
+        boost = _reference_boost(q, d)
         overlap = qtok & d.tokens
+
         if not overlap:
-            boost = _reference_boost(q, d)
-            if boost > 0:
+            # No shared vocabulary at all. The ONLY reason to keep this control
+            # is an explicit reference from the buyer -- and when that exists it
+            # must still receive the same reference floor as the overlap path.
+            #
+            # This was the real bug: the referenced control (e.g. A.5.15 for a
+            # need-to-know question) shares no tokens with the question, so it
+            # took this early branch and got a raw boost of 1.0, while unrelated
+            # PCI-DSS controls matching the words scored ~5.1 and won. An
+            # explicit reference is an instruction, so it gets the floor here
+            # too.
+            if boost >= 1.0:
+                scored.append((d, 1000.0))
+            elif boost > 0:
                 scored.append((d, boost))
             continue
+
         idf = sum(math.log(1.0 + n / (1.0 + df.get(t, 0))) for t in overlap)
         # Normalise by question length so long questions don't win by volume
         base = idf / (1.0 + math.log(1.0 + len(qtok)))
-        boost = _reference_boost(q, d)
-        scored.append((d, base + boost * 2.0))
+
+        # An EXPLICIT reference from the buyer is an instruction, not a hint.
+        #
+        # The bug this fixes: when only ISO 27001 and SOC 2 shipped, a token
+        # score plus a small boost was enough for the referenced control to win.
+        # Adding NIST CSF and OWASP ASVS changed the IDF distribution -- more
+        # documents, more distinct tokens, so generic lexical matches could
+        # outrank the control the buyer literally named. A row labelled "A.5.15"
+        # came back matched to CSF2-GV-OC-01, which is simply wrong: the buyer
+        # told us which control they mean.
+        #
+        # So an exact reference match gets an unconditional rank floor above any
+        # pure lexical score. It is still only a *suggestion* in the draft
+        # answer -- the reviewer sees the match and the flag -- but the match
+        # itself must follow the reference.
+        if boost >= 1.0:
+            scored.append((d, 1000.0 + base))
+        elif boost > 0:
+            scored.append((d, base + boost * 2.0))
+        else:
+            scored.append((d, base))
 
     scored.sort(key=lambda x: -x[1])
+
+    # If any control matched the buyer's reference exactly, do not let weaker
+    # lexical neighbours fill the remaining slots ahead of it.
+    exact = [(doc, sc) for doc, sc in scored if sc >= 1000.0]
+    if exact:
+        rest = [(doc, sc) for doc, sc in scored if sc < 1000.0]
+        return (exact + rest)[:top_k]
+
     return scored[:top_k]
 
 
@@ -411,7 +465,7 @@ def answer_questionnaire(
     client = ws.load_client(client_slug)
     docs = build_index(framework_ids)
     assessments: Dict[str, Assessment] = {}
-    for fid in (framework_ids or ws.list_assessments(client_slug) or registry.framework_ids()):
+    for fid in (framework_ids or ws.list_assessments(client_slug) or registry.healthy_framework_ids()):
         assessments[fid] = ws.load_assessment(client_slug, fid)
 
     result = QuestionnaireResult(
@@ -455,16 +509,27 @@ def answer_questionnaire(
 
 
 # -------------------------------------------------------------------- output
-def to_csv_rows(result: QuestionnaireResult) -> List[List[str]]:
-    out = [["row", "question", "reference", "matched_controls", "frameworks",
-            "state", "confidence", "review_flag", "review_reason", "draft_answer", "evidence"]]
+def to_csv_rows(result: QuestionnaireResult) -> List[List[Any]]:
+    """The rows of the response pack, already safe for a spreadsheet consumer.
+
+    A questionnaire row is *buyer-supplied text*: the question and the reference
+    both come from an uploaded file, and the draft answer quotes client data.
+    Any of them may begin with ``=``, and an unescaped ``=cmd|...`` executes when
+    the buyer opens the CSV. Cells are therefore neutralised here -- at row-build
+    time -- so both consumers (``write_csv`` for the CLI, the HTTP export
+    endpoint) inherit the protection instead of each remembering to add it.
+    The transformation is idempotent, so a writer that sanitises again is safe.
+    """
+    out: List[List[Any]] = [["row", "question", "reference", "matched_controls",
+                             "frameworks", "state", "confidence", "review_flag",
+                             "review_reason", "draft_answer", "evidence"]]
     for a in result.answers:
-        out.append([
+        out.append(export_safety.sanitize_row([
             str(a.row), a.question, a.reference,
             ",".join(a.matched_controls), ",".join(a.frameworks),
             a.state, a.confidence, a.review_flag, a.review_reason,
             a.draft, "; ".join(a.evidence_refs),
-        ])
+        ]))
     return out
 
 

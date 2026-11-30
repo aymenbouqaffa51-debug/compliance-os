@@ -1,0 +1,19 @@
+id: nist-800-190
+name: NIST SP 800-190 - Application Container Security Guide
+version: '1'
+locale: en
+authority: NIST - National Institute of Standards and Technology
+source_url: https://csrc.nist.gov/pubs/sp/800/190/final
+description: Guidance on the security concerns of application containers and the countermeasures recommended
+  across image, registry, orchestrator, host and runtime layers. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: cloud
+region: us
+catalogue_type: reference
+sector: cloud security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: NIST - National Institute of Standards and Technology

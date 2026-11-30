@@ -1,0 +1,145 @@
+id: cri-profile
+name: CRI Profile — Financial Services Cyber Risk
+version: 2.0 (legacy summary)
+locale: en
+authority: Cyber Risk Institute
+source_url: https://cyberriskinstitute.org/cri-profile-overview/
+description: Profil de cyber-risque du secteur financier, organisé en quatre niveaux d'application croissante,
+  aligné sur NIST CSF et les exigences prudentielles sectorielles. Conçu pour être déclaré par une entité
+  financière à ses autorités. The current CRI Profile is v2.2; see the separate reference entry for the
+  current release.
+disclaimer: Référentiel sectoriel. Ce fichier reformule les domaines du profil pour la préparation ; le
+  niveau d'application retenu relève de l'entité et de son régulateur. This curated summary is version-bound
+  to the earlier v2.0 profile and must not be used to claim v2.2 coverage.
+controls:
+- id: CRI-GOV
+  title: Gouvernance et gestion du risque
+  ref: CRI-GOV
+  theme: Governance
+  objective: La gouvernance du cyber-risque est définie avec des responsabilités explicites, une tolérance
+    au risque approuvée et une intégration dans le dispositif global de gestion des risques de l'entreprise.
+  weight: 4.5
+  evidence:
+  - Tolérance au risque approuvée
+  - Définition des responsabilités
+  - Preuve d'intégration au registre des risques
+  maps_to:
+  - A.5.1
+  - A.5.4
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-ID
+  title: Identification des actifs et des dépendances
+  ref: CRI-ID
+  theme: Identification
+  objective: Les actifs critiques, les flux de données et les dépendances internes et externes sont identifiés
+    et cartographiés, avec une mise à jour lors de tout changement significatif.
+  weight: 4.0
+  evidence:
+  - Cartographie des actifs critiques
+  - Cartographie des dépendances tierces
+  - Procédure de mise à jour
+  maps_to:
+  - A.5.9
+  - MA05-20-03
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-PR
+  title: Protection et contrôles préventifs
+  ref: CRI-PR
+  theme: Protection
+  objective: 'Les contrôles préventifs protègent les actifs critiques : accès, chiffrement, durcissement,
+    séparation des environnements et gestion des vulnérabilités.'
+  weight: 4.5
+  evidence:
+  - Configuration durcie de référence
+  - Preuve de chiffrement
+  - Délais de correction des vulnérabilités
+  maps_to:
+  - A.8.8
+  - A.8.9
+  - A.8.24
+  - MA05-20-02
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-DET
+  title: Détection et surveillance continue
+  ref: CRI-DET
+  theme: Detection
+  objective: Une capacité de détection continue identifie les activités anormales et les indicateurs de
+    compromission, avec une corrélation entre sources et des seuils d'alerte revus.
+  weight: 4.5
+  evidence:
+  - Sources de détection corrélées
+  - Seuils d'alerte définis
+  - Preuve de revue des détections
+  maps_to:
+  - A.8.16
+  - A.8.15
+  - MA05-20-06
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-RES
+  title: Réponse et rétablissement
+  ref: CRI-RES
+  theme: Response & Recovery
+  objective: La réponse aux incidents et le rétablissement sont planifiés et exercés, avec des scénarios
+    couvrant les actifs critiques et une communication de crise préparée.
+  weight: 4.5
+  evidence:
+  - Plan de réponse et de rétablissement
+  - Preuve d'exercice par scénario
+  - Plan de communication de crise
+  maps_to:
+  - A.5.29
+  - A.5.26
+  - MA05-20-08
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-TPRM
+  title: Gestion du risque des tiers
+  ref: CRI-TPRM
+  theme: Third-Party Risk
+  objective: 'Le risque des tiers est géré sur tout le cycle de vie : due diligence, clauses contractuelles,
+    surveillance continue et plan de sortie.'
+  weight: 4.0
+  evidence:
+  - Inventaire des tiers avec criticité
+  - Clauses contractuelles de sécurité
+  - Plans de sortie documentés
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+- id: CRI-SUP
+  title: Surveillance réglementaire et déclaration
+  ref: CRI-SUP
+  theme: Supervision
+  objective: Les exigences réglementaires sectorielles sont suivies et les déclarations obligatoires sont
+    produites dans les délais, avec une traçabilité des informations transmises.
+  weight: 4.0
+  evidence:
+  - Registre des obligations réglementaires
+  - Preuve de déclarations déposées
+  - Traçabilité des informations transmises
+  maps_to:
+  - A.5.31
+  - A.5.5
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres declarant au regulateur.
+granularity: domain
+category: financial
+coverage_note: Domaines du profil. Les quatre niveaux d'application (tiers) ne sont pas individualisés
+  ; chaque contrôle est évalué au niveau retenu par l'entité.
+catalogue_type: curated
+region: global
+jurisdiction: Cyber Risk Institute (Financial Services Profile)

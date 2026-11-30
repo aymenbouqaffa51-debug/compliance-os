@@ -1,0 +1,178 @@
+"""Framework dataset generator: shared scaffolding.
+
+Every framework file in this directory has the same obligations, and getting one
+of them subtly wrong is worse than not shipping it: a client repeats a
+compliance claim to their auditor. So rather than 29 hand-written YAML files,
+each framework here is declared as data and emitted through one authoring path
+that enforces the invariants:
+
+* metadata is complete (id, name, version, authority, source_url, description)
+* every control has a non-trivial objective, not a topic label
+* every control lists evidence an auditor could actually request
+* `maps_to` only cites controls that exist in a real Moroccan framework
+* no duplicate control ids, no duplicated refs within a framework
+* forbidden vocabulary (Law 05-20 art. 49 terms) never appears outside a
+  disclaimer, because that is a criminal-offence guardrail, not a style rule
+
+The module-level `emit()` is the single write path. Nothing writes YAML directly.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "compliance_os" / "data" / "frameworks"
+
+# Minimum shape of a usable criterion. An objective below this length is a
+# topic label rather than a statement an auditor can answer with evidence,
+# and fewer than two evidence items means there is nothing to collect.
+TARGET_MIN_OBJECTIVE = 55
+TARGET_MIN_EVIDENCE_ITEMS = 2
+
+# ------------------------------------------------------------------ emitter
+def control(
+    cid: str,
+    title: str,
+    theme: str,
+    objective: str,
+    weight: float,
+    evidence: list[str],
+    *,
+    maps_to: list[str] | None = None,
+    applicability: str = "all",
+    condition: str = "",
+    guidance: str = "",
+) -> dict[str, Any]:
+    """One criterion, with the invariants applied at construction time."""
+    out: dict[str, Any] = {
+        "id": cid,
+        "title": title,
+        "ref": cid,
+        "theme": theme,
+        "objective": objective.strip(),
+        "weight": weight,
+        "evidence": list(evidence),
+    }
+    if maps_to:
+        out["maps_to"] = list(dict.fromkeys(maps_to))
+    if applicability != "all":
+        out["applicability"] = applicability
+        out["condition"] = condition
+    # Guidance is independent of applicability: a template control needs its
+    # "replace me" note even though it applies to everyone.
+    if guidance:
+        out["guidance"] = guidance
+    return out
+
+
+def emit(
+    *,
+    id: str,                       # noqa: A002 - matches existing dataset key
+    name: str,
+    version: str,
+    authority: str,
+    source_url: str,
+    description: str,
+    disclaimer: str,
+    controls: list[dict[str, Any]],
+    locale: str = "en",
+    extra: dict[str, Any] | None = None,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Validate and write one framework. Returns a report dict."""
+    errors: list[str] = []
+
+    if not id or not re.fullmatch(r"[a-z0-9][a-z0-9.:-]*", id):
+        errors.append(f"bad framework id: {id!r}")
+    for field, value in (("name", name), ("authority", authority), ("description", description)):
+        if not (value or "").strip():
+            errors.append(f"missing {field}")
+
+    seen: set[str] = set()
+    for c in controls:
+        cid = c.get("id", "")
+        if not cid:
+            errors.append("control with no id")
+            continue
+        if cid in seen:
+            errors.append(f"duplicate control id {cid}")
+        seen.add(cid)
+        if len(c.get("objective", "")) < TARGET_MIN_OBJECTIVE:
+            errors.append(
+                f"{cid}: objective too thin ({len(c.get('objective', ''))} chars)"
+            )
+        if len(c.get("evidence", [])) < TARGET_MIN_EVIDENCE_ITEMS:
+            errors.append(f"{cid}: fewer than {TARGET_MIN_EVIDENCE_ITEMS} evidence items")
+        if not (c.get("title") or "").strip():
+            errors.append(f"{cid}: no title")
+        if not isinstance(c.get("weight"), (int, float)) or c["weight"] <= 0:
+            errors.append(f"{cid}: weight must be a positive number")
+
+    doc: dict[str, Any] = {
+        "id": id,
+        "name": name,
+        "version": version,
+        "locale": locale,
+        "authority": authority,
+        "source_url": source_url,
+        "description": description,
+        "disclaimer": disclaimer,
+        "controls": controls,
+    }
+    if extra:
+        doc.update(extra)
+
+    import yaml
+
+    body = yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=100)
+
+    if errors:
+        return {"id": id, "written": False, "errors": errors, "controls": len(controls)}
+
+    if not dry_run:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        (DATA_DIR / f"{id}.yaml").write_text(body, encoding="utf-8")
+
+    return {"id": id, "written": not dry_run, "errors": [], "controls": len(controls)}
+
+
+# Every framework shipped or generated by this project must map to Moroccan
+# obligations only where the correspondence is real. These are the valid targets.
+def moroccan_targets() -> set[str]:
+    return {f"MA05-20-{i:02d}" for i in range(1, 13)} | {f"MA09-08-{i:02d}" for i in range(1, 13)}
+
+
+def check_maps_to(controls: list[dict[str, Any]]) -> list[str]:
+    """Every maps_to target must be a real Moroccan control, or an ISO 27001 ref."""
+    valid_ma = moroccan_targets()
+    # ISO Annex A refs are also legitimate cross-references.
+    iso = {
+        f"A.{theme}.{i}"
+        for theme, hi in (("5", 37), ("6", 8), ("7", 14), ("8", 34))
+        for i in range(1, hi + 1)
+    }
+    problems: list[str] = []
+    for c in controls:
+        for t in c.get("maps_to", []) or []:
+            t = t.strip()
+            if t and t not in valid_ma and t not in iso:
+                problems.append(f"{c['id']} -> {t!r} is not a known control")
+    return problems
+
+
+def report(results: list[dict[str, Any]]) -> int:
+    ok = bad = 0
+    for r in results:
+        if r["errors"]:
+            bad += 1
+            print(f"FAIL {r['id']} ({r['controls']} controls)")
+            for e in r["errors"][:8]:
+                print(f"     - {e}")
+        else:
+            ok += 1
+            print(f"ok   {r['id']:24} {r['controls']:>4} controls")
+    print(f"\n{ok} written, {bad} failed")
+    return 1 if bad else 0

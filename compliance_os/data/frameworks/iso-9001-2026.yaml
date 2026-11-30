@@ -1,0 +1,17 @@
+id: iso-9001-2026
+name: ISO 9001:2026 — Quality management systems
+version: '2026'
+authority: International Organization for Standardization (ISO)
+category: other
+region: global
+sector: quality management
+source_url: https://www.iso.org/standard/9001
+description: Published sixth edition of ISO 9001 for quality management systems. Replaces ISO 9001:2015.
+disclaimer: Reference-only in this release. No ISO 9001:2026 control set or readiness scoring is included.
+  Confirm applicable transition dates with the accredited certification body.
+coverage_note: Current published edition; reference metadata only until a validated control set is shipped.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: International Organization for Standardization (ISO)

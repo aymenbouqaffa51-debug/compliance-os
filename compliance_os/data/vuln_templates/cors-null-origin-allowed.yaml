@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: cors-null-origin-allowed
+info:
+  name: CORS allows the null origin
+  severity: medium
+  category: configuration
+  description: 'The response accepts ''null'' as an allowed origin. A sandboxed iframe or a file://
+    page sends Origin: null, so an attacker can host the reading page under an opaque origin.'
+  tags:
+  - cors
+  - browser
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: header
+    name: access-control-allow-origin
+    value: 'null'
+  headers:
+    Origin: 'null'
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Remove 'null' from the allow list unless a file:// or sandboxed client genuinely requires
+  it, and never combine it with credentials.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

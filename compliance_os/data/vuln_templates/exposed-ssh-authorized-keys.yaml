@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-ssh-authorized-keys
+info:
+  name: Exposed SSH authorized_keys
+  severity: medium
+  category: exposure
+  description: An authorized_keys file is downloadable. It discloses which public keys can log in,
+    including the key comments that frequently name people, hosts or CI systems.
+  tags:
+  - exposure
+  - ssh
+http:
+- method: GET
+  path: /.ssh/authorized_keys
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^(ssh-rsa|ssh-ed25519|ecdsa-sha2-nistp256)\s+AAAA
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Remove ~/.ssh from the served tree and restrict the web root to published assets.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

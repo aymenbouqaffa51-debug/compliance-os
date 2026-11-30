@@ -1,0 +1,18 @@
+id: cri-profile-2-2
+name: Cyber Risk Institute Profile v2.2
+version: '2.2'
+authority: Cyber Risk Institute
+category: financial
+region: global
+sector: financial services
+source_url: https://cyberriskinstitute.org/cri-profile-overview/
+description: Current CRI Profile v2.2 aligned to NIST CSF 2.0 with regulatory and industry mappings for
+  financial services.
+disclaimer: Reference-only in this release. The older curated v2.0 summary does not establish coverage
+  of Profile v2.2.
+coverage_note: Current v2.2 release; no current-version control set or readiness scoring is included.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: Cyber Risk Institute

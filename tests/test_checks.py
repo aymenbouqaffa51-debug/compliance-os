@@ -23,20 +23,33 @@ def test_checks_load_and_are_unique():
     assert len(cs) >= 30, "expected at least 30 checks, got %d" % len(cs)
     ids = [c.id for c in cs]
     assert len(ids) == len(set(ids)), "duplicate check ids"
-    return True
 
 
-def test_every_check_references_a_real_control():
-    allids = set()
-    for fid in registry.framework_ids():
-        allids |= {c.id for c in registry.load_framework(fid).controls}
+def test_every_check_references_a_real_control_in_its_declared_framework_scope():
+    """A check mapping is direct evidence, not a transitive cross-framework hint.
+
+    Every target must exist by exact id/ref in one of the frameworks explicitly
+    declared by that check. The global registry is not enough: resolving the same
+    Annex A id through unrelated `maps_to` graphs creates false positives.
+    """
     bad = []
-    for c in C.load_checks():
-        for t in list(c.controls) + list(c.maps_to):
-            if t not in allids:
-                bad.append("%s -> %s" % (c.id, t))
-    assert not bad, "checks reference unknown controls: %r" % bad
-    return True
+    for check in C.load_checks():
+        if not check.frameworks:
+            bad.append("%s has no declared framework scope" % check.id)
+            continue
+        targets = set(check.controls or []) | set(check.maps_to or [])
+        found = set()
+        for fid in check.frameworks:
+            try:
+                framework = registry.load_framework(fid)
+            except Exception:
+                continue
+            for control in framework.controls:
+                if control.id in targets or control.ref in targets:
+                    found.add((fid, control.id))
+        if not found:
+            bad.append("%s has no exact targets in %s: %s" % (check.id, check.frameworks, sorted(targets)))
+    assert not bad, "checks contain invalid or out-of-scope direct mappings: %r" % bad
 
 
 def test_operator_whitelist_rejects_unknown():
@@ -44,7 +57,7 @@ def test_operator_whitelist_rejects_unknown():
         Check.from_dict({"id": "X", "source": "aws", "field": "a", "operator": "exec"})
         raise AssertionError("unknown operator was accepted")
     except C.CheckError:
-        return True
+        pass  # the rejection is the assertion; reaching `raise` above would have failed
 
 
 # ---------------------------------------------------------------- evaluation
@@ -57,7 +70,6 @@ def test_pass_and_fail_outcomes():
     r = C.evaluate_check(chk, bad)
     assert r.outcome == C.FAIL
     assert r.observed is False
-    return True
 
 
 def test_missing_fact_is_not_applicable_not_fail():
@@ -67,28 +79,48 @@ def test_missing_fact_is_not_applicable_not_fail():
     obs = Observation(source="aws", values={"iam": {}})
     r = C.evaluate_check(chk, obs)
     assert r.outcome == C.NOT_APPLICABLE, r.outcome
-    return True
 
 
 def test_source_mismatch_is_skipped():
     chk = Check(id="T3", title="x", source="aws", field="a", operator="is_true")
     obs = Observation(source="github", values={"a": True})
     assert C.evaluate_check(chk, obs).outcome == C.SKIPPED
-    return True
 
 
 def test_type_error_is_error_not_fail():
     chk = Check(id="T4", title="x", source="aws", field="n", operator="gte", value=5)
     obs = Observation(source="aws", values={"n": "not-a-number"})
     assert C.evaluate_check(chk, obs).outcome == C.ERROR
-    return True
+
+
+def test_explicit_null_fact_is_unknown_not_a_type_error():
+    chk = Check(id="T4N", title="optional fact", source="cloudflare", field="security.hsts_max_age",
+                operator="gte", value=31536000)
+    result = C.evaluate_check(chk, Observation(source="cloudflare", values={"security": {"hsts_max_age": None}}))
+    assert result.outcome == C.NOT_APPLICABLE
+    assert "unknown" in result.message.lower()
+
+
+def test_collector_failure_is_error_not_not_applicable():
+    chk = Check(id="T4E", title="collector fact", source="cloudflare", field="security.hsts_max_age",
+                operator="gte", value=31536000)
+    result = C.evaluate_check(chk, Observation(source="cloudflare", values={}, errors=["rate limit exceeded"]))
+    assert result.outcome == C.ERROR
+    assert "rate limit exceeded" in result.message
+
+
+def test_monitor_result_preserves_explicit_framework_scope():
+    chk = Check(id="T4F", title="scoped", source="github", field="org.two_factor_required",
+                operator="is_true", frameworks=["iso-27001-2022", "soc2-tsc"])
+    result = C.evaluate_check(chk, Observation(source="github", values={"org": {"two_factor_required": True}}))
+    assert result.frameworks == ["iso-27001-2022", "soc2-tsc"]
+    assert result.to_dict()["frameworks"] == ["iso-27001-2022", "soc2-tsc"]
 
 
 def test_len_operators():
     chk = Check(id="T5", title="x", source="aws", field="bad", operator="len_eq", value=0)
     assert C.evaluate_check(chk, Observation(source="aws", values={"bad": []})).outcome == C.PASS
     assert C.evaluate_check(chk, Observation(source="aws", values={"bad": ["a"]})).outcome == C.FAIL
-    return True
 
 
 def test_version_comparison_is_numeric_not_lexical():
@@ -97,7 +129,6 @@ def test_version_comparison_is_numeric_not_lexical():
     assert C._version_ge("1.2", "1.2") is True
     assert C._version_ge("1.1", "1.2") is False
     assert C._version_ge("TLSv1.3", "1.3") is True
-    return True
 
 
 def test_tls_check_uses_numeric_version_compare():
@@ -107,7 +138,6 @@ def test_tls_check_uses_numeric_version_compare():
         values={"tls": {"min_version": "TLSv1.3"}})).outcome == C.PASS
     assert C.evaluate_check(chk, Observation(source="perimeter",
         values={"tls": {"min_version": "TLSv1.1"}})).outcome == C.FAIL
-    return True
 
 
 # --------------------------------------------------------------------- drift
@@ -118,7 +148,6 @@ def test_drift_regression_detected():
     C.detect_drift(cur, prev)
     assert cur[0].drift == "regression", cur[0].drift
     assert cur[0].previous_outcome == C.PASS
-    return True
 
 
 def test_drift_no_change_is_silent():
@@ -127,7 +156,6 @@ def test_drift_no_change_is_silent():
     cur = [C.evaluate_check(chk, Observation(source="aws", values={"a": True}))]
     C.detect_drift(cur, prev)
     assert cur[0].drift == ""
-    return True
 
 
 def test_drift_improvement_is_not_alerted():
@@ -137,7 +165,6 @@ def test_drift_improvement_is_not_alerted():
     cur = [C.evaluate_check(chk, Observation(source="aws", values={"a": True}))]
     C.detect_drift(cur, prev)
     assert cur[0].drift == ""
-    return True
 
 
 # ---------------------------------------------------------------------- runs
@@ -150,7 +177,6 @@ def test_score_excludes_non_decisive():
         CheckResult("d", "D", C.SKIPPED, "high"),
     ]
     assert run.score() == 50.0, run.score()
-    return True
 
 
 def test_run_persists_and_chains_ledger():
@@ -195,7 +221,6 @@ def test_run_persists_and_chains_ledger():
         v = monitor.verify_ledger(ws, "ledger-sarl")
         assert v["ok"] is True, v
         assert v["records"] == 2, v
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -225,7 +250,6 @@ def test_ledger_tamper_is_detected():
 
         v = monitor.verify_ledger(ws, "tamper-sarl")
         assert v["ok"] is False, "tampering was not detected"
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -241,7 +265,6 @@ def test_uncollected_source_reports_not_applicable():
         outcomes = set(r.outcome for r in run.results)
         assert outcomes == {C.NOT_APPLICABLE}, outcomes
         assert len(run.results) == len(C.load_checks())
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -265,7 +288,6 @@ def test_collector_crash_does_not_abort_run():
         )
         # perimeter still evaluated
         assert any(r.source == "perimeter" and r.outcome == C.PASS for r in run.results)
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

@@ -1,0 +1,19 @@
+id: nigeria-ndpa-2023
+name: Nigeria Data Protection Act 2023
+version: '2023'
+locale: en
+authority: Nigeria Data Protection Commission
+source_url: https://ndpc.gov.ng/
+description: Nigerian data protection act establishing the Nigeria Data Protection Commission and duties
+  for data controllers and processors of major importance. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: africa
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Nigeria Data Protection Commission

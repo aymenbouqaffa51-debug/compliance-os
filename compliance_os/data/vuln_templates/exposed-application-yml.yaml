@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-application-yml
+info:
+  name: Exposed Spring application.yml
+  severity: high
+  category: exposure
+  description: The Spring configuration file is downloadable. It typically contains the datasource
+    URL, credentials and the values of internal service endpoints.
+  tags:
+  - exposure
+  - spring
+  - secrets
+http:
+- method: GET
+  path: /application.yml
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: 'spring:'
+  - kind: body_contains
+    value: datasource
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Keep configuration outside the static document root and externalise credentials so a
+  leaked file carries no secret.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: subdomain-takeover-azure
+info:
+  name: 'Subdomain takeover fingerprint: Azure'
+  severity: high
+  category: configuration
+  description: The hostname is an Azure app service name that is no longer assigned. Another tenant
+    can claim the same name and serve content here.
+  tags:
+  - takeover
+  - dns
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 404
+  - kind: body_contains
+    value: 404 Web Site not found
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Delete the dangling CNAME or re-create the app service name. Then audit every CNAME in
+  the zone for the same pattern.
+references:
+- https://owasp.org/www-community/attacks/Subdomain_takeover
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

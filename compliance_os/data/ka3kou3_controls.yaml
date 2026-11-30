@@ -1,0 +1,145 @@
+# Ka3kou3 finding -> control mapping.
+#
+# WHAT THIS FILE IS
+# A curated, reviewed table that says "this detection evidences this control". It is the bridge
+# between a scanner result and a compliance register: without it, a failing check and a failing
+# control are two unrelated facts and the customer has to join them by hand.
+#
+# WHY EVERY ENTRY IS `suggested`
+# A machine proposing that an exposed Spring actuator "evidences ISO 27001 A.8.9 (configuration
+# management)" is a HYPOTHESIS, not an audit conclusion. The status field exists so the product
+# can present it as a proposal and a human confirms it. Promoting a suggestion to `confirmed`
+# without review would let an unreviewed guess print as an audited fact in the binder.
+#
+# MATCHING
+# `template_id` is an exact match. `tags` matches any template carrying that tag, so a family of
+# related detections maps without 100 near-identical entries. An entry with BOTH requires both.
+#
+# ADDING AN ENTRY
+# Only add mappings you can defend to an auditor. A wrong mapping is worse than a missing one:
+# it tells the customer a control is evidenced when it is not.
+
+version: 1
+default_status: suggested
+
+mappings:
+  - id: act-env-exposed
+    template_id: actuator-env-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.9
+        rationale: >-
+          Resolved configuration properties are readable by an unauthenticated caller. A.8.9
+          requires configuration to be managed and controlled; an internet-reachable dump of it
+          is direct counter-evidence.
+      - framework: iso-27001-2022
+        control: A.5.15
+        rationale: >-
+          The dump typically contains datasource credentials, which is an access-control failure
+          rather than only a configuration one.
+
+  - id: act-health-exposed
+    template_id: actuator-health-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.9
+
+  - id: dotenv-exposed
+    template_id: dotenv-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.24
+        rationale: >-
+          A published .env file discloses cryptographic material (keys, salts, DB passwords).
+          A.8.24 covers use of cryptography including protection of key material.
+      - framework: iso-27001-2022
+        control: A.5.15
+
+  - id: git-config-exposed
+    template_id: git-config-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.9
+
+  - id: git-head-exposed
+    template_id: git-head-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.9
+
+  - id: phpinfo-exposed
+    template_id: phpinfo-exposed
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.9
+      - framework: iso-27001-2022
+        control: A.8.8
+        rationale: >-
+          phpinfo discloses build and library versions, which is the reconnaissance input for
+          exploiting unpatched components. A.8.8 covers management of technical vulnerabilities.
+
+  # ---- tag families: one rule covers many templates with the same meaning ---------------
+  - id: family-missing-security-headers
+    tags:
+      - headers
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.20
+        rationale: >-
+          Missing HSTS/CSP/frame-ancestors are network-security and browser-isolation gaps in the
+          served surface. Reported as an OBSERVATION, not an exploit: the header alone does not
+          prove a compromise, but it is the state A.8.20 asks to be controlled.
+
+  - id: family-cors-misconfiguration
+    tags:
+      - cors
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.20
+      - framework: iso-27001-2022
+        control: A.5.15
+
+  - id: family-cookie-flags
+    tags:
+      - cookies
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.5
+        rationale: >-
+          A session cookie without HttpOnly/Secure makes session theft possible from a single
+          injected script. A.8.5 is secure authentication.
+
+  - id: family-cve-fingerprint
+    tags:
+      - cve
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.8
+        rationale: >-
+          A component identified with a public CVE is exactly what A.8.8 (technical vulnerability
+          management) requires to be identified and addressed.
+      - framework: iso-27001-2022
+        control: A.8.32
+        rationale: >-
+          Applying the fix is a change-management act; A.8.32 covers changes to information
+          processing facilities.
+
+  - id: family-subdomain-takeover
+    tags:
+      - takeover
+    controls:
+      - framework: iso-27001-2022
+        control: A.5.23
+        rationale: >-
+          A dangling DNS record claimable by a third party is an information-security risk in
+          cloud-service use, which is what A.5.23 addresses.
+      - framework: iso-27001-2022
+        control: A.8.20
+
+  - id: family-exposed-dotfiles
+    tags:
+      - dotenv
+      - secrets
+    controls:
+      - framework: iso-27001-2022
+        control: A.8.24

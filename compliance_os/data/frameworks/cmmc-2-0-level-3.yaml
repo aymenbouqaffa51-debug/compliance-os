@@ -1,0 +1,19 @@
+id: cmmc-2-0-level-3
+name: CMMC 2.0 Level 3 - additional NIST SP 800-172 requirements
+version: '2.0'
+locale: en
+authority: U.S. Department of Defense - Office of the Under Secretary of Defense for Acquisition
+source_url: https://dodcio.defense.gov/CMMC/
+description: The highest CMMC 2.0 level, adding a subset of NIST SP 800-172 enhanced requirements above
+  Level 2 for defense contractors. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: government
+region: us
+catalogue_type: reference
+sector: defense
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: U.S. Department of Defense - Office of the Under Secretary of Defense for Acquisition

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: apache-server-status
+info:
+  name: Apache server-status exposed
+  severity: medium
+  category: exposure
+  description: mod_status is reachable. It lists in-flight requests with their full URLs and client
+    addresses, which discloses internal endpoints and session-bearing query strings.
+  tags:
+  - exposure
+  - apache
+http:
+- method: GET
+  path: /server-status
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: Apache Server Status
+  - kind: body_contains
+    value: requests currently being processed
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict /server-status to localhost (Require local) or disable ExtendedStatus.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

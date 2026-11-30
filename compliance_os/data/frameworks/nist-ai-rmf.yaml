@@ -1,0 +1,121 @@
+id: nist-ai-rmf
+name: NIST AI Risk Management Framework 1.0
+version: '1.0'
+locale: en
+authority: NIST — National Institute of Standards and Technology
+source_url: https://www.nist.gov/itl/ai-risk-management-framework
+description: Cadre volontaire du NIST organisé en quatre fonctions — GOVERN, MAP, MEASURE, MANAGE — et
+  en catégories. Chaque contrôle correspond à une catégorie du cadre, avec les résultats attendus pour
+  une organisation qui l'applique.
+disclaimer: Cadre volontaire, non certifiant. Ce fichier suit les catégories publiées du cadre et ne reproduit
+  pas le texte du NIST.
+controls:
+- id: AI-GV-1
+  title: Gouvernance et culture du risque IA
+  ref: AI-GV-1
+  theme: GOVERN
+  objective: Des politiques, processus et responsabilités sont établis pour identifier, évaluer et gérer
+    les risques liés à l'IA, avec une responsabilité nominative au niveau de la direction et une culture
+    de communication des risques.
+  weight: 4.0
+  evidence:
+  - Politique de gestion du risque IA approuvée
+  - Désignation nominative du responsable IA
+  - Preuve de revue par la direction
+  maps_to:
+  - A.5.1
+  - A.5.4
+- id: AI-GV-2
+  title: Cadre juridique et réglementaire identifié
+  ref: AI-GV-2
+  theme: GOVERN
+  objective: Les obligations légales et réglementaires applicables aux systèmes d'IA utilisés sont identifiées
+    et suivies, y compris en matière de protection des données et de non-discrimination.
+  weight: 3.5
+  evidence:
+  - Registre des obligations applicables
+  - Preuve de veille réglementaire
+  maps_to:
+  - A.5.31
+  - MA09-08-01
+- id: AI-MP-1
+  title: Contexte et finalité du système documentés
+  ref: AI-MP-1
+  theme: MAP
+  objective: Le contexte d'usage, les parties prenantes affectées et la finalité du système sont documentés,
+    y compris les bénéfices attendus et les conséquences d'un mauvais fonctionnement.
+  weight: 3.5
+  evidence:
+  - Fiche de cadrage par système (finalité, utilisateurs, impacts)
+  - Analyse des parties prenantes affectées
+  maps_to:
+  - A.5.8
+- id: AI-MP-2
+  title: Catégorisation et enregistrement des risques IA
+  ref: AI-MP-2
+  theme: MAP
+  objective: Les risques liés à l'IA sont catégorisés et enregistrés, y compris les risques de biais,
+    de mauvaise utilisation, de dérive de modèle et de sécurité des données d'entraînement.
+  weight: 4.0
+  evidence:
+  - Registre des risques IA par système
+  - Critères de catégorisation documentés
+  maps_to:
+  - A.5.8
+  - MA05-20-02
+- id: AI-MS-1
+  title: Méthodes de mesure et de suivi des risques
+  ref: AI-MS-1
+  theme: MEASURE
+  objective: Des métriques et méthodes d'évaluation sont définies et appliquées pour mesurer les risques
+    identifiés, avec des seuils qui déclenchent une action lorsqu'ils sont franchis.
+  weight: 4.0
+  evidence:
+  - Catalogue de métriques avec seuils
+  - Rapports de mesure périodiques
+  - Trace d'action déclenchée par un dépassement de seuil
+  maps_to:
+  - A.8.16
+- id: AI-MS-2
+  title: Évaluation de la performance et des biais
+  ref: AI-MS-2
+  theme: MEASURE
+  objective: La performance du système et l'absence de biais préjudiciable sont évaluées avec des jeux
+    de test représentatifs, et les résultats sont conservés comme preuve.
+  weight: 4.0
+  evidence:
+  - Rapport d'évaluation de performance
+  - Rapport d'analyse de biais sur jeux de test représentatifs
+  maps_to:
+  - A.8.29
+- id: AI-MG-1
+  title: Traitement et réponse aux risques
+  ref: AI-MG-1
+  theme: MANAGE
+  objective: 'Les risques évalués reçoivent une réponse documentée : atténuation, transfert, évitement
+    ou acceptation, avec un responsable et une échéance. Les incidents liés à l''IA sont intégrés au processus
+    de gestion des incidents.'
+  weight: 4.0
+  evidence:
+  - Plan de traitement des risques IA
+  - Intégration des incidents IA au registre d'incidents
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+- id: AI-MG-2
+  title: Amélioration continue et retour d'expérience
+  ref: AI-MG-2
+  theme: MANAGE
+  objective: Les enseignements tirés du fonctionnement réel, des incidents et des évaluations alimentent
+    une revue périodique du système et de ses contrôles.
+  weight: 3.0
+  evidence:
+  - Compte rendu de revue périodique
+  - Registre des améliorations issues du retour d'expérience
+  maps_to:
+  - A.5.27
+granularity: category
+category: ai
+catalogue_type: curated
+region: us
+jurisdiction: NIST (United States)

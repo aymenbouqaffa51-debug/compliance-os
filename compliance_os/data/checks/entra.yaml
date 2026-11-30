@@ -1,0 +1,666 @@
+# Entra ID checks.
+#
+# ONE FILE = ONE SOURCE, and the loader declares `source` once per file deliberately: a
+# check cannot drift from the source that feeds it. A mixed-source file would evaluate
+# Okta checks against an Entra observation and return UNKNOWN forever -- no error, no
+# finding, no pass, which is the quietest possible failure.
+#
+# These are the controls an auditor asks about first and that perimeter/repository
+# scanning cannot answer: is every user enrolled in MFA, is standing admin access
+# minimal, are dormant accounts removed, can a user consent any app to their mailbox.
+#
+# NOTATION used below
+#   `len_eq: 0` on a *list* fact means "no offenders", and the collector returns None
+#   (not []) when it could not read the list -- so an unreadable list reports UNKNOWN
+#   instead of a fabricated PASS. That distinction is the whole reason the collector
+#   has a MISSING sentinel.
+#
+#   `pct` facts are None when there is nothing to divide by, for the same reason.
+
+source: entra
+collector: collect_entra
+checks:
+- id: IDP-01
+  title: All users are enrolled in MFA
+  field: mfa.registered_users_pct
+  operator: gte
+  value: 100
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.5
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A console account protected only by a password is one credential-stuffing pass away from
+    the tenant. MFA enrolment is a binary fact, not a maturity score, and partial enrolment means the
+    gap sits on the accounts least likely to be managed.
+
+    '
+  remediation: 'Enable a Conditional Access policy requiring MFA for all users, then run an enrolment
+    campaign for the remainder. Named-location or trusted-IP exceptions should be documented risk acceptances
+    with an owner, not silent gaps.
+
+    '
+- id: IDP-02
+  title: Global administrator count is minimal
+  field: roles.global_admin_count
+  operator: lte
+  value: 4
+  severity: high
+  controls:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Global Administrator cannot be constrained by policy. Every additional holder is another
+    account whose compromise is a total tenant compromise, and most tenants accumulate these through convenience
+    rather than need.
+
+    '
+  remediation: 'Reduce to a small named set (typically 2-4 break-glass accounts), move day-to-day administration
+    to scoped roles such as User Administrator, and enable Privileged Identity Management so admin rights
+    are activated just-in-time.
+
+    '
+- id: IDP-03
+  title: Conditional Access policies exist
+  field: auth.conditional_access_policies
+  operator: gte
+  value: 1
+  severity: medium
+  controls:
+  - A.5.15
+  - A.8.20
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Conditional Access is where device compliance, location and sign-in risk become enforceable.
+    Without at least one policy, MFA and device state are advisory.
+
+    '
+  remediation: 'Start with two policies: require MFA for all users, and block legacy authentication protocols.
+    Run in report-only mode first, then enforce after a week of observed impact.
+
+    '
+- id: IDP-04
+  title: User inventory is readable
+  field: users.total
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  cadence_days: 30
+  rationale: 'An empty user inventory almost always means a permission problem rather than a tenant with
+    no users. Reported so a silent permission failure is visible instead of looking like a clean bill
+    of health.
+
+    '
+  remediation: 'Grant the app registration Directory.Read.All with admin consent, then re-run the collector.
+
+    '
+- id: IDP-05
+  title: A Conditional Access policy requires MFA for all users
+  field: auth.mfa_all_users_enforced
+  operator: is_true
+  severity: critical
+  controls:
+  - A.5.17
+  - A.5.15
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Enrolment is not enforcement. A tenant can have 100% of users registered for MFA and still
+    let every one of them sign in with a password alone because no policy requires the factor. This check
+    reads the policy, not the registration report.
+
+    '
+  remediation: 'Create a Conditional Access policy targeting All users and All cloud apps with Grant =
+    Require multifactor authentication, and exclude only the two break-glass accounts (documented, monitored,
+    and tested each quarter).
+
+    '
+- id: IDP-06
+  title: Administrators are required to use phishing-resistant MFA
+  field: auth.phishing_resistant_mfa_admins
+  operator: is_true
+  severity: high
+  controls:
+  - A.5.15
+  - A.5.17
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An adversary-in-the-middle proxy relays a TOTP code in real time, so ordinary MFA does not
+    stop a targeted phishing page against an administrator. FIDO2, Windows Hello and passkeys are bound
+    to the origin and cannot be relayed.
+
+    '
+  remediation: 'Create a Conditional Access policy for the privileged role set with an authentication
+    strength of Phishing-resistant MFA, then enrol at least two security keys per administrator before
+    enforcing.
+
+    '
+- id: IDP-07
+  title: Legacy authentication protocols are blocked
+  field: auth.legacy_auth_blocked
+  operator: is_true
+  severity: high
+  controls:
+  - A.5.17
+  - A.8.20
+  - A.8.5
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Legacy protocols (IMAP, POP, SMTP AUTH, older Office clients) cannot present a second factor,
+    so they are a structural bypass of every MFA policy in the tenant. Credential-stuffing campaigns target
+    them precisely for that reason.
+
+    '
+  remediation: 'Add a Conditional Access policy with Client apps = Exchange ActiveSync and Other, Grant
+    = Block. Identify the accounts still using legacy auth from the sign-in logs first, so blocking does
+    not break a forgotten integration.
+
+    '
+- id: IDP-08
+  title: A policy reacts to risky sign-ins
+  field: auth.risky_signin_policy
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.5.17
+  maps_to:
+  - CC7.2
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Identity Protection scores each sign-in, and the score is only useful if a policy acts on
+    it. Without one, a high-risk sign-in from an unusual location and an unfamiliar device is logged and
+    allowed.
+
+    '
+  remediation: 'Create a Conditional Access policy on sign-in risk Medium and above, requiring MFA (or
+    a password change for High risk), and confirm the required licence (Entra ID P1 for risk policies,
+    P2 for risk detections).
+
+    '
+- id: IDP-09
+  title: A policy reacts to risky users
+  field: auth.risky_user_policy
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.5.17
+  - A.5.24
+  maps_to:
+  - CC7.3
+  - MA05-20-07
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'User risk is the accumulated judgement that a credential is already compromised, which is
+    a different signal from a single anomalous sign-in. Without a policy the tenant knows an account is
+    likely breached and continues to accept it.
+
+    '
+  remediation: 'Create a Conditional Access policy on user risk High requiring a secure password change
+    (and MFA), and route the alert to whoever owns the incident process.
+
+    '
+- id: IDP-10
+  title: Guest invitations are restricted to administrators
+  field: auth.guest_invite_restricted
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.15
+  - A.5.16
+  - A.5.18
+  maps_to:
+  - CC6.3
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'When every member can invite a guest, the external identity population grows without any
+    owner, and guests keep access after the engagement ends. Restricting invitations creates a place where
+    offboarding can actually happen.
+
+    '
+  remediation: 'Set External collaboration settings > Guest invite restrictions to "Only users assigned
+    to specific admin roles", then review the guest list quarterly against active engagements.
+
+    '
+- id: IDP-11
+  title: User consent to third-party applications is restricted
+  field: auth.user_consent_restricted
+  operator: is_true
+  severity: high
+  controls:
+  - A.5.19
+  - A.5.31
+  - A.8.20
+  maps_to:
+  - CC9.2
+  - MA05-20-09
+  frameworks:
+  - gdpr
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A user consent grant hands a third-party app a refresh token for their mailbox and files,
+    and it persists through a password reset. Unrestricted consent is how illicit consent-grant phishing
+    turns one click into long-term data access.
+
+    '
+  remediation: 'Set User consent settings to "Allow user consent for apps from verified publishers only,
+    for selected permissions", and route the rest through the admin consent workflow so each grant is
+    recorded.
+
+    '
+- id: IDP-12
+  title: No active account has been dormant for more than 90 days
+  field: users.dormant_90d
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.18
+  - A.7.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A dormant account is the one nobody notices being used. Leavers whose disable step was skipped,
+    service accounts with an owner who left, and test accounts all show up here, and each is a working
+    credential with no observer.
+
+    '
+  remediation: 'Review the listed accounts, disable what is genuinely unused, and attach an owner to every
+    account that must stay enabled. Automate the disable step from the HR system so it does not depend
+    on a manager remembering.
+
+    '
+- id: IDP-13
+  title: Dormant accounts are listed for early review
+  field: users.dormant_60d
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.18
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The 60-day window is the early-warning view: accounts about to cross the 90-day threshold,
+    where fixing them is a message rather than a reactivation request.
+
+    '
+  remediation: 'If this reports UNKNOWN rather than a list, the user read did not include signInActivity;
+    grant the audit-log read permission and re-run.
+
+    '
+- id: IDP-14
+  title: Just-in-time elevation is configured for privileged roles
+  field: roles.pim_configured
+  operator: is_true
+  severity: high
+  controls:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Standing Global Administrator means the privilege is present every hour of every day, including
+    the hours nobody is watching. Just-in-time eligibility reduces the exposure window to the minutes
+    an administrator actually needs it, and creates an approval record per activation.
+
+    '
+  remediation: 'Convert standing assignments to eligible assignments in Privileged Identity Management,
+    require justification and approval for Global Administrator, and set an activation duration of a few
+    hours rather than a day.
+
+    '
+- id: IDP-15
+  title: Eligible privileged assignments are bounded in number
+  field: roles.eligible_global_admin_count
+  operator: lte
+  value: 8
+  severity: medium
+  controls:
+  - A.5.15
+  - A.5.18
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'PIM is only a reduction in exposure if the eligible population is small. A PIM configuration
+    where twenty people are eligible for Global Administrator is a standing-access problem with an extra
+    approval step.
+
+    '
+  remediation: 'Keep the eligible Global Administrator set to the people who genuinely administer the
+    tenant, and give everyone else a scoped role eligibility.
+
+    '
+- id: IDP-16
+  title: A break-glass Global Administrator exists for lockout recovery
+  field: roles.global_admin_count
+  operator: gte
+  value: 2
+  severity: high
+  controls:
+  - A.5.29
+  - A.5.30
+  - A.5.15
+  maps_to:
+  - CC7.5
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The same fact as IDP-02 read from the other side: one Global Administrator is a single point
+    of failure, and the failure mode is total loss of tenant administration when that account is unavailable
+    or its MFA device is lost.
+
+    '
+  remediation: 'Maintain two cloud-only break-glass accounts with long random passwords stored in a physical
+    safe, excluded from Conditional Access, and test one sign-in monthly.
+
+    '
+- id: IDP-17
+  title: Sign-in frequency is bounded for all users
+  field: auth.session_lifetime_enforced
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.5
+  - A.8.20
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A session that never re-authenticates is a stolen token that keeps working. The sign-in
+    frequency control bounds how long a session, or a token lifted from a browser, stays useful.
+
+    '
+  remediation: 'Add a session control to the main Conditional Access policy: sign-in frequency of 12 hours
+    or less for general apps, and every hour for administrative portals.
+
+    '
+- id: IDP-18
+  title: The maximum session lifetime is 12 hours or less
+  field: auth.max_session_hours
+  operator: lte
+  value: 12
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.5
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Reported separately from IDP-17 because "some session control exists" and "the bound is
+    tight enough" are different facts. A 30-day sign-in frequency is a control in name only.
+
+    '
+  remediation: 'Set the sign-in frequency value to 12 hours or less where a frequency control is configured,
+    and align it with the documented session policy.
+
+    '
+- id: IDP-19
+  title: A persistent-browser session control is configured
+  field: auth.idle_timeout_enforced
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.20
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: '"Stay signed in?" is what turns a closed laptop into a permanent session. The persistent-browser
+    control forces re-authentication when the browser reopens, which is the difference between a shared-device
+    risk and an accepted one.
+
+    '
+  remediation: 'Enable the persistent browser session control with "Always" (or a bounded value) in the
+    Conditional Access session settings, at least for privileged roles.
+
+    '
+- id: IDP-20
+  title: Self-service password reset requires a second factor
+  field: auth.sspr_mfa_required
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  - A.5.16
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'SSPR that can be completed with an email link alone downgrades the tenant to email-security.
+    Requiring two methods makes account recovery as strong as sign-in, which matters because the helpdesk
+    recovery path bypasses every MFA policy.
+
+    '
+  remediation: 'In Password reset > Authentication methods, require two methods, remove the weakest options
+    (security questions are effectively guessable), and require registration at first sign-in.
+
+    '
+- id: IDP-21
+  title: Users can register for SSPR
+  field: mfa.sspr_registered_pct
+  operator: gte
+  value: 90
+  severity: low
+  controls:
+  - A.5.17
+  - A.5.29
+  maps_to:
+  - MA05-20-08
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An unregistered user cannot self-recover, so the helpdesk resets the password by hand and
+    the recovery path is whatever the helpdesk accepts as identity. High registration is also what makes
+    the recovery path auditable.
+
+    '
+  remediation: 'Enable combined security-info registration and prompt users at next sign-in. Track the
+    percentage rather than assuming the prompt is being dismissed.
+
+    '
+- id: IDP-22
+  title: No app registration has a client secret expiring within 90 days
+  field: apps.client_secrets_expiring_90d
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.5.16
+  - A.8.32
+  maps_to:
+  - CC6.1
+  - CC8.1
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An expired client secret is an outage, and the usual response to an outage is an emergency
+    renewal with no review, granted by whoever is on call. The control is dull and it prevents the least-reviewed
+    credential change in the tenant.
+
+    '
+  remediation: 'Track secret expiry in a calendar or automation, rotate at 90 days remaining, and prefer
+    certificate credentials or managed identities where the workload allows.
+
+    '
+- id: IDP-23
+  title: The app registration inventory is readable
+  field: apps.registered_apps
+  operator: exists
+  severity: info
+  controls:
+  - A.5.19
+  - A.5.9
+  maps_to:
+  - CC9.2
+  - MA05-20-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A read-back so a permissions failure on the applications API is distinguishable from a tenant
+    with no app registrations. Every app registration is a credential holder, so the inventory is the
+    start of the vendor register conversation.
+
+    '
+  remediation: 'If this reports UNKNOWN, grant Application.Read.All with admin consent and re-run.
+
+    '
+- id: IDP-24
+  title: Client secret inventory is readable
+  field: apps.client_secrets_total
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.17
+  maps_to:
+  - CC6.1
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Reported alongside IDP-22 so "no secrets are expiring" can be told apart from "the app registrations
+    carry no readable credentials". The first is good news; the second usually means the read is incomplete.
+
+    '
+  remediation: 'If this is zero while app registrations exist, confirm the collector can read passwordCredentials
+    on the registrations, then re-run.
+
+    '
+- id: IDP-25
+  title: The tenant has an enabled user population
+  field: users.enabled
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  cadence_days: 30
+  rationale: 'A tenant reporting users but zero enabled accounts is either mid-migration or reading the
+    wrong field. Informational, but it stops a silently empty population from rendering as full compliance
+    on every other user-level check.
+
+    '
+  remediation: 'Confirm the accountEnabled property is being read from the user objects and that the collector
+    is pointed at the production tenant.
+
+    '

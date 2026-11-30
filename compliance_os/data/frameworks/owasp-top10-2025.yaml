@@ -1,0 +1,19 @@
+id: owasp-top10-2025
+name: OWASP Top 10:2025
+version: '2025'
+locale: en
+authority: OWASP
+source_url: https://owasp.org/www-project-top-ten/
+description: Awareness document describing critical web application security risks. Not a certification
+  standard; reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: software
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: OWASP

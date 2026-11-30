@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: etcd-version-exposed
+info:
+  name: etcd version endpoint exposed
+  severity: medium
+  category: panel
+  description: An etcd /version endpoint answers without authentication, confirming an exposed etcd.
+    Keys and values are typically next, and etcd is the cluster's source of truth.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /version
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"etcdserver"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Use etcd client-certificate authentication and never publish ports 2379/2380.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

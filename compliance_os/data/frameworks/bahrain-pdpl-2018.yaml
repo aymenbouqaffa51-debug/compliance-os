@@ -1,0 +1,19 @@
+id: bahrain-pdpl-2018
+name: Bahrain Personal Data Protection Law (Law No. 30 of 2018)
+version: '2018'
+locale: en
+authority: Kingdom of Bahrain - Legislation and Legal Opinion Commission
+source_url: https://www.legalaffairs.govbh/
+description: Bahraini personal data protection law governing the processing of personal data and cross-border
+  transfer, administered by the Personal Data Protection Authority. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: mena
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Kingdom of Bahrain - Legislation and Legal Opinion Commission

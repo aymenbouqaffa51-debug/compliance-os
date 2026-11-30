@@ -1,0 +1,18 @@
+id: pipeda-canada
+name: PIPEDA — Personal Information Protection and Electronic Documents Act
+version: '2000'
+locale: en
+authority: Office of the Privacy Commissioner of Canada
+source_url: https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/
+description: Canadian federal private-sector privacy law. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: latam
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Canada (PIPEDA)

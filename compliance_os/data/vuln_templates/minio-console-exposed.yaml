@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: minio-console-exposed
+info:
+  name: MinIO console exposed
+  severity: info
+  category: panel
+  description: A MinIO console is served at the site root. It confirms an object-storage control plane
+    is reachable on this host, which is worth inventorying.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: MinIO Console
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Publish the console on an administrative hostname only, behind authentication, and keep
+  the S3 API on a separate listener.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

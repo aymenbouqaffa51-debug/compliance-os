@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: sonarqube-version-exposed
+info:
+  name: SonarQube version API exposed
+  severity: info
+  category: panel
+  description: The SonarQube version endpoint answers without authentication. The response is a bare
+    version string, which pins the instance to a known vulnerability range.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/server/version
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^\d+\.\d+(\.\d+)?
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict the SonarQube web API to authenticated users and keep the instance patched.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

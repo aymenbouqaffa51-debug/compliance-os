@@ -1,0 +1,82 @@
+# Ticketing checks: security-issue SLA, change approval, post-mortem capture.
+#
+# These read Jira Cloud or Linear, read-only. They answer questions a pipeline cannot:
+# was the work approved before it shipped, was a security issue closed inside its SLA, and
+# did an incident get a post-mortem.
+#
+# Every field is optional. If the ticketing API is unreachable the fact stays null and the
+# engine reports UNKNOWN -- never a pass. A ticket tracker nobody can read is not evidence
+# that tickets are handled.
+
+source: ticketing
+collector: collect_ticketing
+
+checks:
+  - id: TKT-01
+    cadence_days: 7
+    title: "Security issues are resolved within their SLA"
+    field: security.sla_breaches
+    operator: eq
+    value: 0
+    severity: high
+    controls: [A.5.24, A.8.32]
+    maps_to: [MA05-20-05, CC7.4]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      An issue tracker that lets security findings age past their agreed SLA is the most
+      common way a real vulnerability survives an audit. The count is of CLOSED issues that
+      still breached the SLA, so closing a ticket late does not erase the breach.
+    remediation: >
+      Triage on creation, not on sprint planning: set an SLA clock on the security label,
+      alert the owner at 50% of the window, and escalate to the on-call lead at breach.
+
+  - id: TKT-02
+    cadence_days: 7
+    title: "No security issue is open past its SLA"
+    field: security.open_overdue_count
+    operator: eq
+    value: 0
+    severity: high
+    controls: [A.5.24, A.8.8]
+    maps_to: [MA05-20-07, CC7.4]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      A closed-late ticket is a lesson; an open-overdue one is a live exposure. This is
+      measured separately because the two need different responses.
+    remediation: >
+      Give every open security issue a named owner and a due date. Anything past due appears
+      in the weekly security review until it is closed or explicitly accepted.
+
+  - id: TKT-03
+    cadence_days: 7
+    title: "Production changes are backed by approval tickets"
+    field: change.change_tickets
+    operator: gt
+    value: 0
+    severity: medium
+    controls: [A.8.32]
+    maps_to: [MA05-20-05, CC8.1]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      Change management is auditable only if the change exists as a record. A deployment
+      with no ticket cannot be shown to have been approved, reviewed or tested.
+    remediation: >
+      Require a linked change ticket in the release workflow. Fail the deploy job when the
+      commit has no approved change reference.
+
+  - id: TKT-04
+    cadence_days: 30
+    title: "Incidents receive a post-mortem"
+    field: incident.postmortem_tickets
+    operator: gt
+    value: 0
+    severity: medium
+    controls: [A.5.24]
+    maps_to: [MA05-20-07, CC7.4]
+    frameworks: [iso-27001-2022, soc2-tsc, loi-05-20]
+    rationale: >
+      A blameless post-mortem is the only artefact that shows an incident produced learning
+      rather than just a closure. Auditors sample these deliberately.
+    remediation: >
+      Open a post-mortem ticket automatically for every sev-1/sev-2 incident, with a
+      template: timeline, root cause, detection gap, and owner for each action item.

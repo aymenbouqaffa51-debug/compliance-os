@@ -1,0 +1,8 @@
+subscription_id = "00000000-0000-0000-0000-000000000000"
+name_prefix     = "kratossec"
+location        = "westeurope" # Confirm residency and regional service availability first.
+environment     = "prod"
+postgres_sku_name = "B_Standard_B1ms" # Development/small pilot only; load-test and size for production.
+redis_sku_name = "Balanced_B0" # Verify current Managed Redis regional availability and pricing.
+storage_replication_type = "ZRS"
+tags = { data_classification = "confidential", service_owner = "security-platform" }

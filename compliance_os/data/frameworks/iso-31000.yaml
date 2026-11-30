@@ -1,0 +1,18 @@
+id: iso-31000
+name: ISO 31000:2018 — Risk management
+version: '2018'
+locale: en
+authority: ISO
+source_url: https://www.iso.org/iso-31000-risk-management.html
+description: Risk management guidelines applicable across sectors. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: other
+region: global
+catalogue_type: reference
+sector: other
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISO/IEC (international standard)

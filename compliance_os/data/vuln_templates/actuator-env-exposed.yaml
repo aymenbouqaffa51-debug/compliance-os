@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: actuator-env-exposed
+info:
+  name: Spring Boot Actuator /env exposed
+  severity: high
+  category: panel
+  description: The Actuator environment endpoint is reachable. It returns resolved property values,
+    which in practice includes datasource passwords and API keys.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /actuator/env
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: propertySources
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Require authentication for /actuator/env, or disable the env endpoint entirely.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

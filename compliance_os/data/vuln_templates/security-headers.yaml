@@ -1,0 +1,28 @@
+id: security-headers-missing
+info:
+  name: Missing baseline security headers
+  severity: low
+  category: configuration
+  description: >
+    The response omits one or more baseline security headers. This is a hardening
+    observation, not a vulnerability on its own: it does not by itself let an
+    attacker do anything. Reported so an operator can decide, with the evidence in
+    front of them, whether the gap matters for this application.
+  tags: [headers, hardening]
+  prerequisites: HTTPS endpoint reachable
+http:
+  - method: HEAD
+    path: /
+    match:
+      - kind: header_absent
+        name: content-security-policy
+controls: [ISO-A.8.9, SOC2-CC6.6]
+remediation: >
+  Add Content-Security-Policy, X-Content-Type-Options, and Referrer-Policy to the
+  response. Prefer an explicit allowlist over a permissive default.
+references:
+  - https://owasp.org/www-project-secure-headers/
+author: KratoSsec
+source: first-party
+version: "1"
+safety: read_only

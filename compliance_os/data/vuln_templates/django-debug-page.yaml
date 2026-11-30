@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: django-debug-page
+info:
+  name: Django debug traceback exposed
+  severity: high
+  category: configuration
+  description: A Django debug traceback is rendered. It discloses source code, local variable values
+    -- normally including database credentials and secrets in the process environment -- and the full
+    settings module.
+  tags:
+  - debug
+  - django
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: Django Version
+  - kind: body_contains
+    value: Traceback (most recent call last)
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Set DEBUG=False in every deployed environment and configure ALLOWED_HOSTS; do not rely
+  on the error page being hard to trigger.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

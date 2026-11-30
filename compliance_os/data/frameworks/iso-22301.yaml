@@ -1,0 +1,520 @@
+id: iso-22301
+name: ISO 22301:2019 — Business continuity management system
+version: '2019'
+locale: en
+authority: ISO 22301:2019
+source_url: https://www.iso.org/standard/75106.html
+description: 'Requirements for a business continuity management system: understanding the organisation
+  and its obligations, deciding what must be restored and in what order, choosing and implementing continuity
+  strategies, and then proving the whole arrangement works by exercising it and learning from the result.
+  Use it when a client has promised recovery to a customer, an insurer or a regulator and must show the
+  promise is resourced and tested rather than written down.'
+disclaimer: This file does not reproduce ISO text under copyright. Each entry is an operational restatement
+  written for assessment. It is not a certification and not a legal opinion. Recovery objectives are business
+  decisions; this file does not set them, it asks whether they were set and whether the capability meets
+  them.
+controls:
+- id: ISO22301-4.1
+  title: The organisation's context and its interested parties are understood
+  ref: '4.1'
+  theme: Context
+  objective: The organisation identifies the internal and external factors that could disrupt it, and
+    the parties, including customers and regulators, whose requirements it must meet during a disruption.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Context analysis document listing the factors and the date of the last review
+  - Register of interested parties with their continuity requirements quoted
+  - Evidence the analysis was used to set or revise continuity objectives
+  guidance: The parties list is where continuity stops being abstract. A customer contract that states
+    a recovery time is a requirement, not a preference.
+  maps_to:
+  - A.5.31
+- id: ISO22301-4.2
+  title: Continuity scope is defined and its exclusions are justified
+  ref: '4.3'
+  theme: Context
+  objective: The continuity management system states which sites, services, products and processes it
+    covers, and records why anything excluded was excluded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Scope statement naming the sites, services and dependencies covered
+  - Written justification for each exclusion
+  - Record of the last review of scope against the current organisation
+  guidance: Scope documents age badly after an acquisition or a new product line. Review the scope when
+    the service catalogue changes, not only on the annual cycle.
+  maps_to:
+  - A.5.9
+- id: ISO22301-5.1
+  title: Management commitment and continuity policy
+  ref: '5.1'
+  theme: Leadership
+  objective: Management sets and approves a continuity policy, allocates the resources to deliver it,
+    and takes part in the governance that holds it in place.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Signed continuity policy with the approval date
+  - Resource allocation record, such as an approved budget or an assigned headcount
+  - Minutes showing management involvement in a continuity review or exercise
+  guidance: Attendance at the exercise debrief is the cheapest evidence of real commitment. Minutes that
+    only record policy approval prove less.
+  maps_to:
+  - A.5.1
+  - A.5.2
+- id: ISO22301-5.2
+  title: Continuity roles, responsibilities and authority are assigned
+  ref: '5.3'
+  theme: Leadership
+  objective: The people who decide, communicate and act during a disruption are named, and each knows
+    the limits of their authority.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Role list with names, deputies and the limit of authority for each
+  - Contact card or directory issued to each role holder
+  - Appointment record or job description showing the duty is part of the role
+  guidance: Name a deputy for every role. The single most common failure in a real incident is the one
+    person who could authorise the failover being unreachable.
+  maps_to:
+  - A.5.2
+  - A.5.24
+- id: ISO22301-6.1
+  title: Continuity risks and opportunities are identified and addressed
+  ref: '6.1'
+  theme: Planning
+  objective: Risks that could disrupt the services in scope are identified with their likelihood and effect,
+    and each has a treatment decided and recorded.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Risk register covering the services in scope, with likelihood and effect recorded
+  - Treatment decision per risk, naming the continuity strategy applied where relevant
+  - Record of the last review of the register with the changes made
+  guidance: Continuity risk and information security risk are not the same register. Keep the disruption
+    scenarios explicit, including supplier and utility failure.
+  maps_to:
+  - A.5.31
+  - A.5.29
+- id: ISO22301-6.2
+  title: Continuity objectives are measurable and tracked
+  ref: '6.2'
+  theme: Planning
+  objective: Continuity objectives are stated in measurable terms, such as a recovery time actually achieved
+    in an exercise, and progress against them is monitored.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Objective list with the measure and the target for each
+  - Report showing the last achieved value against each target
+  - Record of action taken where a target was missed
+  guidance: An objective that reads improve resilience cannot be met or missed. Tie each one to something
+    that was actually measured in an exercise.
+  maps_to:
+  - A.5.29
+- id: ISO22301-7.1
+  title: Resources for continuity are identified and available
+  ref: '7.1'
+  theme: Support
+  objective: The people, facilities, technology, information and suppliers needed to execute the continuity
+    strategies are identified and available when required.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Resource list per strategy with the quantity and the source of each item
+  - Agreement or contract for any resource obtained from a third party
+  - Verification record confirming a resource was actually available at the last check
+  guidance: A reserve site nobody has visited is an assumption. Verify the resource exists and can be
+    reached, and record the date you checked.
+  maps_to:
+  - A.5.30
+  - A.8.14
+- id: ISO22301-7.2
+  title: Continuity competence and awareness
+  ref: '7.2'
+  theme: Support
+  objective: People with a continuity role are competent for it, and the wider workforce knows what to
+    do and whom to contact when a disruption starts.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Competence criteria for each continuity role
+  - Training or exercise record showing each role holder was assessed
+  - Awareness communication covering the initial actions and the contact route
+  guidance: 'The general workforce only needs to know three things: stop, report, and whom to call. Teach
+    those and test them.'
+  maps_to:
+  - A.6.3
+- id: ISO22301-7.4
+  title: Continuity communication arrangements
+  ref: '7.4'
+  theme: Support
+  objective: The organisation can communicate internally and externally during a disruption, including
+    to customers and regulators, through channels that do not depend on the system that failed.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Communication plan naming the audience, channel, owner and approval per message type
+  - Copy of the out-of-band contact method and evidence it was tested
+  - Template messages prepared for the most likely disruption scenarios
+  guidance: Test the communication channel during the same exercise as the technical failover. A plan
+    that assumes email works fails when email is what broke.
+  maps_to:
+  - A.5.24
+  - A.5.14
+- id: ISO22301-7.5
+  title: Continuity documentation is controlled and available offline
+  ref: '7.5'
+  theme: Support
+  objective: The plans and procedures needed during a disruption are version controlled, and a copy is
+    reachable when the usual document system is unavailable.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Document register with version, owner and approval date per plan
+  - Evidence of an offline or printed copy, and where it is held
+  - Record of the last check that the offline copy is current
+  guidance: A plan stored only in the system that fails is not a plan. Keep one copy where the incident
+    team can reach it without the production environment.
+  maps_to:
+  - A.5.33
+- id: ISO22301-8.2.1
+  title: Business impact analysis identifies critical activities and their recovery needs
+  ref: 8.2.2
+  theme: Impact analysis
+  objective: A business impact analysis identifies the activities whose interruption matters, quantifies
+    the effect over time, and derives the recovery time and recovery point each requires.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Business impact analysis covering the activities in scope, with impact assessed over time
+  - Recovery time objective and recovery point objective recorded per activity
+  - Sign-off by the owner of each activity confirming the objectives are acceptable
+  guidance: The impact over time is what produces a defensible recovery time. A recovery time chosen without
+    that curve is a preference.
+  maps_to:
+  - A.5.29
+  - A.5.30
+- id: ISO22301-8.2.2
+  title: Risk assessment determines continuity priorities
+  ref: 8.2.3
+  theme: Impact analysis
+  objective: For the critical activities, the disruption scenarios and their likelihood are assessed,
+    and the result sets the order in which activities are restored.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Risk assessment covering the critical activities, with scenarios and likelihood
+  - Prioritised restoration order with the reasoning recorded
+  - Record of the assessment being refreshed after a significant change
+  guidance: Keep the restoration order short enough to be actionable. A list of forty activities in priority
+    order is a wish; the first five are a plan.
+  maps_to:
+  - A.5.29
+- id: ISO22301-8.3.1
+  title: A continuity strategy is selected that meets the recovery objectives
+  ref: 8.3.1
+  theme: Strategy
+  objective: For each critical activity a strategy is chosen that can actually deliver the recovery time
+    and recovery point required, and the choice is recorded with its dependencies.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Strategy per critical activity, naming the mechanism used to restore it
+  - Analysis showing the chosen strategy meets the stated recovery objective
+  - Dependency list for each strategy, including people and suppliers
+  guidance: The strategy is only a strategy if it has been exercised. A second region nobody has failed
+    over to is a diagram.
+  maps_to:
+  - A.5.30
+  - A.8.14
+- id: ISO22301-8.3.2
+  title: The continuity solution is implemented and resourced
+  ref: 8.3.2
+  theme: Strategy
+  objective: The chosen strategies are implemented, with the technology, agreements and staffing they
+    require actually in place rather than planned.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Configuration or architecture evidence of the implemented solution
+  - Contract for any third-party capability the strategy depends on
+  - Staffing plan showing who executes the strategy and when they are available
+  guidance: Cross-check the strategy against the contracts. A recovery site covered by an agreement that
+    expired last quarter is not implemented.
+  maps_to:
+  - A.5.30
+  - A.8.14
+- id: ISO22301-8.4.1
+  title: Incident response structure and escalation
+  ref: 8.4.2
+  theme: Response
+  objective: There is a defined structure for responding to a disruption, with an escalation path and
+    a declared level of severity that triggers each response.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Severity definitions with the trigger and the response required at each level
+  - Escalation path with the role and contact for each step
+  - Record of a real or simulated activation and the level declared
+  guidance: Severity definitions are what turn a room of opinions into a decision. Write the trigger conditions
+    so the call can be made quickly.
+  maps_to:
+  - A.5.24
+  - A.5.26
+- id: ISO22301-8.4.2
+  title: Warning and communication with interested parties during a disruption
+  ref: 8.4.3
+  theme: Response
+  objective: Warnings are issued and the affected parties are told what is happening, with a defined timing
+    and a named owner for each audience.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Warning and notification procedure with the trigger and the target times
+  - Log of notifications sent in the last activation, with timestamps
+  - Named owner per audience, including customers and regulators
+  guidance: Regulated notification periods may be shorter than the internal update cycle. Check the external
+    deadline first and build the schedule backwards from it.
+  maps_to:
+  - A.5.24
+- id: ISO22301-8.4.3
+  title: Continuity plans and procedures are documented and usable
+  ref: 8.4.4
+  theme: Response
+  objective: Each plan states what to do, in what order, by whom, with the information needed to act without
+    consulting the author.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Current plan documents per critical activity or scenario
+  - Record of the last review, with the reviewer and the date
+  - Evidence a plan was used or walked through by someone other than its author
+  guidance: A plan nobody else has followed is untested prose. Have one person who did not write it perform
+    the first ten steps and record where they got stuck.
+  maps_to:
+  - A.5.30
+  - A.5.29
+- id: ISO22301-8.4.4
+  title: Recovery of activities in the planned order
+  ref: 8.4.5
+  theme: Response
+  objective: The plan sets out how activities are restored in the priority order the impact analysis established,
+    including the dependencies that must come back first.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Restoration sequence document mapping dependencies to the priority order
+  - Exercise record showing the sequence was followed and the timings achieved
+  - Note on any dependency restored out of order and the reason
+  guidance: Dependencies are what break the order. Identity, DNS and secrets usually have to return before
+    anything that needs to authenticate.
+  maps_to:
+  - A.5.30
+  - A.8.14
+- id: ISO22301-8.5
+  title: Exercise programme with defined scope and objectives
+  ref: '8.5'
+  theme: Exercising
+  objective: The organisation exercises its continuity arrangements on a planned schedule, with each exercise
+    stating what it is meant to prove and which parts of the plan it covers.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Exercise programme covering the cycle, with the type and scope of each planned exercise
+  - Exercise plan for the most recent exercise, stating its objectives
+  - Attendance list with names and roles
+  guidance: Vary the exercise type across the cycle. A discussion exercise and a technical failover prove
+    different things, and only one of them proves the technology works.
+  maps_to:
+  - A.5.29
+  - A.5.30
+- id: ISO22301-8.6
+  title: Exercise results are evaluated against the objectives
+  ref: '8.6'
+  theme: Exercising
+  objective: Each exercise is evaluated against the objectives it set, and the evaluation records what
+    worked, what did not, and the recovery times actually achieved.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Post-exercise report with the objectives and the outcome for each
+  - Measured recovery time and recovery point achieved, compared with the target
+  - List of observations raised, with an owner per observation
+  guidance: Record the measured time even when it missed the target. The number is the most useful output
+    of the exercise and the thing that unlocks budget.
+  maps_to:
+  - A.5.29
+- id: ISO22301-9.1
+  title: Monitoring, measurement and analysis of continuity performance
+  ref: '9.1'
+  theme: Evaluation
+  objective: The organisation measures whether the continuity capability is actually in place, and analyses
+    the results rather than only collecting them.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Defined measures with the method and frequency of collection
+  - Results for the current period, such as backup success rate or exercise completion
+  - Analysis note identifying a trend and the action taken
+  guidance: Choose measures that would look bad if the capability degraded. A measure that can only improve
+    is not measuring anything.
+  maps_to:
+  - A.5.29
+  - A.8.16
+- id: ISO22301-9.2
+  title: Internal review of the continuity management system
+  ref: '9.2'
+  theme: Evaluation
+  objective: The continuity arrangements are reviewed at planned intervals by someone independent of the
+    work, and the findings are tracked to closure.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Review plan with scope, criteria and interval
+  - Report from the last review, with the reviewer and their independence stated
+  - Action tracker showing the status of each finding
+  guidance: Independence can be internal if the reviewer does not own the process. Say why the reviewer
+    counts as independent rather than leaving it unstated.
+  maps_to:
+  - A.5.29
+- id: ISO22301-9.3
+  title: Management review of continuity performance and decisions
+  ref: '9.3'
+  theme: Evaluation
+  objective: Management reviews continuity performance, exercise results and outstanding actions at planned
+    intervals, and the review produces decisions rather than only minutes.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Review agenda and minutes with the inputs considered
+  - Decision list from the last review, with the owner and due date for each
+  - Status of the previous review's decisions at the following review
+  guidance: Track the previous review's decisions at the next one. That loop is what distinguishes a management
+    review from a meeting.
+  maps_to:
+  - A.5.1
+  - A.5.2
+- id: ISO22301-10.1
+  title: Nonconformity and corrective action
+  ref: '10.1'
+  theme: Improvement
+  objective: Where continuity arrangements fail to meet a requirement, the cause is identified and corrected,
+    and the correction is checked for effectiveness.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Nonconformity log with the cause and the action taken
+  - Record of the effectiveness check after the action was completed
+  - Note of any recurrence and what was done differently the second time
+  guidance: A recurrence means the first action treated the symptom. Record the recurrence openly, because
+    it is the strongest argument for a deeper fix.
+  maps_to:
+  - A.5.27
+  - A.5.28
+- id: ISO22301-10.2
+  title: Continual improvement of the continuity capability
+  ref: '10.2'
+  theme: Improvement
+  objective: The organisation improves its continuity capability over time, using exercise results, review
+    findings and incidents as the input.
+  applicability: all
+  weight: 1.0
+  evidence:
+  - Improvement register with the source of each item and its status
+  - Record of an improvement implemented and the problem it addressed
+  - Comparison of a measured capability now against an earlier period
+  guidance: Improvements sourced from real incidents carry the most weight. Include the incident reference
+    so the link is traceable.
+  maps_to:
+  - A.5.27
+  - A.5.29
+- id: ISO22301-8.2.3
+  title: Dependencies on suppliers and utilities are analysed for continuity
+  ref: 8.2.2
+  theme: Impact analysis
+  objective: For each critical activity, the suppliers, utilities and external services it depends on
+    are identified, along with the effect if one becomes unavailable.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Dependency map for each critical activity, naming the provider and the service
+  - Assessment of the effect of each dependency becoming unavailable
+  - Contract or assurance evidence for the continuity commitment of each critical supplier
+  guidance: 'Concentration is the risk to look for: one provider under several names, or one region serving
+    several services that are assumed independent.'
+  maps_to:
+  - A.5.21
+  - A.5.22
+- id: ISO22301-8.4.5
+  title: Resumption and recovery of the critical activities
+  ref: 8.4.5
+  theme: Response
+  objective: The plan sets out how each critical activity is brought back to an acceptable level of service,
+    and who confirms that the level has been reached.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Resumption criteria per critical activity
+  - Record of who declares an activity restored and on what evidence
+  - Exercise record showing the declaration step being performed
+  guidance: Resumption is not the same as the failover completing. Name the person who decides the service
+    is good enough to tell customers it is back.
+  maps_to:
+  - A.5.30
+- id: ISO22301-8.3.3
+  title: Backup, redundancy and restoration support the recovery objectives
+  ref: 8.3.2
+  theme: Strategy
+  objective: Backup and redundancy arrangements are matched to the recovery point and recovery time the
+    impact analysis set, and restoration has been demonstrated.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Backup configuration with frequency and retention per data set
+  - Technical validation showing the recovery point the configuration can meet
+  - Restoration test record with the date, the data restored and the time taken
+  guidance: Compare the configured frequency against the recovery point required. A nightly backup cannot
+    meet a four-hour recovery point, however green the job history looks.
+  maps_to:
+  - A.8.13
+  - A.8.14
+- id: ISO22301-7.3
+  title: Continuity information and data needed during a disruption is available
+  ref: '7.5'
+  theme: Support
+  objective: The information required to execute the plans, such as contact lists, system details and
+    recovery instructions, is current and reachable when production systems are down.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Inventory of the information needed to execute each plan
+  - Evidence of the last currency check on contact details and system records
+  - Location of the offline copy and how it was verified reachable
+  guidance: Contact lists rot faster than any other document. Check the numbers actually connect, not
+    that the list was edited recently.
+  maps_to:
+  - A.5.33
+  - A.5.29
+- id: ISO22301-8.1
+  title: Operational planning and control of continuity activities
+  ref: '8.1'
+  theme: Operations
+  objective: The activities required to maintain the continuity capability, including reviews, exercises
+    and updates, are planned with owners and dates, and their completion is tracked.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Annual continuity activity calendar with an owner per activity
+  - Completion status for the activities due in the current period
+  - Record of any activity deferred, with the reason and the new date
+  guidance: Put the exercises in the same calendar the rest of the business uses. A separate continuity
+    calendar is the first thing to be dropped in a busy quarter.
+  maps_to:
+  - A.5.30
+  - A.5.29
+catalogue_type: curated
+category: security
+region: global
+jurisdiction: ISO/IEC (international standard)

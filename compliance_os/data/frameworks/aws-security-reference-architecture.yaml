@@ -1,0 +1,18 @@
+id: aws-security-reference-architecture
+name: AWS Security Reference Architecture
+version: '2022'
+locale: en
+authority: Amazon Web Services
+source_url: https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html
+description: Reference architecture for securing multi-account AWS environments. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: cloud
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Amazon Web Services

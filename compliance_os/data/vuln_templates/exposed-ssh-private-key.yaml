@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-ssh-private-key
+info:
+  name: Exposed SSH private key
+  severity: critical
+  category: exposure
+  description: A PEM private key is served from the document root. Any client that can reach the host
+    can now authenticate wherever that key is authorised.
+  tags:
+  - exposure
+  - secrets
+  - ssh
+  cvss: 9.8
+http:
+- method: GET
+  path: /.ssh/id_rsa
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: '-----BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY-----'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: 'Remove the key from the served tree and rotate it: generate a new pair, install the
+  public half, and remove the old key from every authorized_keys file.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

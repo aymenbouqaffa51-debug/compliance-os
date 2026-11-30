@@ -1,0 +1,19 @@
+id: nerc-cip
+name: NERC Critical Infrastructure Protection (CIP) Reliability Standards
+version: '2024'
+locale: en
+authority: North American Electric Reliability Corporation
+source_url: https://www.nerc.com/pa/Stand/Pages/ReliabilityStandards.aspx
+description: Mandatory reliability standards for the North American bulk electric system, covering cyber
+  asset identification, access, incident reporting and recovery. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: industrial
+region: us
+catalogue_type: reference
+sector: energy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: North American Electric Reliability Corporation

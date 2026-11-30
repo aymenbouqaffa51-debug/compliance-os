@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-phpinfo
+info:
+  name: phpinfo() output exposed
+  severity: medium
+  category: exposure
+  description: A phpinfo() page is reachable. It discloses the exact PHP build, loaded extensions,
+    real filesystem paths, and the values of environment variables -- including secrets that were
+    exported into the process.
+  tags:
+  - exposure
+  - php
+http:
+- method: GET
+  path: /phpinfo.php
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: PHP Version
+  - kind: body_contains
+    value: php.ini
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Delete any phpinfo() script from production, then verify no environment secret was readable
+  from it. Rotate those that were.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

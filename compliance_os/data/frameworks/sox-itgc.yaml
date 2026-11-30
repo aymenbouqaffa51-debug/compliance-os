@@ -1,0 +1,92 @@
+id: sox-itgc
+name: SOX ITGC — IT General Controls
+version: 404 / 302
+locale: en
+authority: U.S. Securities and Exchange Commission / PCAOB
+source_url: https://www.sec.gov/rules-regulations/staff-guidance/compliance-disclosure-interpretations/division-corporation-finance-sarbanes-oxley-act-2002-frequently-asked-questions
+description: 'Contrôles généraux informatiques qui soutiennent la fiabilité du reporting financier d''une
+  société cotée aux États-Unis : gestion des accès, gestion des changements, exploitation et continuité.'
+disclaimer: La conformité SOX est attestée par la direction et l'auditeur externe. Ce fichier reformule
+  les contrôles généraux attendus pour la préparation ; l'application est conditionnée à la cotation de
+  la société.
+controls:
+- id: ITGC-AC
+  title: Gestion des accès et des privilèges
+  ref: ITGC-AC
+  theme: Access to Programs and Data
+  objective: 'L''accès aux applications et données qui alimentent le reporting financier est contrôlé
+    : approbation préalable, moindre privilège, revue périodique et retrait au départ.'
+  weight: 5.0
+  evidence:
+  - Demandes d'accès approuvées
+  - Preuve de revue périodique des habilitations
+  - Preuve de retrait au départ
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity
+  guidance: Actif uniquement pour une societe cotee soumise a l'attestation.
+- id: ITGC-CHG
+  title: Gestion des changements
+  ref: ITGC-CHG
+  theme: Program Changes
+  objective: Les changements affectant les applications financières sont autorisés, testés et approuvés
+    avant mise en production, avec une séparation entre développement et production.
+  weight: 5.0
+  evidence:
+  - Tickets de changement avec approbations
+  - Preuve de test avant mise en production
+  - Séparation des environnements
+  maps_to:
+  - A.8.32
+  - A.8.31
+  - A.5.3
+  - MA05-20-05
+  applicability: conditional
+  condition: is_public_entity
+  guidance: Actif uniquement pour une societe cotee soumise a l'attestation.
+- id: ITGC-OPS
+  title: Exploitation et traitement des tâches
+  ref: ITGC-OPS
+  theme: Computer Operations
+  objective: Les traitements planifiés qui alimentent le reporting sont surveillés, les échecs sont détectés
+    et traités, et les journaux d'exploitation sont conservés.
+  weight: 4.0
+  evidence:
+  - Calendrier des traitements planifiés
+  - Preuve de surveillance et de traitement des échecs
+  - Journaux d'exploitation conservés
+  maps_to:
+  - A.8.16
+  - A.8.15
+  applicability: conditional
+  condition: is_public_entity
+  guidance: Actif uniquement pour une societe cotee soumise a l'attestation.
+- id: ITGC-BCP
+  title: Sauvegarde et continuité
+  ref: ITGC-BCP
+  theme: Backup and Recovery
+  objective: Les données financières sont sauvegardées et la restauration est testée périodiquement, avec
+    un plan de continuité couvrant les systèmes de reporting.
+  weight: 4.5
+  evidence:
+  - Politique de sauvegarde
+  - Preuve de restauration testée
+  - Plan de continuité des systèmes financiers
+  maps_to:
+  - A.8.13
+  - A.5.30
+  - MA05-20-08
+  applicability: conditional
+  condition: is_public_entity
+  guidance: Actif uniquement pour une societe cotee soumise a l'attestation.
+granularity: control-area
+category: other
+coverage_note: Quatre domaines ITGC. L'application réelle dépend du périmètre des comptes significatifs
+  et de l'évaluation de l'auditeur externe.
+catalogue_type: curated
+jurisdiction: U.S. Securities and Exchange Commission / PCAOB
+region: us

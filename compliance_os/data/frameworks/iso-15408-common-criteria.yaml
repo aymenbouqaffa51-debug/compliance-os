@@ -1,0 +1,18 @@
+id: iso-15408-common-criteria
+name: Common Criteria / ISO/IEC 15408
+version: '2022'
+locale: en
+authority: ISO/IEC
+source_url: https://www.commoncriteriaportal.org/cc/
+description: Security evaluation criteria for IT products. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: security
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISO/IEC

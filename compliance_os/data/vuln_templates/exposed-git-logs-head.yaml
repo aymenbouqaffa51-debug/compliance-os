@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-git-logs-head
+info:
+  name: Exposed .git/logs/HEAD reflog
+  severity: high
+  category: exposure
+  description: The git reflog is retrievable. It discloses commit subjects, author identities and
+    timestamps even when the object store is unreachable.
+  tags:
+  - exposure
+  - git
+http:
+- method: GET
+  path: /.git/logs/HEAD
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: '(?m)^[0-9a-f]{40} [0-9a-f]{40} '
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Deny /.git/ at the web server. The reflog is metadata, not source, but it leaks identities
+  and internal change history.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,562 @@
+id: iso-27017
+name: ISO/IEC 27017:2015 (withdrawn legacy control summary)
+version: 2015 (withdrawn; superseded by 2026 edition)
+locale: en
+authority: ISO/IEC 27017:2015
+source_url: https://www.iso.org/standard/27017
+description: 'Cloud-specific controls layered on ISO/IEC 27002. It carries two parts: the cloud clauses
+  (CLD) that define which of the shared roles belongs to the cloud service customer and which to the cloud
+  service provider, and the extended Annex A clauses that add cloud detail to classic controls. Use it
+  when a client consumes IaaS, PaaS or SaaS and has to prove it governs its own half of the shared responsibility
+  model. The 2015 edition is withdrawn; ISO/IEC 27017:2026 is listed separately as reference-only.'
+disclaimer: This file does not reproduce ISO text under copyright. Each entry is an operational restatement
+  written for assessment. It is not a certification and not a legal opinion. The split of responsibilities
+  in any specific service is set by that provider contract, not by this file. This legacy summary does
+  not establish coverage of the 2026 edition.
+controls:
+- id: ISO27017-CLD6.3.1
+  title: Shared roles and responsibilities are documented for each cloud service used
+  ref: 6.3.1
+  theme: CLD Shared roles
+  objective: For every cloud service in use, the security controls are allocated in writing between the
+    cloud service customer and the cloud service provider, and the customer knows which allocation it
+    has to evidence itself.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Responsibility matrix per cloud service naming each control and its owning party
+  - Extract of the provider agreement or service description that the matrix is based on
+  - Agenda or sign-off showing the matrix was reviewed with the service owner
+  guidance: Every later gap is arguable until this exists. Start from the provider responsibility matrix,
+    mark the rows the client owns, and keep the provider version that was current at signature.
+  maps_to:
+  - A.5.23
+  - A.5.19
+- id: ISO27017-CLD8.1.1
+  title: Customer assets are returned or removed at the end of the cloud service
+  ref: 8.1.1
+  theme: CLD Asset return
+  objective: The agreement states what happens to customer data, configuration and accounts at termination,
+    and the customer can show it recovered what it needed before the service ended.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Contract clause covering exit, data return format and retention window after termination
+  - Completed exit checklist from the last service that was retired
+  - Export archive listing produced at exit, with checksum
+  guidance: The failure mode is a service nobody remembers owning. Keep a register of cloud services with
+    a named owner so exit is triggered by a decision rather than by a renewal surprise.
+  maps_to:
+  - A.5.11
+  - A.8.10
+- id: ISO27017-CLD9.5.1
+  title: Administrator operational security for cloud services
+  ref: 9.5.1
+  theme: CLD Administration
+  objective: Administrative activity on cloud services is performed under defined procedures, by named
+    individuals, with privileged actions attributable to a person.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Procedures for console and API administration, including who may change what
+  - Cloud provider audit or activity log export showing named actors on privileged calls
+  - List of administrative accounts with the individual each one belongs to
+  guidance: A shared administrator account destroys attribution for every later finding. Where the provider
+    offers identity federation, assert it so console access is tied to the corporate identity rather than
+    a local password.
+  maps_to:
+  - A.8.2
+  - A.5.18
+- id: ISO27017-CLD11.2.2
+  title: Customer virtual environments are separated from provider management
+  ref: 11.2.2
+  theme: CLD Virtual environment
+  objective: The customer environments are isolated from the provider management plane and from other
+    tenants, and the isolation mechanism is described in the service documentation.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Provider documentation of the isolation model for compute, storage and network
+  - Architecture diagram of the client account or subscription boundary
+  - Result of the last review of the isolation claim against the deployed design
+  guidance: This is normally evidenced from the provider side. The client-side duty is to confirm the
+    design does not punch through the boundary, for example by sharing a management network with a third
+    party.
+  maps_to:
+  - A.8.22
+  - A.5.23
+- id: ISO27017-CLD12.1.4
+  title: Procedures for administrative operations on the virtual environment
+  ref: 12.1.4
+  theme: CLD Virtual environment
+  objective: Changes to virtual infrastructure, images and templates follow a documented procedure with
+    approval and a rollback path.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Change procedure covering image, template and network changes
+  - Three recent change records with approval and outcome
+  - Image or template version register with dates of promotion
+  guidance: Infrastructure as code is the strongest evidence here, because the change record is the commit.
+    If the client still clicks, the ticket is the only evidence there is.
+  maps_to:
+  - A.8.32
+  - A.8.9
+- id: ISO27017-CLD12.4.5
+  title: Monitoring of cloud services and of the provider's service levels
+  ref: 12.4.5
+  theme: CLD Monitoring
+  objective: The customer monitors the cloud services it consumes and reviews provider service reports
+    and status notifications, so a degraded or changed service is noticed rather than discovered by users.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Monitoring dashboard or alert configuration covering the services in use
+  - Subscription record for provider status and incident notifications
+  - Review notes from the last periodic review of provider service reports
+  guidance: Provider status pages are not monitoring. The useful evidence shows the client's own availability
+    and error-rate signals, plus a human who reads the provider notices.
+  maps_to:
+  - A.8.16
+  - A.5.22
+- id: ISO27017-CLD13.1.4
+  title: Virtualisation and cloud administration responsibilities are aligned
+  ref: 13.1.4
+  theme: CLD Administration
+  objective: Where administration is split between a virtualisation layer and a cloud layer, the duties
+    and communication paths between the two groups are defined so no task falls between them.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 1.0
+  evidence:
+  - Record of the administration roles across both layers and their boundaries
+  - Escalation path used for cross-layer changes or faults
+  - Post-incident notes where a cross-layer handover failed or held
+  guidance: This matters most in private cloud or a hosted virtualisation estate. In public cloud the
+    client usually owns both layers, and the same person holds both roles.
+  maps_to:
+  - A.5.2
+  - A.5.23
+- id: ISO27017-CLD18.1.2
+  title: Due diligence on the cloud provider and on co-tenancy risk
+  ref: 18.1.2
+  theme: CLD Due diligence
+  objective: The customer assesses the provider before use and periodically afterwards, including the
+    risk that other tenants of the service affect it.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Provider assessment record with the criteria used and the date of the last review
+  - Copies of the provider independent assurance report and its period of coverage
+  - Register of provider-side changes that triggered a reassessment
+  guidance: Read the assurance report for scope exclusions, not just the opinion. A report that excludes
+    the very region or service the client uses proves less than it appears to.
+  maps_to:
+  - A.5.19
+  - A.5.22
+- id: ISO27017-A.5.1.1
+  title: Cloud information security policy
+  ref: A.5.1.1
+  theme: A.5 Organisational
+  objective: The information security policy addresses the use of cloud services, including which data
+    may go to which service class and who authorises a new service.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Policy section or appendix covering cloud service use and data placement
+  - Approval record and date of the last review
+  - List of approved services with the data classification each may hold
+  guidance: The policy earns its place by naming services and data classes. A policy that says cloud must
+    be secure has given nobody a decision to make.
+  maps_to:
+  - A.5.1
+  - A.5.12
+- id: ISO27017-A.6.1.1
+  title: Cloud security roles are defined and assigned
+  ref: A.6.1.1
+  theme: A.6 People
+  objective: The roles needed to operate the cloud estate, including who approves access and who owns
+    each service, are defined and filled by named people.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Role descriptions covering cloud service ownership and access approval
+  - Named owner recorded against each cloud service in the service register
+  - Record of the last review confirming each role is still filled
+  guidance: An unowned service is the cheapest way to acquire an unpatched internet-facing asset. The
+    register and the owner list should be the same document.
+  maps_to:
+  - A.5.2
+  - A.5.4
+- id: ISO27017-A.8.1.1
+  title: Asset inventory distinguishes customer-controlled from provider-controlled assets
+  ref: A.8.1.1
+  theme: A.8 Technological
+  objective: The asset inventory records cloud assets the customer controls and states which assets belong
+    to the provider, so responsibility is not assumed for what the provider runs.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Inventory export with an owner field and a control-boundary field per asset
+  - Provider inventory or resource listing used to reconcile the customer inventory
+  - Reconciliation performed date and the differences resolved
+  guidance: Reconciliation against the provider API is what keeps the inventory honest. Manual inventories
+    drift within one quarter of the first unrecorded console click.
+  maps_to:
+  - A.5.9
+- id: ISO27017-A.8.2.1
+  title: Privileged access to cloud services is restricted and reviewed
+  ref: A.8.2.1
+  theme: A.8 Technological
+  objective: Privileged cloud roles and permissions are granted on documented approval, limited to what
+    the role needs, and reviewed at a defined interval.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Role and policy definitions attached to identities, exported from the provider
+  - Approval record for the last three privileged grants
+  - Last access review with each privileged identity confirmed or removed
+  guidance: Look for wildcard policies and standing administrator roles first. Those two patterns account
+    for most of the effective risk in a small cloud estate.
+  maps_to:
+  - A.8.2
+  - A.5.15
+- id: ISO27017-A.9.2.2
+  title: Customer-side provisioning and revocation of cloud access
+  ref: A.9.2.2
+  theme: A.9 Access control
+  objective: Access to cloud services is granted against an approved request and removed when the person
+    leaves or changes role, with the removal recorded.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Access request and approval records for recent joiners
+  - Leaver checklist showing cloud access revocation with a timestamp
+  - Joiner-mover-leaver list reconciled against the identity provider
+  guidance: The leaver half is the one that fails. Test one recent departure end to end and keep the ticket
+    that proves the account was disabled rather than merely removed from a group.
+  maps_to:
+  - A.5.18
+  - A.5.16
+- id: ISO27017-A.9.2.3
+  title: Provider administrator access to customer data is controlled and logged
+  ref: A.9.2.3
+  theme: A.9 Access control
+  objective: Where provider personnel can reach customer data for support, that access is authorised,
+    time-bound and logged, and the customer can obtain the record.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Contract clause on provider support access and its notification requirement
+  - Sample of provider support-access records for the review period
+  - Customer approval record for one instance of provider support access
+  guidance: This is the control that turns a provider promise into something testable. Ask for the access
+    log for one support case and check it names the individual and the time window.
+  maps_to:
+  - A.5.18
+  - A.8.15
+- id: ISO27017-A.9.4.1
+  title: Secret authentication information for cloud users is managed
+  ref: A.9.4.1
+  theme: A.9 Access control
+  objective: Cloud credentials, API keys and access tokens are issued individually, stored protected,
+    rotated on a defined schedule and revoked when no longer needed.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Credential inventory with owner, creation date and last rotation per key
+  - Rotation schedule and records of the last rotation completed
+  - Secret store configuration or export showing keys are not held in source or plaintext
+  guidance: Long-lived access keys in a repository are the most common single finding in this section.
+    Check the client's own repositories as well as the console.
+  maps_to:
+  - A.5.17
+  - A.8.24
+- id: ISO27017-A.9.5.1
+  title: Documented operational procedures for cloud administration
+  ref: A.9.5.1
+  theme: A.9 Access control
+  objective: Routine cloud administration tasks are written down, so they can be performed consistently
+    and survive the departure of the person who usually does them.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 1.0
+  evidence:
+  - Procedure documents for the routine administrative tasks in use
+  - Date of last review and the reviewer recorded on each procedure
+  - Evidence a procedure was followed for one recent task
+  guidance: Write the runbook for the tasks that are done quarterly or rarely, not the daily ones. Quarterly
+    tasks are where memory has already failed.
+  maps_to:
+  - A.8.9
+  - A.8.32
+- id: ISO27017-A.10.1.1
+  title: Encryption and key management for data held in cloud services
+  ref: A.10.1.1
+  theme: A.10 Cryptography
+  objective: Data is encrypted in transit and at rest according to its classification, and the customer
+    knows who holds each key and what happens if the provider is asked for data.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Encryption configuration per data store with the algorithm and key custodian recorded
+  - Key management policy and the rotation interval in force
+  - Record showing at least one key rotation completed
+  guidance: Provider-managed keys solve theft of disks but not a lawful request to the provider. If the
+    classification demands that distinction, the key has to be customer-managed.
+  maps_to:
+  - A.8.24
+  - A.5.12
+- id: ISO27017-A.11.2.2
+  title: Physical protection of cloud infrastructure and removal of assets
+  ref: A.11.2.2
+  theme: A.11 Physical
+  objective: The customer relies on stated provider physical controls, and knows which equipment it owns
+    physically and what happens when that equipment leaves service.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 1.0
+  evidence:
+  - Provider physical security description or assurance report section
+  - List of customer-owned equipment located at provider or third-party sites
+  - Disposal or return record for the last item of customer-owned equipment retired
+  guidance: Mostly a documentation control for public cloud. It becomes real for colocation and for customer-owned
+    hardware inside a provider facility.
+  maps_to:
+  - A.7.1
+  - A.5.11
+- id: ISO27017-A.12.3.1
+  title: Backup of cloud-hosted information and the split of backup duty
+  ref: A.12.3.1
+  theme: A.12 Operations
+  objective: Backups exist for the data the customer is responsible for, cover the agreed recovery point,
+    and are tested by restoration rather than assumed from a green status.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Backup policy stating frequency, retention and scope per data store
+  - Backup job history for the review period
+  - Restoration test record with the date, the data restored and the outcome
+  guidance: Provider snapshot features are not a backup programme until someone restores from them. Keep
+    the last restore test even if it was a partial restore into a scratch account.
+  maps_to:
+  - A.8.13
+  - A.8.14
+- id: ISO27017-A.12.4.1
+  title: Event logging in the cloud and access to the logs
+  ref: A.12.4.1
+  theme: A.12 Operations
+  objective: Security-relevant events from cloud services are logged, the logs are retained for a defined
+    period, and the customer can retrieve them independently of the provider console.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Logging configuration per service showing which event classes are enabled
+  - Retention setting and the storage location holding the logs
+  - Sample export of the last seven days of logs from the log store
+  guidance: Default retention is often measured in days. If the incident response procedure assumes a
+    month, that mismatch is the finding.
+  maps_to:
+  - A.8.15
+- id: ISO27017-A.12.4.3
+  title: Administrator and operator activity in the cloud is recorded
+  ref: A.12.4.3
+  theme: A.12 Operations
+  objective: Administrative actions taken through the provider console and API are logged with the acting
+    identity, the resource changed and the time, and the logs are protected from the administrator being
+    logged.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Provider audit trail configuration or trail listing with the destination bucket or account
+  - Sample audit record for one recent administrative change
+  - Access policy showing administrators cannot delete or edit the trail
+  guidance: A trail an administrator can delete does not survive the incident it is needed for. Ship it
+    to a separate account or an append-only store.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ISO27017-A.12.5.1
+  title: Separation of virtual environments, storage and network
+  ref: A.12.5.1
+  theme: A.12 Operations
+  objective: Production, test and development virtual environments are separated so a change or fault
+    in one does not reach the others, and data does not move between them by accident.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Environment inventory listing accounts, subscriptions or projects used for each environment
+  - Network separation evidence such as separate VPCs or documented peering rules
+  - Record of the last check that test environments hold no production data, or hold masked data
+  guidance: Separate accounts are the clean separation. Separate name prefixes inside one account are
+    a naming convention, not a boundary.
+  maps_to:
+  - A.8.22
+  - A.8.33
+- id: ISO27017-A.12.6.1
+  title: Vulnerability management across the cloud estate
+  ref: A.12.6.1
+  theme: A.12 Operations
+  objective: The customer scans or receives scan data for the assets it controls in the cloud, tracks
+    the findings to closure, and knows which assets the provider is responsible for.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Scan configuration or subscription to the provider vulnerability service
+  - Findings register with severity, owner, due date and current state
+  - Closure record for the highest severity finding remediated this period
+  guidance: A scanner nobody reads is not a control. The evidence that matters is the closed finding with
+    a date, not the scan report that opened it.
+  maps_to:
+  - A.8.8
+- id: ISO27017-A.13.1.1
+  title: Network security controls around cloud services
+  ref: A.13.1.1
+  theme: A.13 Communications
+  objective: Cloud networks are segmented, ingress and egress are restricted to what is needed, and management
+    interfaces are not exposed to the open internet without protection.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Security group, firewall or network policy export for the production environment
+  - List of internet-facing endpoints with the protection in front of each
+  - Record of the last review of rules, with rules removed
+  guidance: Sort the ruleset by source 0.0.0.0/0 and read the management ports. That single query finds
+    most of what matters in a cloud network review.
+  maps_to:
+  - A.8.20
+  - A.8.21
+  - A.8.22
+- id: ISO27017-A.13.2.1
+  title: Protection of information in transit between the customer and the cloud
+  ref: A.13.2.1
+  theme: A.13 Communications
+  objective: Data moving between customer systems, users and cloud services is protected in transit, and
+    transfers to third parties are covered by an agreed protection.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Endpoint configuration showing TLS versions and cipher policy in force
+  - Data flow diagram marking which flows cross a trust boundary and how each is protected
+  - Contract or agreement covering data exchanged with each third party
+  guidance: Find the flows that bypass the front door, such as direct database connections from a laptop.
+    Those are the ones missing protection in practice.
+  maps_to:
+  - A.5.14
+  - A.8.24
+- id: ISO27017-A.15.1.1
+  title: Cloud service agreements carry the security requirements
+  ref: A.15.1.1
+  theme: A.15 Supplier
+  objective: Each cloud service agreement states the security obligations, service levels, notification
+    duties and the customer's rights to evidence, in terms the customer can enforce.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.0
+  evidence:
+  - Signed agreement or click-accepted terms as retained at signature date
+  - Requirement checklist showing each security requirement and where the agreement covers it
+  - Gap list for accepted terms that depart from the requirement
+  guidance: Click-accepted terms change without notice. Keep the version in force at signature and a note
+    of who watches for changes.
+  maps_to:
+  - A.5.20
+  - A.5.31
+- id: ISO27017-A.16.1.1
+  title: Incident management responsibilities across the shared model
+  ref: A.16.1.1
+  theme: A.16 Incident
+  objective: The incident process states who does what when a cloud service is involved, including who
+    contacts the provider and who decides on customer notification.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Incident process section covering provider-side incidents
+  - Contact list with the provider support or escalation path in use
+  - Record of at least one incident handled jointly with a provider, or a tabletop covering it
+  guidance: Write down the provider case number field in the incident record. Without it, the timeline
+    cannot be reconstructed afterwards.
+  maps_to:
+  - A.5.24
+  - A.5.26
+- id: ISO27017-A.16.1.5
+  title: Response to cloud service incidents and provider notifications
+  ref: A.16.1.5
+  theme: A.16 Incident
+  objective: Provider incident notifications are received, triaged against the customer's affected services,
+    and answered with a documented decision.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Notification subscription settings and the address or channel they reach
+  - Triage record for the last provider notification received
+  - Decision note stating whether customer data or obligations were affected
+  guidance: The duty is to decide, not to read. A notification with no recorded decision is indistinguishable
+    from one that was never seen.
+  maps_to:
+  - A.5.25
+  - A.5.26
+- id: ISO27017-A.18.1.1
+  title: Compliance with cloud agreements and applicable obligations
+  ref: A.18.1.1
+  theme: A.18 Compliance
+  objective: The customer identifies the legal, regulatory and contractual obligations that apply to the
+    data it places in cloud services, and can show each is met for the services in use.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Obligations register linked to the cloud services that hold the affected data
+  - Statement of the data residency and transfer position per service
+  - Record of the last review of obligations against the service inventory
+  guidance: Data residency is a contractual and legal question, not a technical one. Record where the
+    provider may store and process the data, not merely the region selected at creation.
+  maps_to:
+  - A.5.31
+  - A.5.34
+- id: ISO27017-A.8.3.1
+  title: Deletion of customer data at service exit, including copies and backups
+  ref: A.8.3.1
+  theme: A.8 Technological
+  objective: When a cloud service is retired or the customer leaves it, the data is deleted or returned
+    in the agreed form, and the customer holds evidence that copies and backups were covered.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 2.0
+  evidence:
+  - Deletion or return confirmation from the provider with the date and scope
+  - Internal deletion record for customer-side copies, exports and cached extracts
+  - Retention exception list naming any backup still holding the data and its expiry
+  guidance: 'The usual gap is customer-side copies: exports on a laptop, a spreadsheet sent by email.
+    The provider confirmation never covers those.'
+  maps_to:
+  - A.8.10
+  - A.5.33
+catalogue_type: curated
+category: cloud
+region: global
+jurisdiction: ISO/IEC (international standard)

@@ -1,0 +1,178 @@
+id: quebec-law-25
+name: Quebec Law 25 - protection of personal information in the private sector (section-level selection)
+version: '2021'
+locale: en
+authority: Assemblee nationale du Quebec - Commission d'acces a l'information
+source_url: https://www.legisquebec.gouv.qc.ca/en/document/cs/P-39.1
+description: Section-level selection from the Quebec Act respecting the protection of personal information
+  in the private sector as modernised by Law 25, covering governance, consent, transparency, confidentiality
+  by default, access, security, breach and transfer assessment.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: QC25-GOV
+  title: Governance and person in charge
+  ref: Section 3.1
+  theme: Governance
+  objective: A person is designated as responsible for the protection of personal information, and the
+    enterprise has policies and practices that are published.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Designation record for the person responsible
+  - Published policies and practices for the protection of personal information
+  - Evidence the responsible person was consulted on a recent project
+  maps_to:
+  - A.5.1
+  - A.5.2
+  - MA09-08-11
+- id: QC25-CONSENT
+  title: Consent requirements
+  ref: Section 14
+  theme: Consent
+  objective: Consent is clear, free and informed, given for specific purposes, and requested separately
+    for each purpose where the context requires it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Consent request wording per purpose
+  - Consent record showing what was consented to
+  - Evidence a withdrawal of consent was actioned
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: QC25-TRANSPARENCY
+  title: Transparency of collection
+  ref: Section 8
+  theme: Transparency
+  objective: At the time of collection the person is told the purpose, the means of collection, the rights
+    available and, where applicable, the third parties to whom the information may be disclosed.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notice shown at each collection point
+  - Statement of the third parties or categories disclosed
+  - Published rights and how to exercise them
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: QC25-DEFAULT
+  title: Confidentiality by default
+  ref: Section 9.1
+  theme: Defaults
+  objective: Privacy settings are set to the highest level of confidentiality by default, without any
+    intervention by the person concerned.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Screenshot or configuration showing the default settings
+  - Statement of which settings are adjustable and their default
+  - Evidence the default was not lowered for a recent release
+  maps_to:
+  - A.5.34
+  - A.8.27
+- id: QC25-ACCESS
+  title: Access by the person concerned
+  ref: Section 27
+  theme: Rights
+  objective: A person can access the personal information held about them and obtain an account of its
+    use, within the statutory period.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Access procedure with the stated timeframe
+  - Request log showing receipt and response dates
+  - Redaction approach for third-party information
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: QC25-RECTIFY
+  title: Rectification and deletion
+  ref: Section 28
+  theme: Rights
+  objective: A person can require correction of inaccurate, incomplete or ambiguous information, and deletion
+    where collection was not justified.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Rectification and deletion procedure
+  - Log of requests and outcomes
+  - Evidence a correction reached downstream systems
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: QC25-SECURITY
+  title: Security measures
+  ref: Section 10
+  theme: Security
+  objective: Reasonable measures ensure the protection of personal information, and the level of protection
+    is appropriate to the sensitivity of the information.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Measure inventory with sensitivity rationale per category
+  - Evidence the measures operate in practice
+  - Record of the last review after a material change
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.5.12
+  - MA09-08-06
+- id: QC25-INCIDENT
+  title: Incident notification
+  ref: Section 3.5
+  theme: Incidents
+  objective: An incident involving personal information is assessed for the risk of serious injury, and
+    notified to the Commission and to affected persons where the threshold is met.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Incident assessment procedure applying the risk threshold
+  - Incident register showing assessment and notification decisions
+  - Notification template with the required content
+  maps_to:
+  - A.5.25
+  - A.5.26
+  - MA05-20-07
+- id: QC25-TRANSFER
+  title: Assessment before communication outside Quebec
+  ref: Section 17
+  theme: Transfers
+  objective: Before personal information is communicated outside Quebec, an assessment considers sensitivity,
+    purpose, protections and the legal regime of the destination.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Written assessment for a current out-of-province transfer
+  - Statement of the protections applied
+  - Record of the last review of the assessment
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+- id: QC25-PRIVACY-OFFICER
+  title: Privacy officer functions and complaint handling
+  ref: Sections 3.2-3.4
+  theme: Governance
+  objective: The person responsible handles access and rectification requests and complaints arising from
+    the Act, and the function is accessible to the public.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Procedure for complaints with the responsible person named
+  - Complaint log with resolution dates
+  - Published contact for the responsible person
+  maps_to:
+  - A.5.5
+  - A.5.26
+category: privacy
+region: global
+catalogue_type: curated
+sector: privacy
+granularity: section (10 sections of the modernised Act)
+coverage_note: Law 25 brought its provisions into force in stages from September 2022 to September 2024,
+  so the commencement position should be confirmed. This selection keeps ten sections that create an operational
+  duty; it is not the Act's text and the French version prevails.
+jurisdiction: Quebec, Canada (Law 25)

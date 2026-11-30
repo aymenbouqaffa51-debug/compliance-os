@@ -1,0 +1,19 @@
+id: eba-ict-risk
+name: EBA Guidelines on ICT and Security Risk Management
+version: '2019'
+locale: en
+authority: European Banking Authority
+source_url: https://www.eba.europa.eu/regulation-and-policy/internal-governance/guidelines-on-ict-and-security-risk-management
+description: ICT and security risk guidance for financial institutions. Check current DORA interaction
+  and applicability. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: eu
+catalogue_type: reference
+sector: financial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Banking Authority

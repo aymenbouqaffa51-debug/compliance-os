@@ -1,0 +1,171 @@
+id: hitrust-csf
+name: HITRUST CSF — e1, i1, r2
+version: 11.0 (legacy summary)
+locale: en
+authority: HITRUST Alliance
+source_url: https://23257256.fs1.hubspotusercontent-na1.net/hubfs/23257256/Agreements/HITRUST%20CSF%20License%20Agreement.pdf
+description: Cadre certifiable de sécurité des informations de santé, organisé en dix domaines d'exigences.
+  La sélection couvre les domaines communs aux trois niveaux d'évaluation (e1 essentiel, i1 implémenté,
+  r2 axé sur le risque) pour une organisation technologique traitant des données de santé. The latest
+  published CSF release is v11.9; see the current reference entry.
+disclaimer: HITRUST délivre une certification via des évaluateurs agréés. Ce fichier reformule les domaines
+  d'exigences pour la préparation ; il ne remplace pas l'évaluation officielle ni ne reproduit le texte
+  du cadre. This summary reflects an earlier CSF generation and does not establish coverage of v11.9.
+controls:
+- id: HIT-01
+  title: Programme de sécurité de l'information
+  ref: HIT-01
+  theme: 01 Information Security Management
+  objective: Un programme de sécurité est établi avec une politique approuvée, des responsabilités attribuées,
+    un comité de sécurité actif et une revue périodique de l'efficacité du programme.
+  weight: 4.0
+  evidence:
+  - Politique de sécurité approuvée et datée
+  - Composition et comptes rendus du comité sécurité
+  - Rapport de revue annuelle du programme
+  maps_to:
+  - A.5.1
+  - A.5.4
+- id: HIT-02
+  title: Gestion des accès
+  ref: HIT-02
+  theme: 02 Access Control
+  objective: L'accès aux informations est autorisé selon le besoin métier, avec identification unique,
+    moindre privilège, revue périodique et retrait effectif au départ.
+  weight: 4.5
+  evidence:
+  - Matrice des rôles et droits
+  - Preuve de revue périodique des accès
+  - Preuve de retrait au départ
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - MA05-20-11
+- id: HIT-03
+  title: Ressources humaines et sécurité
+  ref: HIT-03
+  theme: 03 Human Resources Security
+  objective: Les obligations de sécurité sont formalisées avant l'embauche, le personnel est sensibilisé,
+    et les accès sont révoqués puis les obligations rappelées au départ.
+  weight: 3.0
+  evidence:
+  - Clause de confidentialité signée
+  - Registre de sensibilisation
+  - Checklist de sortie complétée
+  maps_to:
+  - A.6.2
+  - A.6.3
+  - A.6.5
+- id: HIT-04
+  title: Gestion des actifs
+  ref: HIT-04
+  theme: 04 Asset Management
+  objective: Les actifs informationnels sont inventoriés, classifiés et associés à un propriétaire, avec
+    des règles d'usage acceptable et de restitution.
+  weight: 3.5
+  evidence:
+  - Inventaire des actifs avec propriétaire
+  - Schéma de classification appliqué
+  - Politique d'usage acceptable signée
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - MA05-20-03
+- id: HIT-05
+  title: Sécurité physique et environnementale
+  ref: HIT-05
+  theme: 05 Physical and Environmental Security
+  objective: Les zones sensibles sont protégées par un contrôle d'accès physique tracé, et les équipements
+    sont protégés contre les menaces environnementales.
+  weight: 3.5
+  evidence:
+  - Plan des zones sécurisées
+  - Journal des accès physiques
+  - Preuve de protection environnementale
+  maps_to:
+  - A.7.2
+  - A.7.4
+  - A.7.5
+- id: HIT-06
+  title: Sécurité des opérations
+  ref: HIT-06
+  theme: 06 Operations Management
+  objective: 'Les opérations sont documentées et contrôlées : séparation des environnements, gestion des
+    changements, sauvegardes testées et protection contre les malwares.'
+  weight: 4.0
+  evidence:
+  - Procédures d'exploitation
+  - Preuve de test de restauration
+  - Procédure de changement avec approbations
+  maps_to:
+  - A.8.13
+  - A.8.32
+  - MA05-20-08
+- id: HIT-07
+  title: Sécurité des communications
+  ref: HIT-07
+  theme: 07 Communications and Operations
+  objective: Les réseaux sont segmentés et protégés, les échanges avec l'extérieur sont chiffrés, et les
+    informations en transit ne peuvent être interceptées ni altérées.
+  weight: 4.0
+  evidence:
+  - Schéma de segmentation réseau
+  - Preuve de TLS sur les flux externes
+  - Configuration des pare-feux
+  maps_to:
+  - A.8.20
+  - A.8.24
+  - MA05-20-12
+- id: HIT-08
+  title: Acquisition et développement de systèmes
+  ref: HIT-08
+  theme: 08 Systems Acquisition
+  objective: Les exigences de sécurité sont intégrées dès l'acquisition et tout au long du cycle de développement,
+    avec revue de code et tests de sécurité avant mise en production.
+  weight: 4.0
+  evidence:
+  - Exigences de sécurité dans les projets
+  - Rapports de tests de sécurité
+  - Guide de développement sécurisé
+  maps_to:
+  - A.8.25
+  - A.8.29
+  - MA05-20-05
+- id: HIT-09
+  title: Gestion des incidents
+  ref: HIT-09
+  theme: 09 Incident Management
+  objective: Les incidents sont détectés, qualifiés, traités et documentés selon une procédure testée,
+    avec information des parties prenantes et retour d'expérience.
+  weight: 4.0
+  evidence:
+  - Plan de réponse aux incidents
+  - Registre des incidents avec délais
+  - Post-mortems documentés
+  maps_to:
+  - A.5.26
+  - A.5.27
+  - MA05-20-07
+- id: HIT-10
+  title: Continuité et conformité
+  ref: HIT-10
+  theme: 10 Business Continuity and Compliance
+  objective: Un plan de continuité est maintenu et testé, et la conformité aux exigences légales, réglementaires
+    et contractuelles est suivie avec preuve.
+  weight: 4.0
+  evidence:
+  - Plan de continuité testé
+  - Registre des obligations légales
+  - Preuve de revue de conformité
+  maps_to:
+  - A.5.29
+  - A.5.31
+  - A.5.30
+granularity: domain
+category: security
+coverage_note: Dix domaines d'exigences, sélection opérationnelle. HITRUST publie des centaines d'exigences
+  au niveau control ; ce jeu couvre les domaines, pas chaque exigence.
+catalogue_type: curated
+region: us
+jurisdiction: HITRUST Alliance

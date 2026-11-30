@@ -1,210 +1,2520 @@
 # AWS account checks (read-only, boto3 SecurityAudit-equivalent calls)
-# Every check maps to ISO 27001 Annex A and to the Moroccan controls where an
-# equivalent obligation exists.
+#
+# Organised as CIS AWS Foundations plus the core services a real account runs:
+# IAM and root, logging and monitoring, storage, databases, compute and containers,
+# then networking, load balancing, KMS and secrets. 89 checks in total.
+#
+# Every `field` below is populated by `collectors_cloud.collect_aws`.
+# `tests/test_collectors_cloud_expanded.py` asserts that mechanically against a
+# fully-populated fake account, so a check whose field the collector never reports
+# cannot ship and silently read NOT_APPLICABLE forever.
+#
+# The credential rule this whole file depends on: with no AWS credentials the
+# collector returns `values={}` and an explanatory `errors` entry, so every check
+# resolves NOT_APPLICABLE. Not one of these can pass without data.
+#
+# `cadence_days` states how often the evidence behind the check goes stale: 30 for
+# identity, credentials and logging; 90 for configuration; 365 for policy and
+# crypto parameters that only change by deliberate decision.
 
 source: aws
 collector: collect_aws
-
 checks:
-  - id: AWS-01
-    title: "Root account has MFA enabled"
-    field: iam.root_mfa_enabled
-    operator: is_true
-    severity: critical
-    controls: [A.5.17, A.8.5, A.8.2]
-    maps_to: [MA05-20-11]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      The root account can do anything and cannot be restricted by policy. It is
-      the single credential whose compromise ends the company.
-    remediation: >
-      Sign in as root -> Security credentials -> Assign an MFA device. Then stop
-      using root: create an admin role and assume it.
+- id: AWS-01
+  title: Root account has MFA enabled
+  field: iam.root_mfa_enabled
+  operator: is_true
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.5
+  - A.8.2
+  - PCIDSS-8.4.2
+  - CSF2-PR-AA-03
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The root account can do anything and cannot be restricted by policy. It is the single credential
+    whose compromise ends the company, and MFA is the only control AWS cannot be configured out of.
 
-  - id: AWS-02
-    title: "No root account access keys exist"
-    field: iam.root_access_keys
-    operator: len_eq
-    value: 0
-    severity: critical
-    controls: [A.8.2, A.5.17]
-    maps_to: [MA05-20-11]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Long-lived root keys are the most commonly leaked AWS credential because
-      they are copied into scripts and CI variables that never rotate.
-    remediation: >
-      Security credentials -> Access keys -> Delete any root key. Replace with
-      IAM roles or short-lived STS credentials.
+    '
+  remediation: 'Sign in as root -> Security credentials -> Assign an MFA device. Prefer a hardware key
+    over a virtual TOTP device. Then stop using root: create an admin role and assume it for day-to-day
+    work.
 
-  - id: AWS-03
-    title: "All IAM users with console access have MFA"
-    field: iam.users_without_mfa
-    operator: len_eq
-    value: 0
-    severity: high
-    controls: [A.5.17, A.8.5]
-    maps_to: [MA05-20-11]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      A console user without MFA is one password away from your production data.
-    remediation: >
-      IAM -> Users -> filter by MFA = No. For each, assign an MFA device or
-      remove console access if the user only needs API access.
+    '
+- id: AWS-02
+  title: No root account access keys exist
+  field: iam.root_access_keys
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.2
+  - A.5.17
+  - PCIDSS-8.2.1
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Root access keys cannot be scoped by any policy and cannot be restricted to an IP or an
+    MFA session. They are the most commonly leaked AWS credential because they get copied into scripts
+    and CI variables that never rotate.
 
-  - id: AWS-04
-    title: "S3 block public access is enabled account-wide"
-    field: s3.account_public_access_blocked
-    operator: is_true
-    severity: critical
-    controls: [A.8.12, A.8.20, A.5.10]
-    maps_to: [MA09-08-06, MA05-20-12]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Public S3 buckets remain one of the most common causes of a data breach.
-      Account-wide block is the only setting that survives a misconfigured
-      bucket policy.
-    remediation: >
-      S3 -> Block Public Access (account level) -> Block all public access. Then
-      check for buckets that legitimately serve public assets and move them to
-      CloudFront with an OAC.
+    '
+  remediation: 'IAM -> Security credentials (root) -> Access keys -> delete every key. Replace each use
+    with an IAM role or short-lived STS credentials, and add the account to an organization with SCPs
+    so a future root key is blocked.
 
-  - id: AWS-05
-    title: "No S3 bucket is publicly readable"
-    field: s3.public_buckets
-    operator: len_eq
-    value: 0
-    severity: critical
-    controls: [A.8.12, A.8.20]
-    maps_to: [MA09-08-06]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      An account-level block is necessary but not sufficient: an explicit bucket
-      policy can still expose an individual bucket.
-    remediation: >
-      Review each flagged bucket's policy and ACL. Remove Principal "*" grants
-      unless the bucket is intentionally public, in which case document why.
+    '
+- id: AWS-03
+  title: Every IAM user with console access has an MFA device
+  field: iam.users_without_mfa
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.8.5
+  - PCIDSS-8.4.2
+  - CSF2-PR-AA-03
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A console user without MFA is one reused password away from production data. The collector
+    counts only users who can actually sign in to the console, so an API-only user is not reported as
+    a false positive.
 
-  - id: AWS-06
-    title: "CloudTrail is enabled in all regions"
-    field: cloudtrail.enabled_all_regions
-    operator: is_true
-    severity: critical
-    controls: [A.8.15, A.8.16]
-    maps_to: [MA05-20-06]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Without an audit trail you cannot answer "what happened" after an
-      incident, and you cannot evidence any other control.
-    remediation: >
-      CloudTrail -> Trails -> Create trail -> Apply to all regions. Enable log
-      file validation. Ship to a dedicated, restricted log-archive account.
+    '
+  remediation: 'IAM -> Users -> filter MFA = No. For each, assign a device, or remove console access if
+    the user only needs API credentials. Then enforce an MFA requirement centrally so a new user cannot
+    be created without one.
 
-  - id: AWS-07
-    title: "CloudTrail logs are not stored in a public bucket"
-    field: cloudtrail.log_bucket_public
-    operator: is_false
-    severity: high
-    controls: [A.8.15, A.5.33]
-    maps_to: [MA05-20-06]
-    frameworks: [iso-27001-2022]
-    rationale: >
-      A public log bucket nullifies the audit trail and leaks your entire
-      account activity map.
-    remediation: >
-      Make the CloudTrail bucket private, enable SSE-KMS, and restrict the
-      bucket policy to the CloudTrail service principal only.
+    '
+- id: AWS-11
+  title: Password policy requires at least 14 characters
+  field: iam.password_policy_min_length
+  operator: gte
+  value: 14
+  severity: medium
+  controls:
+  - A.5.17
+  - PCIDSS-8.3.6
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'Length is the only password requirement that reliably defeats offline cracking, and CIS
+    AWS Foundations raises the floor to 14 characters. A policy with no minimum length lets a one-character
+    password exist.
 
-  - id: AWS-08
-    title: "RDS instances are encrypted at rest"
-    field: rds.unencrypted_instances
-    operator: len_eq
-    value: 0
-    severity: high
-    controls: [A.8.24, A.8.10]
-    maps_to: [MA09-08-06]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Unencrypted database storage means a snapshot shared for debugging, or a
-      decommissioned disk, exposes customer records.
-    remediation: >
-      For each unencrypted instance: create an encrypted read replica, promote
-      it, then repoint the application. Encryption cannot be toggled in place.
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> minimum length 14. Communicate the
+    change before enforcing it: a policy update does not invalidate existing passwords until they are
+    next changed.
 
-  - id: AWS-09
-    title: "EBS volumes are encrypted at rest"
-    field: ec2.unencrypted_volumes
-    operator: len_eq
-    value: 0
-    severity: high
-    controls: [A.8.24, A.8.10]
-    maps_to: [MA09-08-06]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Instance volumes hold application data, swap and temp files. Unencrypted
-      volumes are readable if a snapshot leaks.
-    remediation: >
-      Enable EBS encryption by default per region, then migrate existing
-      unencrypted volumes by snapshot-copy with encryption.
+    '
+- id: AWS-12
+  title: Access keys are rotated within 90 days
+  field: iam.stale_access_keys
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.8.2
+  - PCIDSS-8.3.6
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A key that has never been rotated cannot be assumed to be uncompromised. Rotation bounds
+    the window in which a leaked key is still valid, and it is the only credential-lifecycle control available
+    for keys that cannot be replaced by a role.
 
-  - id: AWS-10
-    title: "Security groups do not expose SSH or RDP to the internet"
-    field: ec2.open_admin_ports
-    operator: len_eq
-    value: 0
-    severity: critical
-    controls: [A.8.20, A.8.22, A.8.9]
-    maps_to: [MA05-20-12]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Ports 22 and 3389 open to 0.0.0.0/0 are brute-forced continuously and are
-      the entry point in most small-company breaches.
-    remediation: >
-      Restrict the rule to a bastion or VPN CIDR, or replace it with SSM Session
-      Manager so no inbound port is needed at all.
+    '
+  remediation: 'IAM -> Users -> Security credentials. Rotate each stale key: create a new one, deploy
+    it, confirm traffic, then deactivate and delete the old one. Automate the age report so this is not
+    an annual scramble.
 
-  - id: AWS-11
-    title: "Password policy enforces length and complexity"
-    field: iam.password_policy_min_length
-    operator: gte
-    value: 12
-    severity: medium
-    controls: [A.5.17]
-    maps_to: [MA05-20-11]
-    frameworks: [iso-27001-2022]
-    rationale: >
-      Minimum length is the single most effective password-policy setting.
-    remediation: >
-      IAM -> Account settings -> Edit password policy -> minimum length 12 or
-      more, with a reuse-prevention of at least 5.
+    '
+- id: AWS-14
+  title: Root account uses a hardware MFA device
+  field: iam.root_hardware_mfa_enabled
+  operator: is_true
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.5
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A virtual TOTP device on the root account can be defeated by a real-time phishing proxy,
+    which relays the code while the attacker authenticates. A hardware FIDO2 key is bound to the origin
+    and cannot be relayed. This is inferred: AWS does not expose the root device''s serial number, so
+    the fact is ''MFA is on and no virtual device is assigned to root''.
 
-  - id: AWS-12
-    title: "Access keys are rotated within 90 days"
-    field: iam.stale_access_keys
-    operator: len_eq
-    value: 0
-    severity: high
-    controls: [A.5.17, A.8.2]
-    maps_to: [MA05-20-11]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      A key that has never been rotated cannot be assumed to be uncompromised.
-      Rotation limits the window of an undetected leak.
-    remediation: >
-      IAM -> Users -> Security credentials. Rotate each stale key: create new,
-      deploy, verify traffic, then deactivate and delete the old one.
+    '
+  remediation: 'Assign a hardware FIDO2 security key to the root account, then delete the virtual device.
+    Root MFA is only changed from a root session, so schedule this rather than attempting it during an
+    incident.
 
-  - id: AWS-13
-    title: "GuardDuty threat detection is enabled"
-    field: guardduty.enabled
-    operator: is_true
-    severity: high
-    controls: [A.8.16, A.5.7]
-    maps_to: [MA05-20-06]
-    frameworks: [iso-27001-2022, soc2-tsc]
-    rationale: >
-      Detection is a distinct control from logging: CloudTrail records activity,
-      GuardDuty tells you which activity is hostile.
-    remediation: >
-      GuardDuty -> Enable in every region. Route findings to a monitored channel
-      (email or Slack) so a human actually sees them.
+    '
+- id: AWS-15
+  title: Root account has not been used in the last 30 days
+  field: iam.root_last_used_days
+  operator: gt
+  value: 30
+  severity: medium
+  controls:
+  - A.5.15
+  - A.8.2
+  - CSF2-PR-AA-05
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Every root sign-in is a change that bypasses role-based access control and the audit narrative
+    an assessor expects. A dormant root account is the evidence that administrative work really goes through
+    roles. The check reports NOT_APPLICABLE when AWS cannot say: a report has never been generated, or
+    the account was created recently.
+
+    '
+  remediation: 'Stop using root. Confirm the last sign-in in IAM -> Account activity or the CloudTrail
+    root-usage alarm, and require all operators to assume a role. Keep the root credential for break-glass
+    only, in a sealed store.
+
+    '
+- id: AWS-16
+  title: Password policy requires an uppercase character
+  field: iam.password_policy_require_uppercase
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'Mixed-case enforcement is part of the standard password policy baseline in CIS AWS Foundations.
+    On its own it adds little entropy, which is why it is reported at medium and never as the reason a
+    client looks compliant.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> Require at least one uppercase letter.
+
+    '
+- id: AWS-17
+  title: Password policy requires a lowercase character
+  field: iam.password_policy_require_lowercase
+  operator: is_true
+  severity: low
+  controls:
+  - A.5.17
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'Baseline complexity requirement. Low severity because a long passphrase already satisfies
+    it, but an assessor will expect it to be set.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> Require at least one lowercase letter.
+
+    '
+- id: AWS-18
+  title: Password policy requires a number
+  field: iam.password_policy_require_numbers
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'Baseline complexity requirement from CIS AWS Foundations 1.8.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> Require at least one number.
+
+    '
+- id: AWS-19
+  title: Password policy requires a symbol
+  field: iam.password_policy_require_symbols
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'Baseline complexity requirement from CIS AWS Foundations 1.8.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> Require at least one non- alphanumeric
+    character.
+
+    '
+- id: AWS-20
+  title: Password policy prevents reuse of the last 24 passwords
+  field: iam.password_policy_reuse_prevention
+  operator: gte
+  value: 24
+  severity: medium
+  controls:
+  - A.5.17
+  - PCIDSS-8.3.6
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'Without reuse prevention a user cycles between two passwords, which silently defeats every
+    rotation and breach-response requirement that assumes a password change ends an attacker''s access.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> Prevent password reuse for 24 generations.
+
+    '
+- id: AWS-21
+  title: Password policy expires passwords within 90 days
+  field: iam.password_policy_max_age_days
+  operator: lte
+  value: 90
+  severity: medium
+  controls:
+  - A.5.17
+  - PCIDSS-8.3.6
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'A maximum age bounds how long a leaked password stays useful. This check compares only an
+    age that has been set, so ''never expires'' is reported by AWS-22 rather than passing here.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> set a maximum password age of 90 days
+    or fewer.
+
+    '
+- id: AWS-22
+  title: Password policy sets an expiry at all
+  field: iam.password_policy_expires
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.17
+  - PCIDSS-8.3.6
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'A maximum age of 0 in AWS means the password never expires. That value would satisfy a naive
+    ''<= 90 days'' comparison, so it is separated into its own check: the policy must actually enforce
+    an expiry.
+
+    '
+  remediation: 'IAM -> Account settings -> Edit password policy -> set a maximum password age in days.
+    Zero is not an expiry.
+
+    '
+- id: AWS-23
+  title: No console user has credentials unused for 90 days
+  field: iam.unused_console_users_90d
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.18
+  - A.8.2
+  - PCIDSS-7.2.1
+  - CSF2-PR-AA-05
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A dormant console credential is a standing invitation: nobody would notice if it were used,
+    and it is not covered by any access review the client is actually running. 90 days is the CIS threshold
+    for the credential report.
+
+    '
+  remediation: 'For each flagged user decide: delete, disable, or re-authorise. Record the decision in
+    the access review so the next run has an audit trail. Delete the console password (keep API-only access)
+    when that is the real need.
+
+    '
+- id: AWS-24
+  title: No access key has been unused for 45 days
+  field: iam.unused_access_keys_45d
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.18
+  - A.8.2
+  - CSF2-PR-AA-05
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An access key that has not been used for 45 days is either forgotten or belongs to a system
+    nobody tracks any more. Both cases are unprotected credentials that still authenticate. CIS sets the
+    threshold at 45 days.
+
+    '
+  remediation: 'IAM -> Users -> Security credentials. Deactivate the key, watch for 30 days for breakage,
+    then delete it. If a scheduled job is the owner, replace the key with a role so it never needs a long-lived
+    credential.
+
+    '
+- id: AWS-25
+  title: Each IAM user has exactly one active access key
+  field: iam.users_with_multiple_active_keys
+  operator: len_eq
+  value: 0
+  severity: low
+  controls:
+  - A.5.18
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Two active keys on one user is the fingerprint of a rotation that was started and never
+    finished. The old key stays valid indefinitely and stops being covered by any rotation evidence.
+
+    '
+  remediation: 'Complete the rotation: confirm the newer key is in use, then deactivate and delete the
+    older one. Automate deactivation so a half-finished rotation cannot linger.
+
+    '
+- id: AWS-26
+  title: Users have no inline policies
+  field: iam.users_with_inline_policies
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.2
+  - A.5.15
+  - A.5.18
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'An inline policy exists only on one user, so it never appears in a policy inventory, is
+    never included when permissions are reviewed in bulk, and cannot be attached to a group. It is the
+    classic way an over-broad grant survives an access review.
+
+    '
+  remediation: 'For each flagged user: copy the inline policy to a named managed policy, attach that,
+    then delete the inline version. Attaching the managed policy to a group makes the grant visible in
+    the next review.
+
+    '
+- id: AWS-27
+  title: No user has an administrator (wildcard) policy attached
+  field: iam.users_with_admin_policy_attached
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.2
+  - A.5.15
+  - PCIDSS-7.2.2
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The collector reads the default version of each attached policy and looks for an unconditioned
+    Allow on Action * with Resource *, so a policy named ''ReadOnlyOps'' that actually grants everything
+    is still caught. A named policy cannot be trusted over its content.
+
+    '
+  remediation: 'Replace the wildcard grant with the specific actions the identity uses. Read the actual
+    API calls from CloudTrail, build a scoped policy from them, attach it, verify nothing breaks, then
+    detach the administrator policy.
+
+    '
+- id: AWS-28
+  title: No group grants administrator (wildcard) access
+  field: iam.groups_with_admin_policy_attached
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.2
+  - A.5.15
+  - CSF2-PR-AA-01
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A wildcard grant on a group is worse than one on a user: every current and future member
+    inherits it silently, and membership changes are rarely reviewed as a permission change.
+
+    '
+  remediation: 'Scope the policy to the actions the group needs and detach the wildcard. Then review group
+    membership, because the effective access change affects every member at once.
+
+    '
+- id: AWS-29
+  title: IAM Access Analyzer is active in every enabled region
+  field: iam.access_analyzer_enabled_all_regions
+  operator: is_true
+  severity: medium
+  controls:
+  - A.5.12
+  - A.8.12
+  - CSF2-DE-AE-02
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Analyzer is the only control in AWS that continuously reports which of your resources are
+    reachable from outside the account. This check sweeps every enabled region because a single-region
+    analyzer leaves the others unmonitored, and reports NOT_APPLICABLE rather than passing when the regional
+    sweep was truncated.
+
+    '
+  remediation: 'IAM Access Analyzer -> Create analyzer -> type ACCOUNT in each region. Route its findings
+    to the same channel as GuardDuty so a public bucket raises an alert rather than a console entry nobody
+    opens.
+
+    '
+- id: AWS-30
+  title: An AWS Support role is configured
+  field: iam.support_role_configured
+  operator: is_true
+  severity: low
+  controls:
+  - A.5.24
+  - A.5.7
+  - CSF2-GV-OC-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'When an exposed credential or a compromised instance has to be escalated to AWS at 03:00,
+    the organisation needs a role with support-case access that someone can assume. Without it, escalation
+    depends on one person''s root login. The collector looks for a role whose trust policy names the AWS
+    Support principal; it cannot verify the support plan tier, which is a contract fact rather than an
+    API fact.
+
+    '
+  remediation: 'Create a role trusted by support.amazonaws.com with the AWSSupportAccess managed policy,
+    and assign it to the people who handle incidents. Confirm the account''s support plan allows case
+    creation.
+
+    '
+- id: AWS-06
+  title: CloudTrail is enabled in all regions
+  field: cloudtrail.enabled_all_regions
+  operator: is_true
+  severity: critical
+  controls:
+  - A.8.15
+  - A.8.16
+  - PCIDSS-10.2.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Without a multi-region audit trail you cannot answer ''what happened'' after an incident,
+    and you cannot evidence any other control. An attacker who knows the trail is single-region works
+    in a region it does not cover.
+
+    '
+  remediation: 'CloudTrail -> Trails -> Create trail -> apply to all regions, enable log file validation,
+    and ship to a dedicated log-archive account so a compromised workload account cannot delete its own
+    evidence.
+
+    '
+- id: AWS-07
+  title: CloudTrail logs are not stored in a public bucket
+  field: cloudtrail.log_bucket_public
+  operator: is_false
+  severity: high
+  controls:
+  - A.8.15
+  - A.5.33
+  - PCIDSS-10.5.1
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'A public log bucket nullifies the audit trail and leaks the account''s entire activity map:
+    every resource name, every principal, every change. The collector tests the bucket policy, the ACL,
+    and the public-access block, because any one of the three can be the one that exposes it.
+
+    '
+  remediation: 'Make the trail bucket private, enable SSE-KMS with a customer-managed key, and scope the
+    bucket policy to the CloudTrail service principal and the log- archive account only.
+
+    '
+- id: AWS-13
+  title: GuardDuty threat detection is enabled
+  field: guardduty.enabled
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.16
+  - A.5.7
+  - PCIDSS-11.4.1
+  - CSF2-DE-AE-03
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Detection is a distinct control from logging: CloudTrail records activity, GuardDuty tells
+    you which activity is hostile. Without it the client has a record of the breach and no alert at the
+    time it happened.
+
+    '
+  remediation: 'GuardDuty -> Enable in every region. Route findings through EventBridge to the incident
+    channel, and set a finding-retention expectation so the detection itself is auditable.
+
+    '
+- id: AWS-31
+  title: CloudTrail log file validation is enabled
+  field: cloudtrail.log_file_validation_enabled
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.15
+  - A.5.28
+  - PCIDSS-10.5.1
+  - CSF2-DE-CM-09
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Validation adds a digest to every log file, so tampering after the fact is detectable. Without
+    it a defender cannot distinguish a complete log from one an attacker edited, which makes the whole
+    trail unusable as evidence.
+
+    '
+  remediation: 'CloudTrail -> Trail -> Edit -> enable log file validation. This can be enabled on a running
+    trail and applies to new files only.
+
+    '
+- id: AWS-32
+  title: CloudTrail logs are encrypted with a KMS customer-managed key
+  field: cloudtrail.kms_encrypted
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.15
+  - PCIDSS-3.5.1
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'SSE-S3 encrypts the log bucket but leaves the key in AWS''s control. A customer-managed
+    key adds a key policy and a CloudTrail record of every use, so a rogue principal that can read the
+    bucket still cannot read the logs without the key, and the attempt is logged.
+
+    '
+  remediation: 'Create a customer-managed KMS key in the log-archive account, allow CloudTrail to use
+    it, then set it on the trail. Restrict the key policy to the trail and the security account.
+
+    '
+- id: AWS-33
+  title: CloudTrail is integrated with CloudWatch Logs
+  field: cloudtrail.cloudwatch_logs_integrated
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The metric-filter alarms that detect root usage, IAM changes and unauthorized API calls
+    all read from a CloudWatch log group. Without the integration those detections cannot exist, so this
+    is the prerequisite for the whole monitoring family.
+
+    '
+  remediation: 'CloudTrail -> Trail -> Edit -> send to a CloudWatch Logs log group in the log- archive
+    account, then create the metric filters and alarms against that group.
+
+    '
+- id: AWS-34
+  title: CloudTrail logs S3 data events
+  field: cloudtrail.s3_data_events_enabled
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.15
+  - A.8.12
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Management events do not include object-level reads and writes. Without data events there
+    is no record of who downloaded a customer-data object, which is the first question asked in a breach
+    involving stored records.
+
+    '
+  remediation: 'CloudTrail -> Trail -> Data events -> add S3, and scope it to the buckets that hold customer
+    or personal data to control cost. Enable CloudTrail Lake or an S3 destination for retention beyond
+    90 days.
+
+    '
+- id: AWS-35
+  title: AWS Config is recording in every enabled region
+  field: config.enabled_all_regions
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.9
+  - A.8.15
+  - PCIDSS-2.2.1
+  - CSF2-PR-PS-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Config is what turns a point-in-time snapshot into evidence of continuous configuration
+    management. Without it, the client has no history showing a control was enforced rather than fixed
+    the day before the assessment. The sweep checks every enabled region and reports the missing ones.
+
+    '
+  remediation: 'Enable AWS Config in each region with a recorder covering all supported resource types
+    and an S3 bucket in the log-archive account. Then turn on the conformance packs that match the frameworks
+    in scope.
+
+    '
+- id: AWS-36
+  title: GuardDuty is enabled in every enabled region
+  field: guardduty.enabled_all_regions
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.16
+  - A.5.7
+  - CSF2-DE-AE-03
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 30
+  rationale: 'GuardDuty is a regional service. Enabling it in the region you deploy to today leaves every
+    other region blind, which is exactly where an attacker moves to avoid the detector.
+
+    '
+  remediation: 'Enable GuardDuty in all regions, or better, via an AWS Organizations delegated administrator
+    so new regions and new accounts are enrolled automatically.
+
+    '
+- id: AWS-37
+  title: AWS Security Hub is enabled
+  field: securityhub.enabled
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.5.7
+  - CSF2-DE-CM-09
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Security Hub aggregates the findings from GuardDuty, Config, Inspector and Access Analyzer
+    into the standards view an assessor recognises. It is reported at medium because the underlying detectors
+    matter more than the aggregator, but without it findings live in four consoles nobody watches.
+
+    '
+  remediation: 'Security Hub -> Enable, turn on the CIS AWS Foundations and AWS Foundational Security
+    Best Practices standards, and enable cross-region aggregation so one dashboard shows every region.
+
+    '
+- id: AWS-38
+  title: A metric filter and alarm exist for unauthorized API calls
+  field: monitoring.unauthorized_api_calls
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - PCIDSS-10.4.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'AccessDenied and UnauthorizedOperation events are how an enumeration or privilege-escalation
+    attempt announces itself. A filter without an alarm records the event and wakes nobody, so the check
+    requires both.
+
+    '
+  remediation: 'CloudWatch -> Logs -> Metric filter on the CloudTrail log group matching errorCode UnauthorizedOperation
+    and AccessDenied, then an alarm on that metric routed to the security channel.
+
+    '
+- id: AWS-39
+  title: A metric filter and alarm exist for root account usage
+  field: monitoring.root_usage
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Root usage should be rare and never routine. An alarm is what turns the AWS-15 dormancy
+    expectation into something enforced rather than assumed.
+
+    '
+  remediation: 'CloudWatch -> Logs -> Metric filter matching userIdentity.type Root on the CloudTrail
+    log group, then an alarm that notifies the security contact.
+
+    '
+- id: AWS-40
+  title: A metric filter and alarm exist for IAM policy changes
+  field: monitoring.iam_policy_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.2
+  - PCIDSS-10.4.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A policy change is how an attacker makes their access durable, and it is the change most
+    often made from an already-compromised credential. Detecting it is what limits the dwell time after
+    a key leak.
+
+    '
+  remediation: 'Create a metric filter for PutUserPolicy, AttachUserPolicy, DeleteUserPolicy, PutGroupPolicy,
+    AttachGroupPolicy and PutRolePolicy, then an alarm routed to the security channel.
+
+    '
+- id: AWS-41
+  title: A metric filter and alarm exist for CloudTrail configuration changes
+  field: monitoring.cloudtrail_config_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Blinding the audit trail is a standard step in an intrusion. If disabling logging raises
+    no alert, the first the client hears of it is when they look for logs that are not there.
+
+    '
+  remediation: 'Create a metric filter for StopLogging, DeleteTrail, UpdateTrail and CreateTrail, then
+    an alarm routed to the security channel.
+
+    '
+- id: AWS-42
+  title: A metric filter and alarm exist for console sign-in failures
+  field: monitoring.console_signin_failure
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.5.17
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Failed console sign-ins are the cheapest available signal of a password spray against the
+    account. The signal is only useful while it is happening, so it needs an alarm rather than a report.
+
+    '
+  remediation: 'Create a metric filter for ConsoleLogin and failed authentication on the CloudTrail log
+    group, then an alarm above a small baseline threshold.
+
+    '
+- id: AWS-43
+  title: A metric filter and alarm exist for KMS key deletion
+  field: monitoring.kms_key_deletion
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.24
+  - PCIDSS-10.4.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Scheduling a customer-managed key for deletion destroys every object it encrypts, including
+    backups. It is both a destructive action and a way to make encrypted evidence unreadable, so it needs
+    the shortest possible detection window.
+
+    '
+  remediation: 'Create a metric filter for DisableKey and ScheduleKeyDeletion, then an alarm routed to
+    the security channel with priority over routine findings.
+
+    '
+- id: AWS-44
+  title: A metric filter and alarm exist for S3 bucket policy changes
+  field: monitoring.s3_bucket_policy_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.12
+  - CSF2-PR-DS-02
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 30
+  rationale: 'A single bucket-policy edit can make a data store public in seconds. The detection is worth
+    more than a periodic scan because a periodic scan leaves the exposure open for the whole interval.
+
+    '
+  remediation: 'Create a metric filter for PutBucketPolicy, DeleteBucketPolicy and PutBucketAcl, then
+    an alarm routed to the security channel.
+
+    '
+- id: AWS-45
+  title: A metric filter and alarm exist for security group changes
+  field: monitoring.security_group_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.20
+  - PCIDSS-1.2.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'A new ingress rule is the shortest path from an exposed port to a compromise, and it is
+    frequently added during an incident by someone debugging at speed.
+
+    '
+  remediation: 'Create a metric filter for AuthorizeSecurityGroupIngress, RevokeSecurityGroupIngress and
+    CreateSecurityGroup, then an alarm routed to the security channel.
+
+    '
+- id: AWS-46
+  title: A metric filter and alarm exist for NACL changes
+  field: monitoring.nacl_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.22
+  - PCIDSS-1.2.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'An ACL change can silently widen a subnet boundary, bypassing the security group review
+    process because most teams only review security groups.
+
+    '
+  remediation: 'Create a metric filter for CreateNetworkAcl, DeleteNetworkAcl and ReplaceNetworkAclAssociation,
+    then an alarm routed to the security channel.
+
+    '
+- id: AWS-47
+  title: A metric filter and alarm exist for VPC changes
+  field: monitoring.vpc_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.22
+  - CSF2-PR-PS-01
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Creating or modifying a VPC changes the network topology that the segmentation controls
+    depend on, so it belongs in the same alerting class as a firewall change.
+
+    '
+  remediation: 'Create a metric filter for CreateVpc, DeleteVpc and ModifyVpcAttribute, then an alarm
+    routed to the security channel.
+
+    '
+- id: AWS-48
+  title: A metric filter and alarm exist for route table changes
+  field: monitoring.route_table_change
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.22
+  - PCIDSS-1.3.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'A route-table change is how a private subnet is quietly made routable to the internet, or
+    how traffic is redirected through an attacker''s instance. It is the network change least likely to
+    be caught by a review.
+
+    '
+  remediation: 'Create a metric filter for CreateRoute, DeleteRoute and ReplaceRouteTableAssociation,
+    then an alarm routed to the security channel.
+
+    '
+- id: AWS-83
+  title: VPC flow logs are enabled on every VPC
+  field: vpc.vpcs_without_flow_logs
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.16
+  - A.8.15
+  - PCIDSS-10.2.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Flow logs are how you answer which host talked to which, and they are the first thing requested
+    when an instance is suspected compromised. Without them, containment decisions are made on assumption.
+
+    '
+  remediation: 'Enable flow logs on each VPC to a central log destination, with the ALL traffic type where
+    the cost is acceptable and REJECT-only where it is not. Set retention on the destination rather than
+    leaving it indefinite.
+
+    '
+- id: AWS-04
+  title: S3 block public access is enabled account-wide
+  field: s3.account_public_access_blocked
+  operator: is_true
+  severity: critical
+  controls:
+  - A.8.12
+  - A.8.20
+  - A.5.10
+  - PCIDSS-1.4.1
+  maps_to:
+  - MA05-20-03
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Public S3 buckets remain one of the most common causes of a data breach. Account-wide block
+    is the only setting that survives a misconfigured bucket policy or a well-intentioned engineer making
+    one object public.
+
+    '
+  remediation: 'S3 -> Block Public Access (account level) -> block all public access. Then find the buckets
+    that genuinely serve public assets and move them behind CloudFront with an origin access control.
+
+    '
+- id: AWS-05
+  title: No S3 bucket is publicly accessible
+  field: s3.public_buckets
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.12
+  - A.8.20
+  - GDPR-Art32
+  - PCIDSS-1.4.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 90
+  rationale: 'The account-level block is necessary but not sufficient: an explicit bucket policy can still
+    expose one bucket, and that is the bucket that ends up in the incident report. The collector tests
+    the policy, the ACL and the per-bucket block, because any of the three can be the exposure.
+
+    '
+  remediation: 'For each flagged bucket review the policy and ACL, remove Principal * grants, and enable
+    the per-bucket public access block. If a bucket must serve public content, document the decision and
+    serve it through CloudFront instead of the bucket.
+
+    '
+- id: AWS-09
+  title: EBS volumes are encrypted at rest
+  field: ec2.unencrypted_volumes
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.10
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'Instance volumes hold application data, swap and temp files. An unencrypted volume is readable
+    by anyone who can copy a snapshot of it, which is the usual way this class of data leaves an account.
+
+    '
+  remediation: 'Enable EBS encryption by default per region, then migrate existing unencrypted volumes
+    by copying a snapshot with encryption and restoring from it: a volume cannot be encrypted in place.
+
+    '
+- id: AWS-49
+  title: Every S3 bucket has its own public access block
+  field: s3.buckets_without_public_access_block
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.12
+  - A.8.20
+  - PCIDSS-1.4.1
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The account-level setting protects buckets that exist today and can be relaxed for a single
+    bucket by anyone with bucket permissions. A per-bucket block is what makes the protection follow the
+    data rather than the account default.
+
+    '
+  remediation: 'For each bucket, enable Block Public Access with all four options. Apply it with an S3
+    bucket policy, or centrally with the account-level setting plus an organization policy that prevents
+    it being relaxed.
+
+    '
+- id: AWS-50
+  title: Every S3 bucket has default encryption enabled
+  field: s3.unencrypted_buckets
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.12
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'A bucket created without default encryption stores whatever it is given in plaintext, and
+    nobody notices until a snapshot, a support case or an export leaks it. Default encryption is applied
+    per object on write, so it must exist before the data arrives.
+
+    '
+  remediation: 'Enable default encryption on each bucket with SSE-KMS and a customer-managed key, and
+    set bucket-level default encryption at the account level so a new bucket inherits it. Existing objects
+    need a copy-in-place to be re-encrypted.
+
+    '
+- id: AWS-51
+  title: Every S3 bucket policy denies non-TLS requests
+  field: s3.buckets_without_tls_policy
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  - CSF2-PR-DS-02
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'AWS still accepts plain HTTP requests to S3, and a client that silently falls back to http://
+    sends object contents and presigned URLs in the clear. A Deny on aws:SecureTransport=false is the
+    only way to make that impossible rather than unlikely.
+
+    '
+  remediation: 'Add a bucket policy statement denying s3:* when aws:SecureTransport is false. Test it
+    with a plain-http GET before rollout: a client that was silently downgrading starts failing, which
+    is the point but also the migration risk.
+
+    '
+- id: AWS-52
+  title: S3 versioning is enabled
+  field: s3.buckets_without_versioning
+  operator: len_eq
+  value: 0
+  severity: low
+  controls:
+  - A.8.13
+  - C1.2
+  - CSF2-PR-DS-11
+  maps_to:
+  - MA09-08-07
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Versioning is the difference between a deleted or ransomware-overwritten object being recoverable
+    and being gone. It also underpins MFA delete and object-lock retention.
+
+    '
+  remediation: 'Enable versioning on each bucket, then add a lifecycle rule to expire noncurrent versions
+    after a defined period so storage cost stays predictable. Pair it with a backup if the data is critical.
+
+    '
+- id: AWS-53
+  title: Critical S3 buckets require MFA to delete versions
+  field: s3.buckets_without_mfa_delete
+  operator: len_eq
+  value: 0
+  severity: low
+  controls:
+  - A.8.13
+  - A.8.2
+  - C1.2
+  maps_to:
+  - MA09-08-07
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'MFA delete means the credential that can delete an object version is not the credential
+    that can authenticate a script. It is the strongest protection AWS offers against a programmatic or
+    ransomware deletion, but it requires the root account to enable, which is why it is reported at low
+    severity: it is a deliberate trade-off, not an oversight.
+
+    '
+  remediation: 'Enable MFA delete from a root session with the versioning API. Because root can enable
+    it but should not be used routinely, schedule this change and record the exception where MFA delete
+    is not adopted.
+
+    '
+- id: AWS-54
+  title: S3 server access logging is enabled
+  field: s3.buckets_without_access_logging
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.15
+  - A.5.33
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'CloudTrail data events can be cost-prohibitive across every bucket. Server access logs give
+    per-request evidence at a fraction of the cost, which is what makes them the practical choice for
+    the long tail of buckets.
+
+    '
+  remediation: 'Enable server access logging on each bucket with a dedicated, access- controlled log target
+    bucket. Set a lifecycle rule so log objects expire on the retention schedule the client''s policy
+    states.
+
+    '
+- id: AWS-55
+  title: EBS encryption by default is enabled
+  field: ec2.ebs_encryption_by_default
+  operator: is_true
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.12
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'Volumes created without encryption cannot be encrypted in place. The default is what stops
+    a new volume, an autoscaling instance or a restored snapshot from arriving unencrypted while everyone
+    assumes the existing hardening still applies.
+
+    '
+  remediation: 'EC2 -> Settings -> Data protection and security -> EBS encryption -> enable by default,
+    with a customer-managed KMS key. Do this in every region: the setting is regional.
+
+    '
+- id: AWS-56
+  title: EBS default encryption is enabled in every region
+  field: ec2.ebs_encryption_default_all_regions
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.9
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'The EBS encryption default is a per-region setting. Enabling it in the region the team works
+    in and forgetting the others means the next region someone deploys to silently produces plaintext
+    volumes.
+
+    '
+  remediation: 'Enable EBS encryption by default in each region, and check it after adding a region to
+    the account. This is one of the checks an organization-level CloudFormation StackSet or Terraform
+    can enforce from day one.
+
+    '
+- id: AWS-57
+  title: No EBS snapshot is unencrypted
+  field: ec2.unencrypted_snapshots
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.13
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'A snapshot is a full copy of a volume, and it is the artefact most often shared between
+    accounts for debugging. An unencrypted snapshot shared with another account hands over the data.
+
+    '
+  remediation: 'Copy each unencrypted snapshot with encryption enabled and delete the original. Note that
+    a snapshot created before encryption-by-default was enabled stays unencrypted, so this check stays
+    red until it is rebuilt.
+
+    '
+- id: AWS-58
+  title: No EBS snapshot is shared publicly
+  field: ec2.public_snapshots
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.12
+  - A.8.24
+  - GDPR-Art32
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - gdpr
+  cadence_days: 30
+  rationale: 'A public snapshot is complete data exposure: nobody notices, and the content is copied the
+    moment it is discovered. The collector reads the create-volume permissions for every snapshot the
+    account owns, because a snapshot can be shared to all accounts without the owner knowing.
+
+    '
+  remediation: 'Remove the Group: all permission from each snapshot, then enable snapshot block public
+    access at the account level so the mistake cannot recur. Check CloudTrail for who created the permission
+    and when.
+
+    '
+- id: AWS-59
+  title: EFS file systems are encrypted at rest
+  field: efs.unencrypted_file_systems
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.12
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'EFS is where shared application data lives, typically including uploaded customer files.
+    It cannot be encrypted after creation, so an unencrypted file system has to be recreated to be fixed,
+    which makes it a decision that is made once and lived with.
+
+    '
+  remediation: 'Migrate to a new encrypted file system: create it with encryption enabled and a customer-managed
+    key, copy the data, then cut over. Prevent the next one by making encryption a required argument in
+    the provisioning module.
+
+    '
+- id: AWS-60
+  title: EFS file systems enforce TLS in transit
+  field: efs.file_systems_without_tls
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'EFS in-transit encryption is negotiated by the mount helper, so it is enforced from the
+    client side and a misconfigured client silently mounts without it. A file system policy that denies
+    non-TLS access is the only server-side enforcement, which is why the collector reads the policy.
+
+    '
+  remediation: 'Attach a file system policy denying elasticfilesystem:ClientMount when aws:SecureTransport
+    is false, and keep the policy as the source of truth rather than relying on every fstab entry being
+    correct.
+
+    '
+- id: AWS-08
+  title: RDS instances are encrypted at rest
+  field: rds.unencrypted_instances
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.10
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'Unencrypted database storage means a snapshot shared for debugging, or a decommissioned
+    disk, exposes customer records. For a database holding personal data this is the finding that turns
+    an incident into a notifiable breach.
+
+    '
+  remediation: 'Encryption cannot be toggled in place. Create an encrypted read replica, promote it, repoint
+    the application, then remove the original. Do the same for every read replica so the next failover
+    does not reintroduce it.
+
+    '
+- id: AWS-61
+  title: RDS requires TLS for connections
+  field: rds.instances_without_ssl
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  - GDPR-Art32
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'Databases accept plaintext connections unless the parameter group forbids them. A client
+    that was never configured for TLS connects in the clear and neither side reports a problem. The collector
+    reads the parameter group for each instance and reports NOT_APPLICABLE rather than PASS when the group
+    could not be read.
+
+    '
+  remediation: 'Set rds.force_ssl = 1 for PostgreSQL and SQL Server, or require_secure_transport = ON
+    for MySQL and MariaDB, in the parameter group in use. Test the application with TLS before applying,
+    because clients without a trusted CA will start failing.
+
+    '
+- id: AWS-62
+  title: No RDS instance is publicly accessible
+  field: rds.public_instances
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.20
+  - A.8.22
+  - PCIDSS-1.3.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'A publicly accessible database is reachable from the internet wherever the security group
+    permits, which turns a credential leak into direct database access with no additional step for the
+    attacker.
+
+    '
+  remediation: 'Set publicly accessible to false and reach the database from inside the VPC. Where an
+    external client genuinely needs access, use a bastion, a VPN or an RDS proxy inside the VPC rather
+    than exposing the endpoint.
+
+    '
+- id: AWS-63
+  title: RDS automated backups retain at least 30 days
+  field: rds.low_backup_retention
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.13
+  - A.5.30
+  - A1.2
+  - CSF2-RC-RP-01
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'The default retention is one day. A ransomware event or a bad migration discovered on a
+    Monday after a Friday mistake needs more than that, and the gap is only discovered when the backup
+    is needed.
+
+    '
+  remediation: 'Set the backup retention period to at least 30 days on each instance, and enable point-in-time
+    recovery. Then verify a restore into a scratch instance: an untested backup is a plan, not evidence.
+
+    '
+- id: AWS-64
+  title: RDS production instances are Multi-AZ
+  field: rds.instances_without_multi_az
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.14
+  - A.5.30
+  - A1.2
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  cadence_days: 90
+  rationale: 'Without Multi-AZ a single-zone failure takes the database down and the recovery time depends
+    on restoring from backup rather than on a failover. The availability commitment the client makes to
+    their own customers is what this underwrites.
+
+    '
+  remediation: 'Enable Multi-AZ on each production instance. The change applies with a brief failover,
+    so schedule it in a maintenance window and verify the application reconnects afterwards.
+
+    '
+- id: AWS-65
+  title: RDS deletion protection is enabled
+  field: rds.instances_without_deletion_protection
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.13
+  - A.5.30
+  - C1.2
+  - CSF2-PR-DS-11
+  maps_to:
+  - MA09-08-07
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'Deletion protection is the one thing standing between a mistyped terraform destroy and an
+    unrecoverable database. It costs nothing and is off by default.
+
+    '
+  remediation: 'Enable deletion protection on each production instance, and make it a default argument
+    in the provisioning module. For instances that are genuinely disposable, tag them so the exception
+    is explicit.
+
+    '
+- id: AWS-66
+  title: RDS minor version auto-upgrade is enabled
+  field: rds.instances_without_auto_minor_upgrade
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.8
+  - A.8.19
+  - PCIDSS-6.3.3
+  - CSF2-PR-PS-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'Most database CVEs are fixed in a minor version. With auto-upgrade off, the engine keeps
+    running a vulnerable build until someone notices, and the patch- management evidence the client has
+    covers the operating system but not the engine.
+
+    '
+  remediation: 'Enable auto minor version upgrade on each instance. Review the engine''s release notes
+    and pin major versions deliberately; minor upgrades are where security fixes land.
+
+    '
+- id: AWS-67
+  title: DynamoDB tables have point-in-time recovery enabled
+  field: dynamodb.tables_without_pitr
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.13
+  - A.5.30
+  - A1.2
+  - CSF2-RC-RP-03
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'PITR is the difference between recovering to a point in time and losing everything written
+    since the last backup. For a table holding personal data it also determines whether a corrupted write
+    is a notifiable incident.
+
+    '
+  remediation: 'Enable point-in-time recovery on each table. Note that PITR covers 35 days, so pair it
+    with on-demand backups exported to S3 where the retention requirement is longer.
+
+    '
+- id: AWS-68
+  title: DynamoDB tables are encrypted with a customer-managed key
+  field: dynamodb.tables_without_cmk
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - GDPR-Art32
+  - PCIDSS-3.5.1
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'DynamoDB is always encrypted, but with an AWS-owned key by default, which gives no key policy,
+    no key-use audit trail, and no way to revoke access. A customer-managed key is what makes the encryption
+    operationally meaningful.
+
+    '
+  remediation: 'Set the table''s SSE to a KMS customer-managed key, either at creation or by updating
+    the table in place. Confirm the key policy allows only the principals that legitimately read the table.
+
+    '
+- id: AWS-69
+  title: ElastiCache clusters are encrypted at rest
+  field: elasticache.clusters_without_encryption_at_rest
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.12
+  - GDPR-Art32
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - gdpr
+  cadence_days: 365
+  rationale: 'A cache holds session tokens, personal data being served to users, and frequently a copy
+    of the queries the database was too slow to answer. It is production data with a shorter retention
+    story, and it is often the only store left unencrypted.
+
+    '
+  remediation: 'At-rest encryption must be set at creation. Recreate each cluster with encryption enabled
+    and a customer-managed key, then cut over. Take this opportunity to review the TTLs so the cache does
+    not retain personal data longer than the retention policy allows.
+
+    '
+- id: AWS-70
+  title: ElastiCache clusters are encrypted in transit
+  field: elasticache.clusters_without_encryption_in_transit
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'Redis and Memcached speak plaintext by default, including the AUTH password if one is used.
+    Anything on the same network can read session material in flight.
+
+    '
+  remediation: 'Enable in-transit encryption at cluster creation with a TLS-capable parameter group. Clients
+    must be switched to TLS, so stage the change and verify each client library supports it.
+
+    '
+- id: AWS-71
+  title: ElastiCache clusters require an auth token
+  field: elasticache.clusters_without_auth_token
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.15
+  - A.8.5
+  - PCIDSS-7.2.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'Without an auth token any workload that can reach the cache port can read the whole dataset.
+    In-transit encryption alone authenticates the server, not the client, so the two controls are complementary
+    rather than alternatives.
+
+    '
+  remediation: 'Enable an auth token with in-transit encryption, store the token in Secrets Manager with
+    rotation, and update the clients to authenticate.
+
+    '
+- id: AWS-72
+  title: EC2 instances require IMDSv2
+  field: ec2.instances_without_imdsv2
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.9
+  - A.8.20
+  - C1.1
+  - PCIDSS-2.2.7
+  - CSF2-PR-PS-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The instance metadata service hands out credentials to anything that can make an HTTP request
+    to a link-local address. IMDSv1 alone is what turns an SSRF in a web application into theft of the
+    instance role''s credentials; IMDSv2''s session token requirement blocks that specific chain.
+
+    '
+  remediation: 'Set httpTokens = required on each instance, and enforce it at the account level with RequireIMDSv2
+    so a new instance cannot launch with IMDSv1 available. Roll it out with a reboot-free launch template
+    update where the AMI supports it.
+
+    '
+- id: AWS-73
+  title: No AMI owned by the account is public
+  field: ec2.public_amis
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.12
+  - A.5.10
+  - C1.1
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  cadence_days: 90
+  rationale: 'A public AMI distributes a snapshot of whatever the image was built from: application code,
+    configuration files, sometimes a baked-in credential. It is usually created by accident while copying
+    an image between accounts.
+
+    '
+  remediation: 'Make each flagged AMI private and audit its contents. Where an image must be shared, share
+    it with a specific account id and document the reason.
+
+    '
+- id: AWS-74
+  title: Launch templates encrypt every attached EBS volume
+  field: ec2.launch_templates_without_ebs_encryption
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.9
+  - PCIDSS-3.5.1
+  - CSF2-PR-DS-01
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'A launch template can specify an unencrypted volume explicitly, which overrides account-level
+    encryption-by-default and silently produces plaintext volumes at every scale-out. This is the setting
+    that survives when everyone believes the account default protects them.
+
+    '
+  remediation: 'Edit each launch template so every block device mapping sets encrypted true with a customer-managed
+    key, and require that in the module that creates templates.
+
+    '
+- id: AWS-75
+  title: No Lambda function is publicly invokable
+  field: lambda.public_functions
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.20
+  - A.8.3
+  - PCIDSS-1.4.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'A resource policy with Principal * makes a function an unauthenticated internet endpoint
+    and immediately billable. Functions are frequently made public to solve a webhook integration and
+    never revisited.
+
+    '
+  remediation: 'Remove the wildcard statement from the function''s resource policy. Model the real caller
+    as a specific principal or an API Gateway route with authentication, and set reserved concurrency
+    so a public endpoint cannot run up an unbounded bill if it recurs.
+
+    '
+- id: AWS-76
+  title: Lambda environment variables are encrypted with a customer-managed key
+  field: lambda.functions_without_env_kms
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.5.17
+  - GDPR-Art32
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - gdpr
+  cadence_days: 365
+  rationale: 'Environment variables routinely hold database URLs, API tokens and third-party keys. Without
+    a customer-managed key they are readable by anyone who can read the function configuration, which
+    is a far wider group than the people who should see those secrets.
+
+    '
+  remediation: 'Set a KMS customer-managed key on each function''s environment encryption, and move long-lived
+    secrets out of environment variables into Secrets Manager with rotation. Environment variable values
+    remain visible in the console regardless of encryption, so encryption is not a substitute for not
+    storing the secret there.
+
+    '
+- id: AWS-77
+  title: ECS task definitions do not run privileged containers
+  field: ecs.privileged_task_definitions
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.9
+  - A.8.14
+  - A.8.2
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - nist-csf-2.0
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A privileged container has the host''s capabilities and device access, so a container escape
+    is not required: the container is already effectively root on the host. It is almost never needed
+    outside of a deliberate infrastructure agent.
+
+    '
+  remediation: 'Set privileged false in the task definition and grant only the specific Linux capabilities
+    the container needs. If an agent genuinely requires privileged mode, run it as a platform component
+    with its own isolation and document it.
+
+    '
+- id: AWS-78
+  title: ECS task definitions hold no secrets in the environment
+  field: ecs.task_definitions_with_secrets_in_env
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.8.24
+  - PCIDSS-8.2.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 365
+  rationale: 'An environment variable is visible in the task definition, in the console, and in describe-task-definition
+    output, which is often granted more widely than read access to the secret itself. Rotation also becomes
+    a redeploy, so it stops happening.
+
+    '
+  remediation: 'Move each secret to Secrets Manager or SSM Parameter Store and reference it with the secrets
+    or valueFrom field so it is injected at runtime, not stored in the definition. Rotate the values that
+    were exposed.
+
+    '
+- id: AWS-79
+  title: EKS clusters log all control-plane audit categories
+  field: eks.clusters_without_control_plane_logging
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.15
+  - A.8.16
+  - PCIDSS-10.2.1
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The Kubernetes audit log is where ''who ran kubectl exec into that pod'' is answered. Without
+    api, audit, authenticator, controllerManager and scheduler categories enabled, the cluster''s own
+    administrative actions are not recorded anywhere.
+
+    '
+  remediation: 'Enable logging for api, audit, authenticator, controllerManager and scheduler on each
+    cluster, and ship the logs to the central log account. Audit logging volume is manageable but not
+    zero, so set retention deliberately.
+
+    '
+- id: AWS-80
+  title: EKS cluster endpoints are not publicly reachable
+  field: eks.clusters_with_public_endpoint
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.20
+  - A.8.22
+  - PCIDSS-1.3.1
+  - CSF2-PR-PS-06
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'A public Kubernetes API endpoint is a single authenticated hop from full cluster control,
+    and it is the endpoint whose authentication bypasses have produced the most damaging cloud incidents
+    of the last few years.
+
+    '
+  remediation: 'Set the endpoint to private where the tooling allows, or restrict public access to a specific
+    CIDR list and never 0.0.0.0/0. Reach the API through a VPN or a bastion, and enable the authentication
+    log category so access attempts are visible.
+
+    '
+- id: AWS-10
+  title: Security groups do not expose SSH or RDP to the internet
+  field: ec2.open_admin_ports
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.20
+  - A.8.22
+  - A.8.9
+  - PCIDSS-1.2.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'Ports 22 and 3389 open to 0.0.0.0/0 are scanned continuously and are the entry point in
+    most small-company breaches. The collector checks IPv6 ranges as well as IPv4: a rule open on ::/0
+    is just as exposed and is the one usually forgotten.
+
+    '
+  remediation: 'Restrict each rule to a bastion or VPN CIDR, or replace it entirely with SSM Session Manager
+    so no inbound port is needed. Then remove the public rule rather than leaving both.
+
+    '
+- id: AWS-81
+  title: Security groups do not expose database or cache ports to the internet
+  field: ec2.open_database_ports
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.8.20
+  - A.8.22
+  - PCIDSS-1.2.1
+  - CSF2-PR-PS-04
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 30
+  rationale: 'The collector covers MSSQL 1433, MySQL 3306, PostgreSQL 5432, Redis 6379, Elasticsearch
+    9200, Memcached 11211 and MongoDB 27017, including port ranges and IPv6 rules. Port 9200 is the one
+    that most often shows up public with no authentication at all, which is immediate data exposure rather
+    than a brute- force risk.
+
+    '
+  remediation: 'Move the database into a private subnet and delete the public rule. If a developer needs
+    access, use a VPN or a session-managed bastion, and never 0.0.0.0/0 even temporarily: temporary rules
+    are the ones that persist.
+
+    '
+- id: AWS-82
+  title: Default security groups contain no rules
+  field: ec2.default_sg_restricts_all
+  operator: is_true
+  severity: medium
+  controls:
+  - A.8.20
+  - A.8.22
+  - A.8.9
+  - PCIDSS-1.2.3
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'The default security group exists in every VPC and is permissive by default. Anything launched
+    without an explicit group lands in it, which is how an instance ends up internet-reachable without
+    anyone choosing that.
+
+    '
+  remediation: 'Remove every inbound and outbound rule from each default security group and require an
+    explicit group on launch. Make the group a control-plane object that Terraform manages so it cannot
+    drift.
+
+    '
+- id: AWS-84
+  title: Load balancers only accept HTTPS or TLS listeners
+  field: elb.load_balancers_without_https
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  - CSF2-PR-DS-02
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'A plaintext listener on which an application also accepts a TLS listener defeats the encryption,
+    because an attacker who can intercept one request simply downgrades the client. Every listener has
+    to be TLS.
+
+    '
+  remediation: 'Either replace the HTTP listener with an HTTPS one, or configure it to redirect to HTTPS
+    at the listener rather than in the application, then enable HSTS so clients stop trying plaintext.
+
+    '
+- id: AWS-85
+  title: Load balancer TLS policies are modern
+  field: elb.load_balancers_with_weak_tls_policy
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 365
+  rationale: 'The collector compares each listener''s policy against an allowlist of modern policies rather
+    than a denylist, so a policy AWS deprecates next quarter does not silently start passing. Policies
+    named for TLS 1.0 and 1.1 are rejected.
+
+    '
+  remediation: 'Set each HTTPS listener to a current policy such as ELBSecurityPolicy- TLS13-1-2-2021-06.
+    Check for clients that only support older protocols before switching, then remove the exception.
+
+    '
+- id: AWS-86
+  title: Load balancer access logs are enabled
+  field: elb.load_balancers_without_access_logs
+  operator: len_eq
+  value: 0
+  severity: low
+  controls:
+  - A.8.15
+  - A.5.33
+  - CSF2-DE-CM-01
+  maps_to:
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  cadence_days: 90
+  rationale: 'Access logs give per-request evidence including the client IP, the target and the latency,
+    which is what distinguishes an attack from a traffic spike when an incident is being triaged.
+
+    '
+  remediation: 'Enable access logs on each load balancer to a dedicated S3 bucket with a lifecycle policy
+    and restricted read access. WAF logs are a separate setting and do not substitute for these.
+
+    '
+- id: AWS-87
+  title: Internet-facing load balancers are protected by AWS WAF
+  field: waf.unprotected_public_load_balancers
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.20
+  - A.8.23
+  - PCIDSS-6.4.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'WAF is where an exploit attempt becomes a blocked request with a log entry. Without it,
+    every request reaches the application and the only record of an attack is whatever the application
+    itself chooses to log.
+
+    '
+  remediation: 'Associate a web ACL with each internet-facing load balancer, starting with the AWS managed
+    core rule set in count mode, then move it to block after reviewing the false positives.
+
+    '
+- id: AWS-88
+  title: KMS customer-managed keys rotate annually
+  field: kms.keys_without_rotation
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.8.24
+  - PCIDSS-3.7.1
+  - CSF2-PR-DS-01
+  - GDPR-Art32
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - nist-csf-2.0
+  - pci-dss-4.0
+  - gdpr
+  cadence_days: 365
+  rationale: 'Automatic rotation limits the value of a leaked key material without re- encrypting anything,
+    because the old material stays available for decryption only. The collector skips AWS-managed keys,
+    which rotate on AWS''s schedule and cannot be configured, and skips asymmetric keys, where rotation
+    is not supported.
+
+    '
+  remediation: 'Enable automatic annual rotation on each customer-managed symmetric key. Note that an
+    imported key cannot auto-rotate and needs a documented manual rotation instead.
+
+    '
+- id: AWS-89
+  title: Secrets Manager secrets have automatic rotation enabled
+  field: secretsmanager.secrets_without_rotation
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.5.16
+  - PCIDSS-8.6.1
+  - CSF2-PR-AA-06
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  - pci-dss-4.0
+  cadence_days: 90
+  rationale: 'A secret with a long lifetime is a credential with a long lifetime, whatever store it lives
+    in. Rotation is what bounds the window between a leak and the leak becoming useless, and it is the
+    reason to use Secrets Manager over an encrypted file.
+
+    '
+  remediation: 'Configure a rotation Lambda for each secret with an interval that matches its sensitivity,
+    and verify the rotation actually completes: a rotation that fails silently leaves the old credential
+    valid and the console green.
+
+    '

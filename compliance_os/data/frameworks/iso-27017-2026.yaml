@@ -1,0 +1,18 @@
+id: iso-27017-2026
+name: ISO/IEC 27017:2026 — Cloud security controls
+version: '2026'
+authority: International Organization for Standardization (ISO/IEC)
+category: cloud
+region: global
+sector: cloud security
+source_url: https://www.iso.org/standard/27017
+description: Published cloud security controls based on ISO/IEC 27002 for cloud service providers and
+  customers.
+disclaimer: Reference-only in this release. The legacy 2015 curated summary is a different edition and
+  does not establish conformity with the 2026 edition.
+coverage_note: Current 2026 edition; no current-edition control set or readiness scoring is included.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: International Organization for Standardization (ISO/IEC)

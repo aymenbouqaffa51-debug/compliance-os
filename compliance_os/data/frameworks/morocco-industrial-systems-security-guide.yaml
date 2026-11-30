@@ -1,0 +1,17 @@
+id: morocco-industrial-systems-security-guide
+name: Morocco DGSSI Industrial Information Systems Security Guide
+version: '2017'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/guide-relatif-la-securite-des-systemes-dinformation-industriels/
+description: DGSSI guidance on the security of industrial information systems. Reference entry only.
+disclaimer: Reference catalogue entry only. This guide is not represented as an IEC 62443 certification
+  or a complete OT assessment framework.
+controls: []
+category: industrial
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: industrial
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

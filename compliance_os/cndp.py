@@ -16,33 +16,26 @@ now lives in ONE place and every consumer imports it.
 
 SCOPE NOTE — READ BEFORE RELYING ON THIS
 ----------------------------------------
-This list is a working transcription of the States treated as adequate under
-Moroccan Law 09-08. It is presented as: the EU/EEA member states, plus the
-United Kingdom, Switzerland and Canada.
+This list is the 32 States explicitly named in CNDP deliberation no. 236-2015.
+It is not an inferred EU/EEA-membership list. Croatia is an EU member but is
+not named in that deliberation and must not be treated as an adequate destination
+on that basis alone.
 
-Croatia is an EU member state and is therefore included. An earlier internal
-note recorded the list as "32 States"; with Croatia present the count is 33.
-
-**This must be verified against the published deliberation before it is relied
-on in a signed client document.** The wallet of States is amended by the CNDP
-from time to time, and a stale list produces a wrong transfer-basis statement.
-The verification step is written into docs/MOROCCO-RULES.md.
+The official CNDP transfer procedure continues to reference deliberation
+236-2015 and form F-118. Re-check the official decision before relying on this
+transcription in a signed client document, especially after a new CNDP amendment.
 """
 
 from __future__ import annotations
 
 from typing import Iterable, List
 
-# ---------------------------------------------------------------------------
 # The canonical list. One entry per State, in normalised form (lowercase,
 # accents stripped, "and" written out). Use `normalise()` before comparing.
-# ---------------------------------------------------------------------------
 CNDP_ADEQUATE_STATES: List[str] = [
-    # --- European Union (27) ---
     "austria",
     "belgium",
     "bulgaria",
-    "croatia",
     "cyprus",
     "czech republic",
     "denmark",
@@ -66,11 +59,9 @@ CNDP_ADEQUATE_STATES: List[str] = [
     "slovenia",
     "spain",
     "sweden",
-    # --- European Economic Area, non-EU (3) ---
     "iceland",
     "liechtenstein",
     "norway",
-    # --- Additional States on the list ---
     "united kingdom",
     "switzerland",
     "canada",
@@ -79,6 +70,8 @@ CNDP_ADEQUATE_STATES: List[str] = [
 # Countries that are frequently typed but are NOT on the list. Kept explicit so
 # a reviewer can see we considered them.
 CNDP_NOT_ON_LIST: List[str] = [
+    "croatia",
+    "croatie",
     "united states",
     "usa",
     "us",

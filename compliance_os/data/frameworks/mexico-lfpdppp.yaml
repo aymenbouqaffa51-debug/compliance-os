@@ -1,0 +1,19 @@
+id: mexico-lfpdppp
+name: Mexico Federal Law on Protection of Personal Data Held by Private Parties (LFPDPPP)
+version: '2010'
+locale: en
+authority: Instituto Nacional de Transparencia, Acceso a la Informacion y Proteccion de Datos Personales
+source_url: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf
+description: Mexican private-sector data protection law with privacy notice, consent and security duties
+  and a self-regulatory scheme. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: latam
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Mexico (Federal Law on Protection of Personal Data)

@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: actuator-heapdump-exposed
+info:
+  name: Spring Boot Actuator /heapdump exposed
+  severity: high
+  category: panel
+  description: A JVM heap dump is downloadable. It contains live objects, so session tokens and decrypted
+    credential values can be recovered from it offline.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /actuator/heapdump
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: JAVA PROFILE
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: 'Require authentication for /actuator/heapdump and treat any downloaded dump as a credential
+  disclosure: rotate session and secret material afterwards.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

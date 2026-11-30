@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-docker-compose
+info:
+  name: Exposed docker-compose.yml
+  severity: high
+  category: exposure
+  description: The compose file is downloadable. It discloses service topology, image versions, environment
+    blocks and often plaintext credentials for backing services.
+  tags:
+  - exposure
+  - docker
+http:
+- method: GET
+  path: /docker-compose.yml
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: 'services:'
+  - kind: body_contains
+    value: 'image:'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Serve only the built frontend from the document root. Rotate any credential that appears
+  in the file and move secrets to an injected environment or secret store.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

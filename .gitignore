@@ -1,5 +1,35 @@
 .venv/
-node_modules/
+__pycache__/
+*.pyc
 .next/
-*.db*
-.env
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+runhome/
+.pytest_cache/
+
+# The generated credential-encryption key. This file decrypts every stored
+# integration credential; committing it would hand over the whole vault.
+.credential_key
+**/.credential_key
+
+# Runtime local-disk evidence storage (tests + local dev write here). The S3/MinIO backend
+# is the production store; this directory is a development fallback and must never be
+# committed -- it contains uploaded customer documents.
+/evidence/
+
+# Local-disk storage resolves its root relative to CWD; tests run from backend/, so
+# uploads landed in backend/evidence and a git add -A swept them in. CUSTOMER DOCUMENTS.
+backend/evidence/
+# Next incremental build cache - regenerated, not source.
+*.tsbuildinfo
+
+# Terraform state, plans, provider cache and local secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+terraform.tfvars
+backend.hcl

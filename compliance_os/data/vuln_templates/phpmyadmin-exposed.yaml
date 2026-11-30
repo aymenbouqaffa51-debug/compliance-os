@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: phpmyadmin-exposed
+info:
+  name: phpMyAdmin exposed
+  severity: medium
+  category: panel
+  description: phpMyAdmin is reachable on the public site. The login form accepts database credentials,
+    so a single weak password is a full database compromise.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /phpmyadmin/index.php
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: phpMyAdmin
+  - kind: body_contains
+    value: pma_
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Move phpMyAdmin off the public host, restrict it by source IP, and enforce database authentication
+  with per-user accounts.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

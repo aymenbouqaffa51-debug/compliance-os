@@ -1,0 +1,5 @@
+# Optional Azure Managed Redis Entra ID token-refresh support for redis-py.
+redis-entraid==1.1.0
+azure-identity==1.21.0
+# Durable invoice/evidence artifacts in the private Azure Blob container.
+azure-storage-blob==12.24.1

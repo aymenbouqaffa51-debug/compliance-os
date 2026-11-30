@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: swagger-ui-exposed
+info:
+  name: Swagger UI exposed
+  severity: low
+  category: panel
+  description: The interactive API documentation is served. It documents every route, parameter and
+    model, so an attacker no longer has to discover the API shape.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /swagger-ui/index.html
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: swagger-ui
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Serve API documentation behind authentication or only outside production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

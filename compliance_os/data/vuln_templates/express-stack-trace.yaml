@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: express-stack-trace
+info:
+  name: Node.js stack trace exposed
+  severity: medium
+  category: configuration
+  description: An unhandled error returns a Node.js stack trace. It discloses absolute filesystem
+    paths, dependency versions and internal call structure.
+  tags:
+  - debug
+  - nodejs
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: node_modules
+  - kind: regex
+    value: \bat Object\.<anonymous>
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Return a generic error body in production and log the stack server-side.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

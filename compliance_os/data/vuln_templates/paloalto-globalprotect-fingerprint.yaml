@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: paloalto-globalprotect-fingerprint
+info:
+  name: Palo Alto GlobalProtect portal fingerprint
+  severity: medium
+  category: fingerprint
+  description: The GlobalProtect portal login page is reachable, which identifies a Palo Alto Networks
+    firewall acting as a VPN concentrator -- an internet-facing surface with its own CVE history.
+  tags:
+  - paloalto
+  - banner
+http:
+- method: GET
+  path: /global-protect/login.esp
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: GlobalProtect
+  - kind: header
+    name: content-type
+    value: text/html
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Record the PAN-OS version in the asset inventory and apply Palo Alto advisories promptly.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

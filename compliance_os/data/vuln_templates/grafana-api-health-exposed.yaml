@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: grafana-api-health-exposed
+info:
+  name: Grafana health API exposed
+  severity: info
+  category: panel
+  description: The Grafana health endpoint is public and reports the build version. That is enough
+    to match the instance against known Grafana vulnerabilities.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/health
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"database"'
+  - kind: body_contains
+    value: '"version"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict the Grafana endpoint to the network that needs it and keep it patched.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

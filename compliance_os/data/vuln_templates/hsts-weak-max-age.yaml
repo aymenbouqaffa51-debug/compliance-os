@@ -1,0 +1,42 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: hsts-weak-max-age
+info:
+  name: Strict-Transport-Security max-age too short
+  severity: low
+  category: configuration
+  description: HSTS is present but pins the browser for less than a year (or for zero, which disables
+    it). A short max-age leaves a window where an attacker can still downgrade a returning visitor.
+    The engine matches header values as substrings, so this check enumerates the common weak values
+    rather than comparing numbers.
+  tags:
+  - headers
+  - tls
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: strict-transport-security
+    value: max-age=0
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: strict-transport-security
+    value: max-age=300
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: strict-transport-security
+    value: max-age=86400
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Raise max-age to at least 31536000 (one year) and add includeSubDomains.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

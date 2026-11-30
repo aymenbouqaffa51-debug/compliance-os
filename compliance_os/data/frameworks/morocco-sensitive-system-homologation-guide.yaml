@@ -1,0 +1,18 @@
+id: morocco-sensitive-system-homologation-guide
+name: Morocco DGSSI Sensitive Information System Homologation Guide
+version: '2021'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/
+description: DGSSI guidance for homologation of sensitive information systems operated by vital importance
+  infrastructure under Loi 05-20. Reference entry only.
+disclaimer: Reference catalogue entry only. Homologation obligations depend on statutory scope and system
+  classification; this catalogue record is not a legal applicability determination.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: government
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

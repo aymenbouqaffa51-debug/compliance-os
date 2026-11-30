@@ -1,0 +1,159 @@
+# Production TLS edge for the KratoSsec stack.
+#
+# This is the ONLY public listener. Caddy obtains and renews the certificate over
+# ACME automatically; there is no cert file to rotate and no expiry date to forget.
+#
+# WHY NOTHING HERE IS OPTIONAL
+# ----------------------------
+# * HTTP -> HTTPS redirect is explicit. Caddy does this by default for a site
+#   address with no scheme, but it is written out below so the behaviour is
+#   reviewable rather than inherited from a default a refactor could remove.
+# * HSTS is sent with a long max-age but WITHOUT `preload`. Preload is a one-way
+#   door: removal from the browser preload list takes months, and a customer who
+#   later needs plain HTTP on an internal hostname is broken in the meantime. The
+#   header is strong; the irreversible commitment is left to the operator and is
+#   documented in DEPLOYMENT.md.
+# * `-Server` removes the version banner. A deployment should not advertise its
+#   proxy build to an unauthenticated scanner.
+# * The API is proxied on /api/*, everything else to Next.js. One origin means
+#   cookies, CORS and CSP stay simple and there is no second hostname to secure.
+# * Request bodies are bounded at the edge. The application enforces its own,
+#   smaller, per-route limits (MAX_UPLOAD_BYTES) as well -- two layers on purpose,
+#   because the edge cannot know which route a body is for.
+
+{
+	email {$ACME_EMAIL}
+	# ACME_CA lets a staging deploy use Let's Encrypt staging without editing this
+	# file. A production deploy leaves it at the default.
+	{$ACME_CA}
+
+	servers {
+		protocols h1 h2 h3
+	}
+
+	log {
+		format json
+	}
+}
+
+# Plain HTTP: redirect everything to HTTPS, except the ACME HTTP-01 challenge,
+# which must be served over HTTP to complete issuance.
+http://{$PUBLIC_DOMAIN} {
+	@acme path /.well-known/acme-challenge/*
+	handle @acme {
+		root * /var/lib/caddy
+		file_server
+	}
+	handle {
+		redir https://{host}{uri} permanent
+	}
+}
+
+https://{$PUBLIC_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Applied to EVERY response including errors, so a 502 cannot leak a
+		# missing-header state.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	request_body {
+		max_size 25MB
+	}
+
+	# The forwarded client address must reach the app unmodified, or every audit log
+	# records the proxy's IP and "who accepted this policy" becomes unprovable.
+	handle /api/* {
+		reverse_proxy backend:8000 {
+			transport http {
+				# ScanRequestIn allows 600s. Leave 60s for persistence and response serialization.
+				response_header_timeout 660s
+				# Backend Uvicorn keep-alive is 75s; proxy idle lifetime is shorter.
+				keepalive 60s
+			}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	# SCIM 2.0 lives at /scim/v2, NOT /api/scim/v2 (backend/app/routers/scim_api.py
+	# mounts with prefix="/scim/v2"). Only /api/* was proxied to the backend, so every
+	# identity-provider provisioning request fell through to the Next.js handler and
+	# 404'd. The feature was implemented, tested and unsellable: an administrator could
+	# configure SCIM in the UI and no IdP could ever reach it.
+	#
+	# This block must come BEFORE the catch-all `handle` below, which it does; Caddy
+	# evaluates handle blocks in order.
+	handle /scim/v2/* {
+		reverse_proxy backend:8000 {
+			transport http {
+				response_header_timeout 60s
+				keepalive 60s
+			}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 10
+			roll_keep_for 30d
+		}
+		# ------------------------------- LOG SCRUBBING (P0) -------------------------------
+		# An access log is the easiest place to leak a credential: the edge writes it without
+		# knowing what matters. Caddy already redacts `Cookie`, `Set-Cookie`, `Authorization`
+		# and `Proxy-Authorization` by default (see `log_credentials`), so the remaining gap is
+		# the QUERY STRING -- which is exactly where `?token=` lands.
+		#
+		# `request>uri query { delete <key> }` removes named query parameters from the logged
+		# URI while keeping the rest of the path intact. Verified against caddy:2-alpine by
+		# sending `?token=SUPERSECRET123&api_key=KEY999&safe=visible` with an Authorization
+		# header, a Cookie and an X-Auditor-Token: the log recorded
+		#   "uri":"/api/auditor/exchange?safe=visible"
+		# and contained none of the four secrets.
+		#
+		# DELETE-BY-NAME is deliberate, not a shortcut: a blanket `delete` is not valid Caddy
+		# syntax (it requires a key), and the key list below is the set of names this product can
+		# ever put a secret in. Anything not listed stays visible so logs remain useful.
+		#
+		# Defence in depth, NOT the primary control: the application no longer accepts an
+		# auditor token in a URL at all. This exists because logs outlive code.
+		format filter {
+			request>uri query {
+				delete token
+				delete access_token
+				delete api_key
+				delete apikey
+				delete key
+				delete signature
+				delete sig
+				delete password
+				delete secret
+			}
+			# Belt and braces for the header the app also accepts.
+			request>headers>X-Auditor-Token delete
+		}
+	}
+}

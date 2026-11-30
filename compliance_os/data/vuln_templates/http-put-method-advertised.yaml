@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: http-put-method-advertised
+info:
+  name: PUT method advertised
+  severity: medium
+  category: configuration
+  description: The Allow header advertises PUT on this resource, so a client may be able to write
+    content directly. Whether the write is authenticated has to be verified, but the advertisement
+    is the signal to check.
+  tags:
+  - methods
+  - http
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: allow
+    value: PUT
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Remove write methods from static paths and require authentication and authorisation on
+  any endpoint that genuinely accepts PUT.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-application-properties
+info:
+  name: Exposed Spring application.properties
+  severity: high
+  category: exposure
+  description: The Spring properties file is downloadable and contains at least one datasource property,
+    which is the normal place for a database password.
+  tags:
+  - exposure
+  - spring
+  - secrets
+http:
+- method: GET
+  path: /application.properties
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^spring\.datasource\.
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Serve static assets only from the document root, and move datasource credentials to an
+  injected environment or a secret manager.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

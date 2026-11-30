@@ -1,0 +1,238 @@
+id: dora
+name: DORA — Règlement (UE) 2022/2554
+version: 2022/2554
+locale: en
+authority: Union européenne — autorités de supervision financière (ESAs)
+source_url: https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng
+description: 'Exigences de résilience opérationnelle numérique pour les entités financières et leurs prestataires
+  TIC, organisées en cinq piliers : gouvernance et risque TIC, gestion des incidents, tests de résilience,
+  risque lié aux prestataires tiers, et partage d''information.'
+disclaimer: Ce fichier reformule les exigences des cinq piliers pour l'évaluation et ne reproduit pas
+  le texte du règlement. La qualification d'entité financière relève de l'autorité de supervision.
+controls:
+- id: DORA-1
+  title: Gouvernance et responsabilité de la résilience
+  ref: DORA-1
+  theme: Pilier 1 — Gouvernance
+  objective: L'organe de direction porte la responsabilité de la résilience opérationnelle numérique,
+    approuve la stratégie et les tolérances au risque, et reçoit un reporting régulier sur la posture
+    TIC.
+  weight: 5.0
+  evidence:
+  - Stratégie de résilience approuvée par l'organe de direction
+  - Tolérances au risque TIC définies
+  - Comptes rendus de reporting au conseil
+  maps_to:
+  - A.5.1
+  - A.5.4
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-2
+  title: Cadre de gestion du risque TIC
+  ref: DORA-2
+  theme: Pilier 1 — Risque TIC
+  objective: Un cadre de gestion du risque TIC documenté identifie, évalue et traite les risques liés
+    aux systèmes, avec une cartographie des actifs et des fonctions métier critiques.
+  weight: 5.0
+  evidence:
+  - Cadre de gestion du risque TIC
+  - Cartographie actifs et fonctions critiques
+  - Registre des risques TIC avec traitements
+  maps_to:
+  - A.5.8
+  - A.8.9
+  - MA05-20-02
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-3
+  title: Protection et prévention
+  ref: DORA-3
+  theme: Pilier 1 — Protection
+  objective: 'Les systèmes critiques sont protégés par des contrôles techniques proportionnés : accès,
+    chiffrement, durcissement, segmentation et surveillance continue de l''intégrité.'
+  weight: 4.5
+  evidence:
+  - Configuration durcie des systèmes critiques
+  - Preuve de chiffrement
+  - Schéma de segmentation réseau
+  maps_to:
+  - A.8.9
+  - A.8.24
+  - A.8.20
+  - MA05-20-12
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-4
+  title: Détection des anomalies et des incidents
+  ref: DORA-4
+  theme: Pilier 1 — Détection
+  objective: Des mécanismes de détection continue identifient les anomalies et incidents TIC, avec des
+    seuils d'alerte définis et une capacité de corrélation entre sources.
+  weight: 4.5
+  evidence:
+  - Configuration des alertes et seuils
+  - Sources de journalisation corrélées
+  - Preuve d'un incident détecté et traité
+  maps_to:
+  - A.8.16
+  - A.8.15
+  - MA05-20-06
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-5
+  title: Gestion des incidents TIC
+  ref: DORA-5
+  theme: Pilier 2 — Incidents
+  objective: Les incidents TIC sont classifiés, traités et documentés selon une procédure définie, avec
+    des délais de résolution par criticité et un retour d'expérience systématique.
+  weight: 5.0
+  evidence:
+  - Procédure de gestion des incidents avec classification
+  - Registre des incidents avec délais
+  - Post-mortems documentés
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.27
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-6
+  title: Notification des incidents majeurs
+  ref: DORA-6
+  theme: Pilier 2 — Notification
+  objective: Un incident TIC majeur est notifié à l'autorité compétente selon un calendrier défini (alerte
+    précoce, notification, rapport final), avec des critères de qualification documentés.
+  weight: 5.0
+  evidence:
+  - Critères de qualification d'incident majeur
+  - Procédure de notification avec jalons
+  - Registre des notifications effectuées
+  maps_to:
+  - A.5.5
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-7
+  title: Programme de tests de résilience
+  ref: DORA-7
+  theme: Pilier 3 — Tests
+  objective: Un programme de tests de résilience numérique est établi et documenté, avec des scénarios
+    couvrant les fonctions critiques et une revue des résultats par la direction.
+  weight: 4.5
+  evidence:
+  - Programme de tests pluriannuel
+  - Rapports de test avec scénarios
+  - Plan de remédiation issu des tests
+  maps_to:
+  - A.8.29
+  - A.8.8
+  - MA05-20-05
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-8
+  title: Tests avancés par équipes autorisées
+  ref: DORA-8
+  theme: Pilier 3 — TLPT
+  objective: Les entités désignées réalisent des tests avancés par des équipes indépendantes autorisées,
+    sur un périmètre signé, sans interruption injustifiée du service, avec un reporting et une remédiation
+    vérifiée.
+  weight: 5.0
+  evidence:
+  - Périmètre et autorisation écrits
+  - Rapport de test indépendant
+  - Preuve de vérification de la remédiation
+  maps_to:
+  - A.8.29
+  - A.8.34
+  - MA05-20-05
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-9
+  title: Gestion du risque lié aux prestataires TIC
+  ref: DORA-9
+  theme: Pilier 4 — Tiers
+  objective: 'Le risque lié aux prestataires TIC est géré de bout en bout : due diligence avant contractualisation,
+    clauses obligatoires, registre d''information, surveillance des niveaux de service et stratégie de
+    sortie.'
+  weight: 5.0
+  evidence:
+  - Registre d'information des accords TIC
+  - Clauses contractuelles obligatoires
+  - Stratégie de sortie documentée
+  maps_to:
+  - A.5.19
+  - A.5.21
+  - A.5.22
+  - MA05-20-09
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-10
+  title: Concentration des prestataires et sortie
+  ref: DORA-10
+  theme: Pilier 4 — Concentration
+  objective: Les risques de concentration sur un même prestataire sont évalués, et une stratégie de sortie
+    réaliste est définie et testée pour chaque fonction critique externalisée.
+  weight: 4.5
+  evidence:
+  - Analyse de concentration des prestataires
+  - Plan de sortie testé ou revu
+  - Preuve de réversibilité évaluée
+  maps_to:
+  - A.5.22
+  - MA05-20-09
+  - MA05-20-10
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-11
+  title: Partage d'information sur les menaces
+  ref: DORA-11
+  theme: Pilier 5 — Partage
+  objective: La participation à des dispositifs de partage d'information sur les menaces est encadrée,
+    avec une protection de la confidentialité des informations échangées et une intégration dans la veille.
+  weight: 3.0
+  evidence:
+  - Politique de partage d'information
+  - Preuve de participation à un dispositif
+  - Protection de la confidentialité des échanges
+  maps_to:
+  - A.5.6
+  - A.5.7
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+- id: DORA-12
+  title: Plan de continuité et de reprise TIC
+  ref: DORA-12
+  theme: Pilier 1 — Continuité
+  objective: Un plan de continuité TIC est maintenu, testé au moins annuellement, avec des objectifs de
+    reprise définis pour chaque fonction critique et une capacité de basculement prouvée.
+  weight: 5.0
+  evidence:
+  - Plan de continuité TIC
+  - Preuve de test annuel
+  - Objectifs RTO/RPO par fonction critique
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les entites financieres et leurs prestataires TIC.
+granularity: pillar-requirement
+category: financial
+catalogue_type: curated
+region: eu
+jurisdiction: European Union (Regulation 2022/2554)

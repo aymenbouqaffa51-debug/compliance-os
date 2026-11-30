@@ -1,0 +1,144 @@
+id: iso-23894
+name: ISO/IEC 23894:2023 - AI risk management (clause-level selection)
+version: '2023'
+locale: en
+authority: International Organization for Standardization / International Electrotechnical Commission
+source_url: https://www.iso.org/standard/77304.html
+description: Clause-level selection from ISO/IEC 23894:2023, which integrates AI-specific risk management
+  into a general risk management process, covering context, leadership, assessment, treatment, communication,
+  monitoring and improvement.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: ISO23894-5
+  title: AI risk management policy and objectives
+  ref: Clause 5
+  theme: Leadership and commitment
+  objective: Leadership commits to AI risk management through a policy that states the objectives, the
+    appetite for AI risk and who is accountable for it.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - AI risk management policy with objectives and appetite
+  - Named accountable owner for AI risk
+  - Evidence the policy was communicated to the teams that apply it
+  maps_to:
+  - A.5.1
+  - A.5.2
+  - A.5.4
+- id: ISO23894-6.2
+  title: Scope, context and criteria
+  ref: Clause 6.2
+  theme: Context
+  objective: Each AI system in scope is described well enough to fix the boundary of the assessment, including
+    its purpose, its users and the people affected by its outputs.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - AI system inventory with purpose and boundary per system
+  - Statement of the risk criteria applied
+  - List of affected parties per system
+  maps_to:
+  - A.5.9
+  - A.5.8
+  - A.5.12
+- id: ISO23894-6.4
+  title: AI risk assessment
+  ref: Clause 6.4
+  theme: Assessment
+  objective: AI risks are identified and analysed with attention to the characteristics that distinguish
+    AI, such as data dependence, opacity and behaviour change after deployment.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Risk register for the AI system with the analysis method
+  - Record of the AI-specific characteristics considered
+  - Evidence the assessment covered the affected parties
+  maps_to:
+  - A.5.7
+  - A.8.8
+- id: ISO23894-6.5
+  title: AI risk treatment
+  ref: Clause 6.5
+  theme: Treatment
+  objective: Each material AI risk has a chosen treatment, an owner and a residual position that leadership
+    has accepted rather than assumed.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Treatment plan with owner and target date per risk
+  - Record of the residual risk accepted
+  - Evidence a treatment was verified as effective
+  maps_to:
+  - A.5.8
+  - A.8.8
+- id: ISO23894-6.6
+  title: Monitoring and review
+  ref: Clause 6.6
+  theme: Monitoring
+  objective: The AI risk position is monitored after deployment, and a change in data, model or context
+    triggers a re-assessment rather than a later discovery.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Monitoring approach with the indicators watched
+  - Trigger list for re-assessment
+  - Evidence a trigger fired and the reassessment happened
+  maps_to:
+  - A.8.16
+  - A.8.32
+- id: ISO23894-6.7
+  title: Recording and reporting
+  ref: Clause 6.7
+  theme: Communication
+  objective: AI risk decisions are recorded so that the reasoning can be reconstructed, and reported to
+    the people who have to act on them.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Decision log linking each AI risk decision to its evidence
+  - Reporting format and the audience it reaches
+  - Evidence of a report delivered in the current period
+  maps_to:
+  - A.5.33
+  - A.5.5
+- id: ISO23894-7
+  title: Integration with the organisation's risk processes
+  ref: Clause 7
+  theme: Integration
+  objective: AI risk is managed inside the organisation's existing risk and change processes, so an AI
+    system cannot bypass the controls that apply to everything else.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Enterprise risk register showing the AI entries
+  - Change process step covering AI model or data changes
+  - Evidence an AI change went through that process
+  maps_to:
+  - A.5.8
+  - A.5.37
+- id: ISO23894-8
+  title: Improvement
+  ref: Clause 8
+  theme: Improvement
+  objective: Findings from AI risk monitoring and incidents feed a documented improvement, and the effect
+    of the improvement is checked.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Improvement log with the originating finding
+  - Evidence the change was implemented
+  - Check that the improvement had the intended effect
+  maps_to:
+  - A.5.27
+  - A.5.36
+category: ai
+region: global
+catalogue_type: curated
+sector: artificial intelligence
+granularity: clause (8 clauses of the guidance)
+coverage_note: ISO/IEC 23894 is guidance, not a certifiable management system standard. This selection
+  keeps one control per clause of the risk management process it describes; it does not reproduce the
+  standard and cannot establish conformity with it.
+jurisdiction: ISO/IEC (international standard)

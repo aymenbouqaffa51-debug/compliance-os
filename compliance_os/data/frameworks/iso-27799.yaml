@@ -1,0 +1,18 @@
+id: iso-27799
+name: ISO 27799:2016 — Health informatics security
+version: '2016'
+locale: en
+authority: ISO
+source_url: https://www.iso.org/standard/62777.html
+description: Information security management in health using ISO/IEC 27002. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: global
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISO

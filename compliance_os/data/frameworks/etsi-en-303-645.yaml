@@ -1,0 +1,19 @@
+id: etsi-en-303-645
+name: ETSI EN 303 645 - Cyber security for consumer Internet of Things
+version: '2020'
+locale: en
+authority: European Telecommunications Standards Institute
+source_url: https://www.etsi.org/deliver/etsi_en/303600_303699/303645/
+description: Baseline cyber security provisions for consumer IoT devices, from no universal default passwords
+  to vulnerability disclosure and update support. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: other
+region: eu
+catalogue_type: reference
+sector: consumer electronics
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Telecommunications Standards Institute

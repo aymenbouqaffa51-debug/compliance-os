@@ -1,0 +1,174 @@
+id: singapore-pdpa
+name: Singapore Personal Data Protection Act 2012 - obligation-level selection
+version: '2012'
+locale: en
+authority: Personal Data Protection Commission - Singapore
+source_url: https://www.pdpc.gov.sg/
+description: Obligation-level selection from the Singapore Personal Data Protection Act, covering consent,
+  purpose limitation, notification, access and correction, accuracy, protection, retention, transfer and
+  breach notification.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: PDPA-CONSENT
+  title: Consent obligation
+  ref: Section 13
+  theme: Consent
+  objective: Consent is obtained before or at the time of collection, for the purpose made known to the
+    individual, and it can be withdrawn.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Consent request wording per purpose
+  - Consent record showing what was consented to and when
+  - Evidence a withdrawal was actioned
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+- id: PDPA-PURPOSE
+  title: Purpose limitation obligation
+  ref: Section 18
+  theme: Purpose limitation
+  objective: Personal data is used only for the purpose it was collected for or a purpose the individual
+    would consider appropriate in the circumstances.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Purpose register per collection point
+  - Assessment for a use not originally notified
+  - Evidence the use did not exceed the notified purpose
+  maps_to:
+  - A.5.34
+- id: PDPA-NOTIFY
+  title: Notification obligation
+  ref: Section 20
+  theme: Notification
+  objective: The purpose for collecting, using or disclosing personal data is made known to the individual,
+    in a form and language they can understand.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notification as presented to the individual
+  - Map of collection points to the notification used
+  - Evidence the notification is available in the required languages
+  maps_to:
+  - A.5.34
+- id: PDPA-ACCESS
+  title: Access and correction obligation
+  ref: Sections 21-22
+  theme: Access and correction
+  objective: An individual can access their personal data and information about its use, and can request
+    correction, within the statutory period.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access and correction procedure with the timeframe
+  - Request log showing receipt and response dates
+  - Evidence a correction reached the downstream systems
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: PDPA-ACCURACY
+  title: Accuracy obligation
+  ref: Section 23
+  theme: Accuracy
+  objective: Personal data is accurate and complete, and is corrected where the individual requests it
+    or the organisation knows it is wrong.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Data quality procedure tied to the purpose
+  - Correction evidence for a recent case
+  - Reconciliation step against the source of the data
+  maps_to:
+  - A.5.34
+- id: PDPA-PROTECT
+  title: Protection obligation
+  ref: Section 24
+  theme: Protection
+  objective: Reasonable security arrangements prevent unauthorised access, collection, use, disclosure,
+    copying, modification, disposal or loss.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Security arrangement inventory with the risk rationale
+  - Evidence the arrangements operate, such as configuration or test results
+  - Record of the last review of the arrangements
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - MA09-08-06
+- id: PDPA-RETAIN
+  title: Retention limitation obligation
+  ref: Section 25
+  theme: Retention
+  objective: Personal data is not retained longer than necessary for a business or legal purpose, and
+    the organisation can show the retention period it applies.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Retention schedule with the period per category
+  - Evidence a disposal run was completed
+  - Legal retention obligations referenced where applicable
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - MA09-08-07
+- id: PDPA-TRANSFER
+  title: Transfer limitation obligation
+  ref: Section 26
+  theme: Transfers
+  objective: Personal data is not transferred outside Singapore unless the recipient is bound by legally
+    enforceable obligations at least comparable to the Act.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer register naming recipient and destination
+  - Contract or arrangement imposing the comparable obligations
+  - Record of the last review of the arrangement
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+- id: PDPA-DPO
+  title: Data protection officer
+  ref: Section 11(3)
+  theme: Governance
+  objective: A data protection officer is designated, their business contact is made available, and they
+    have the access needed to perform the role.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Designation record for the officer
+  - Published business contact for data protection matters
+  - Evidence the officer was consulted on a recent change
+  maps_to:
+  - A.5.2
+  - A.5.34
+- id: PDPA-BREACH
+  title: Data breach notification obligation
+  ref: Section 26D
+  theme: Breach
+  objective: A notifiable data breach is assessed on the statutory criteria and notified to the Commission
+    and affected individuals within the prescribed time.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Breach assessment procedure applying the statutory criteria
+  - Breach register showing assessment and notification dates
+  - Notification template with the required content
+  maps_to:
+  - A.5.25
+  - A.5.26
+  - MA05-20-07
+category: privacy
+region: apac
+catalogue_type: curated
+sector: privacy
+granularity: obligation (10 PDPA obligations)
+coverage_note: The PDPA is read with the Commission's advisory guidelines, which carry the operational
+  detail not reproduced here. This selection keeps ten obligations; it is not the Act's text and the guidelines
+  should be consulted for the current position.
+jurisdiction: Singapore (PDPA)

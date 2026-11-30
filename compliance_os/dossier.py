@@ -33,8 +33,8 @@ import os
 import zipfile
 from typing import Any, Dict, List, Optional
 
-from compliance_os import cndp, registry, scoring
-from compliance_os.models import Client, STATE_LABEL
+from compliance_os import cndp, export_safety
+from compliance_os.models import Client
 
 README = """# Audit dossier -- {company}
 
@@ -92,14 +92,18 @@ def _sha256_bytes(data: bytes) -> str:
 
 
 def _csv_escape(value: Any) -> str:
-    s = "" if value is None else str(value)
-    if any(c in s for c in [",", '"', "\n", "\r"]):
-        return '"' + s.replace('"', '""') + '"'
-    return s
+    """Kept as a thin alias: every CSV cell now goes through the shared sanitiser.
+
+    Historically this function only quoted, which left formula injection open for
+    any client-controlled cell (control title, owner, policy name, person name).
+    :func:`compliance_os.export_safety.csv_cell` sanitises *then* quotes, so a
+    hostile value keeps its leading apostrophe inside the quoted field.
+    """
+    return export_safety.csv_cell(value)
 
 
 def _csv(rows: List[List[Any]]) -> str:
-    return chr(10).join(",".join(_csv_escape(c) for c in row) for row in rows) + chr(10)
+    return export_safety.csv_document(rows)
 
 
 def build_posture_markdown(
@@ -126,9 +130,25 @@ def build_posture_markdown(
         "|---|---|---|---|---|---|---|",
     ]
     for s in scores:
-        lines.append("| %s | %.1f%% | %s | %d | %d | %d | %d |" % (
-            s["framework_name"], s["pct"], s["verdict"], s["applicable"],
+        readiness = (
+            "%.1f%%" % float(s["pct"])
+            if s.get("score_available", s.get("pct") is not None) and s.get("pct") is not None
+            else "Not assessed"
+        )
+        lines.append("| %s | %s | %s | %d | %d | %d | %d |" % (
+            s["framework_name"], readiness, s["verdict"], s["applicable"],
             s["gaps"], s["partials"], s["unassessed"]))
+    if scores:
+        lines.append("")
+        lines.append("Scoring basis: **weighted_controls_v1**. Human sign-off is required; automated signals are observations, not approval.")
+        for s in scores:
+            if s.get("score_denominator_weight") is not None:
+                lines.append(
+                    "- %s: numerator weight %s / denominator weight %s; assessment coverage %s%%."
+                    % (s["framework_name"], s.get("score_numerator_weight", 0),
+                       s.get("score_denominator_weight", 0),
+                       s.get("assessment_coverage_pct", 0))
+                )
     lines.append("")
     lines.append("A control marked *not applicable* is excluded from the denominator,")
     lines.append("so the percentage reflects only controls that apply to this client.")
@@ -178,7 +198,15 @@ def build_regulatory_annex(client: Client) -> Optional[Dict[str, str]]:
     """
     files: Dict[str, str] = {}
 
-    position = cndp.transfer_position(client.hosting_country or "France")
+    # NO HOSTING DEFAULT. This used to read `client.hosting_country or "France"`,
+    # which meant a client whose hosting location had never been recorded was
+    # rendered an annex asserting French hosting -- and therefore "no transfer
+    # authorisation required" under the CNDP list. That is a legal position
+    # invented by a `or` operator, presented to the client as fact. Missing is
+    # reported as missing: `transfer_position("")` returns "A completer", and the
+    # table says "non renseigne".
+    country = (client.hosting_country or "").strip()
+    position = cndp.transfer_position(country)
     lines = [
         "# Annexe reglementaire -- Loi 09-08 (CNDP)",
         "",
@@ -201,7 +229,7 @@ def build_regulatory_annex(client: Client) -> Optional[Dict[str, str]]:
         "",
         "| Element | Position |",
         "|---|---|",
-        "| Pays d'hebergement | %s |" % (client.hosting_country or "France"),
+        "| Pays d'hebergement | %s |" % (country or "non renseigne"),
         "| Sur la liste CNDP (deliberation 236-2015) | %s |" % position["on_list_text"],
         "| Base de transfert | %s |" % position["transfer_basis"],
         "| Autorisation F118 | %s |" % position["f118_required"],
@@ -276,6 +304,7 @@ def build_dossier(
     observations: Optional[Dict[str, Any]] = None,
     monitor_runs: Optional[List[Dict[str, Any]]] = None,
     policy_acceptance: Optional[List[Dict[str, Any]]] = None,
+    attachments: Optional[List[Dict[str, Any]]] = None,
     output_path: str = "",
 ) -> str:
     """Build the dossier ZIP and return its path."""
@@ -332,6 +361,51 @@ def build_dossier(
         ])
     files["policies/acceptance.csv"] = _csv(pa).encode("utf-8")
 
+    attachment_errors: List[Dict[str, str]] = []
+    for item in (attachments or []):
+        name = str(item.get("name") or "").strip()
+        data = item.get("data")
+        if not name or not isinstance(data, (bytes, bytearray)):
+            continue
+        # Flatten any path separators: an evidence filename is user-influenced, and a
+        # traversal segment in a ZIP member is how a "download the binder" action writes
+        # outside the extraction directory.
+        flat = name.replace("\\", "/").split("/")[-1]
+        flat = "".join(c for c in flat if c.isalnum() or c in "-_. ")
+        if not flat or flat in (".", ".."):
+            continue
+        member = "evidence/%s/%s" % (str(item.get("evidence_id") or "unfiled"), flat)
+        # Two evidence rows can legitimately share a filename; suffix rather than overwrite,
+        # because silently dropping one would understate the evidence in the binder.
+        n = 1
+        while member in files:
+            stem, dot, ext = flat.rpartition(".")
+            base = (stem if dot else flat) + "-%d" % n + (dot + ext if dot else "")
+            member = "evidence/%s/%s" % (str(item.get("evidence_id") or "unfiled"), base)
+            n += 1
+        files[member] = bytes(data)
+
+        # Integrity: the stored bytes must match the digest the record claims. A mismatch
+        # means the object store and the database disagree, which is exactly what an auditor
+        # needs to be told rather than shown a clean file.
+        declared = str(item.get("sha256") or "")
+        actual = hashlib.sha256(bytes(data)).hexdigest()
+        if declared and declared != actual:
+            attachment_errors.append({
+                "evidence_id": str(item.get("evidence_id") or ""),
+                "member": member,
+                "declared_sha256": declared,
+                "actual_sha256": actual,
+            })
+
+    if attachment_errors:
+        files["evidence/INTEGRITY-WARNINGS.json"] = json.dumps(
+            {"note": ("These artifacts were included, but their stored bytes do not match "
+                      "the digest on the evidence record. Treat them as unverified."),
+             "mismatches": attachment_errors},
+            indent=2, sort_keys=True,
+        ).encode("utf-8")
+
     annex = build_regulatory_annex(client)
     if annex:
         for name, content in annex.items():
@@ -360,9 +434,13 @@ def build_dossier(
 
     os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
     buf = io.BytesIO()
+    # Every member name is validated before it is written. A name that escapes
+    # the archive root turns the auditor's "unzip" into an arbitrary file write on
+    # their machine; names here are partly data-derived (observation source,
+    # regulatory annex filename), so they are not trusted.
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for path, data in sorted(files.items()):
-            zf.writestr(path, data)
+            export_safety.writestr_checked(zf, path, data)
     with open(output_path, "wb") as f:
         f.write(buf.getvalue())
         f.flush()

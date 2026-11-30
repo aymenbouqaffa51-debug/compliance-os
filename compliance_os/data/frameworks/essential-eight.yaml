@@ -1,0 +1,126 @@
+id: essential-eight
+name: Essential Eight — Australian Cyber Security Centre
+version: '2024'
+locale: en
+authority: Australian Cyber Security Centre (ACSC)
+source_url: https://www.cyber.gov.au/resources-business-and-government/essential-cyber-security/essential-eight
+description: Huit mesures d'atténuation priorisées, chacune évaluée selon un modèle de maturité à trois
+  niveaux. La sélection couvre les huit mesures au niveau de la mesure, avec les cibles de maturité.
+disclaimer: Cadre volontaire australien. Ce fichier reformule les huit mesures et ne reproduit pas les
+  guides de mise en œuvre de l'ACSC.
+controls:
+- id: E8-01
+  title: Listes blanches d'applications
+  ref: E8-01
+  theme: M1 — Application control
+  objective: Seuls les exécutables explicitement approuvés peuvent s'exécuter sur les postes et serveurs,
+    avec une liste blanche maintenue et vérifiée.
+  weight: 4.5
+  evidence:
+  - Inventaire des applications approuvées
+  - Preuve de blocage d'un exécutable non approuvé
+  - Procédure d'ajout à la liste blanche
+  maps_to:
+  - A.8.19
+  - A.8.7
+- id: E8-02
+  title: Correctifs applicatifs
+  ref: E8-02
+  theme: M2 — Patch applications
+  objective: Les correctifs des applications et navigateurs sont appliqués dans les 48 heures pour les
+    vulnérabilités critiques et les applications exposées.
+  weight: 4.5
+  evidence:
+  - Inventaire des applications avec version
+  - Politique de délai de correction
+  - Rapport de conformité aux délais
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: E8-03
+  title: Durcissement des applications Microsoft Office
+  ref: E8-03
+  theme: M3 — Office hardening
+  objective: Les fonctionnalités d'Office les plus exploitées (macros, OLE, ActiveX) sont désactivées
+    ou restreintes, avec des exceptions documentées.
+  weight: 3.0
+  evidence:
+  - Configuration de durcissement Office
+  - Liste des exceptions et justification
+  maps_to:
+  - A.8.9
+- id: E8-04
+  title: Restriction des privilèges d'administration
+  ref: E8-04
+  theme: M4 — Restrict admin privileges
+  objective: Les privilèges d'administration sont limités aux personnes qui en ont besoin, avec un compte
+    d'administration distinct et une élévation justifiée.
+  weight: 4.5
+  evidence:
+  - Liste des administrateurs
+  - Preuve de comptes distincts
+  - Journal des élévations
+  maps_to:
+  - A.8.2
+  - MA05-20-11
+- id: E8-05
+  title: Durcissement des systèmes d'exploitation
+  ref: E8-05
+  theme: M5 — OS hardening
+  objective: Les systèmes sont durcis selon une configuration de référence, avec suppression des services
+    et comptes inutiles et activation des contrôles de sécurité natifs.
+  weight: 4.0
+  evidence:
+  - Configuration de référence par OS
+  - Rapport de conformité des systèmes
+  - Preuve de revue
+  maps_to:
+  - A.8.9
+- id: E8-06
+  title: Authentification multifacteur
+  ref: E8-06
+  theme: M6 — Multi-factor authentication
+  objective: L'authentification multifacteur est exigée pour tous les accès distants, les comptes privilégiés
+    et les accès aux données sensibles.
+  weight: 4.5
+  evidence:
+  - Périmètre MFA documenté
+  - Preuve d'application sur les accès distants et admin
+  maps_to:
+  - A.8.5
+  - MA05-20-11
+- id: E8-07
+  title: Correctifs des systèmes d'exploitation
+  ref: E8-07
+  theme: M7 — Patch operating systems
+  objective: Les correctifs des systèmes d'exploitation sont appliqués dans un délai défini selon la criticité,
+    avec un inventaire des systèmes supportés.
+  weight: 4.5
+  evidence:
+  - Inventaire des OS avec version
+  - Politique de délai de correction
+  - Rapport de conformité
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: E8-08
+  title: Sauvegardes régulières
+  ref: E8-08
+  theme: M8 — Regular backups
+  objective: Les données, logiciels et configurations critiques sont sauvegardés régulièrement, avec une
+    restauration testée et une copie hors ligne ou immuable.
+  weight: 4.5
+  evidence:
+  - Politique de sauvegarde
+  - Preuve de test de restauration
+  - Preuve d'immutabilité des copies
+  maps_to:
+  - A.8.13
+  - MA05-20-08
+granularity: mitigation
+category: security
+coverage_note: Huit mesures sur huit. Le modèle de maturité ML1-ML3 n'est pas individualisé par niveau
+  dans ce jeu.
+catalogue_type: curated
+region: apac
+jurisdiction: Australian Cyber Security Centre

@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: openapi-json-exposed
+info:
+  name: OpenAPI document exposed (JSON)
+  severity: low
+  category: panel
+  description: A machine-readable OpenAPI document is public. It is a complete, reliable route and
+    parameter inventory that can be fed straight into a scanner.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /openapi.json
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"openapi"'
+  - kind: body_contains
+    value: '"paths"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Serve the specification behind authentication in production, or generate it only at build
+  time.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

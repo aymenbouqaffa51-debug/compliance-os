@@ -1,0 +1,19 @@
+id: basel-iii-operational-resilience
+name: Basel Committee Principles for Operational Resilience
+version: '2021'
+locale: en
+authority: Basel Committee on Banking Supervision - Bank for International Settlements
+source_url: https://www.bis.org/bcbs/publ/d516.htm
+description: Principles from the Basel Committee requiring banks to link operational resilience to critical
+  operations, tolerance for disruption and scenario testing. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: global
+catalogue_type: reference
+sector: financial services
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Basel Committee on Banking Supervision - Bank for International Settlements

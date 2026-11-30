@@ -1,0 +1,19 @@
+id: thailand-pdpa
+name: Thailand Personal Data Protection Act B.E. 2562 (2019)
+version: '2019'
+locale: en
+authority: Office of the Personal Data Protection Committee - Thailand
+source_url: https://www.pdpc.or.th/
+description: Thai personal data protection act in force since 2022, with consent, security and cross-border
+  transfer provisions. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: apac
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Office of the Personal Data Protection Committee - Thailand

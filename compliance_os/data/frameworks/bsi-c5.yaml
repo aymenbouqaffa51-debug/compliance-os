@@ -1,0 +1,224 @@
+id: bsi-c5
+name: BSI C5 — Cloud Computing Compliance Criteria Catalogue
+version: '2020'
+locale: en
+authority: Bundesamt für Sicherheit in der Informationstechnik (BSI)
+source_url: https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html
+description: Catalogue de critères du BSI pour l'attestation de sécurité des fournisseurs de services
+  cloud, organisé en domaines couvrant l'organisation, la sécurité opérationnelle, la conformité et la
+  gestion des fournisseurs.
+disclaimer: L'attestation C5 est délivrée par un auditeur externe selon le référentiel BSI. Ce fichier
+  reformule les domaines de critères pour la préparation.
+controls:
+- id: C5-OIS
+  title: Politique et organisation de la sécurité
+  ref: C5-OIS
+  theme: OIS — Organisation
+  objective: Une politique de sécurité définie et approuvée couvre le service cloud, avec des responsabilités
+    attribuées, une revue annuelle et une séparation des tâches.
+  weight: 4.0
+  evidence:
+  - Politique de sécurité du service cloud
+  - Matrice des responsabilités
+  - Preuve de revue annuelle
+  maps_to:
+  - A.5.1
+  - A.5.3
+- id: C5-PSS
+  title: Sécurité du personnel
+  ref: C5-PSS
+  theme: PSS — Personnel
+  objective: Le personnel est sélectionné selon des critères définis, formé à ses responsabilités et soumis
+    à des obligations de confidentialité, avec une révocation d'accès au départ.
+  weight: 3.5
+  evidence:
+  - Procédure de sélection
+  - Registre de formation
+  - Preuve de révocation au départ
+  maps_to:
+  - A.6.1
+  - A.6.2
+  - A.6.3
+- id: C5-AM
+  title: Gestion des actifs du fournisseur
+  ref: C5-AM
+  theme: AM — Asset Management
+  objective: Les actifs utilisés pour fournir le service cloud sont inventoriés, classifiés et associés
+    à un propriétaire, y compris les composants hébergés par des tiers.
+  weight: 4.0
+  evidence:
+  - Inventaire des actifs du service
+  - Classification et propriétaires
+  - Couverture des composants tiers
+  maps_to:
+  - A.5.9
+  - A.5.12
+- id: C5-PHY
+  title: Sécurité physique
+  ref: C5-PHY
+  theme: PHY — Physical Security
+  objective: Les centres de données et locaux techniques sont protégés contre l'accès non autorisé et
+    les menaces environnementales, avec surveillance et traçabilité.
+  weight: 4.0
+  evidence:
+  - Plan des zones de sécurité
+  - Journal des accès physiques
+  - Preuve de protection environnementale
+  maps_to:
+  - A.7.2
+  - A.7.4
+  - A.7.5
+- id: C5-OPS
+  title: Exploitation et sécurité opérationnelle
+  ref: C5-OPS
+  theme: OPS — Operations
+  objective: 'Le service est exploité selon des procédures documentées : surveillance, gestion des changements,
+    séparation des environnements et protection contre les malwares.'
+  weight: 4.5
+  evidence:
+  - Procédures d'exploitation
+  - Procédure de changement
+  - Preuve de séparation des environnements
+  maps_to:
+  - A.8.32
+  - A.8.31
+  - A.8.9
+- id: C5-IDM
+  title: Gestion des identités et des accès
+  ref: C5-IDM
+  theme: IDM — Identity
+  objective: L'accès au service et à ses composants d'administration suit un moindre privilège, avec authentification
+    renforcée et revue périodique.
+  weight: 4.5
+  evidence:
+  - Matrice des accès d'administration
+  - Configuration MFA
+  - Preuve de revue des habilitations
+  maps_to:
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+- id: C5-CRY
+  title: Cryptographie et gestion des clés
+  ref: C5-CRY
+  theme: CRY — Cryptography
+  objective: Les données sont chiffrées en transit et au repos avec des algorithmes approuvés, et les
+    clés sont protégées et gérées selon un cycle de vie défini.
+  weight: 4.5
+  evidence:
+  - Politique cryptographique
+  - Inventaire des clés et algorithmes
+  - Procédure de rotation
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: C5-COM
+  title: Sécurité des communications et réseaux
+  ref: C5-COM
+  theme: COM — Communications
+  objective: Les réseaux sont segmentés et protégés, et les interfaces du service cloud sont durcies et
+    surveillées.
+  weight: 4.0
+  evidence:
+  - Schéma de segmentation réseau
+  - Configuration durcie des interfaces
+  - Preuve de surveillance du trafic
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - MA05-20-12
+- id: C5-DEV
+  title: Développement et acquisition sécurisés
+  ref: C5-DEV
+  theme: DEV — Development
+  objective: Le développement suit un cycle sécurisé avec revue de code, gestion des vulnérabilités applicatives
+    et contrôle des composants tiers.
+  weight: 4.0
+  evidence:
+  - Guide de développement sécurisé
+  - Preuve de revue de code
+  - Inventaire des composants tiers
+  maps_to:
+  - A.8.25
+  - A.8.28
+  - MA05-20-05
+- id: C5-SUP
+  title: Gestion des fournisseurs
+  ref: C5-SUP
+  theme: SUP — Suppliers
+  objective: Les fournisseurs contribuant au service sont évalués et suivis, avec des exigences de sécurité
+    contractuelles et un suivi des niveaux de service.
+  weight: 3.5
+  evidence:
+  - Évaluations fournisseurs
+  - Clauses contractuelles de sécurité
+  - Suivi des niveaux de service
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+- id: C5-INC
+  title: Gestion des incidents
+  ref: C5-INC
+  theme: INC — Incidents
+  objective: Les incidents de sécurité sont détectés, traités et documentés, et les clients sont informés
+    selon les engagements contractuels.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents
+  - Clause de notification client
+  - Registre des incidents
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+- id: C5-BCM
+  title: Continuité et résilience
+  ref: C5-BCM
+  theme: BCM — Continuity
+  objective: La continuité du service est planifiée et testée, avec des objectifs de reprise définis et
+    communiqués aux clients.
+  weight: 4.0
+  evidence:
+  - Plan de continuité
+  - Preuve de test
+  - Objectifs RTO/RPO communiqués
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+- id: C5-COM2
+  title: Conformité et protection des données
+  ref: C5-COM2
+  theme: COM — Compliance
+  objective: Le fournisseur démontre sa conformité aux obligations applicables, notamment en matière de
+    localisation et de protection des données, avec une traçabilité des traitements.
+  weight: 4.0
+  evidence:
+  - Registre des obligations légales
+  - Preuve de conformité protection des données
+  - Cartographie de localisation des données
+  maps_to:
+  - A.5.31
+  - A.5.34
+  - MA09-08-01
+- id: C5-POR
+  title: Portabilité et réversibilité
+  ref: C5-POR
+  theme: POR — Portability
+  objective: Le client peut récupérer ses données dans un format exploitable et obtenir leur suppression
+    à la fin du contrat, selon des modalités documentées.
+  weight: 3.5
+  evidence:
+  - Procédure de restitution des données
+  - Certificat de suppression
+  - Documentation du format d'export
+  maps_to:
+  - A.8.10
+  - MA05-20-09
+granularity: criterion-area
+category: security
+coverage_note: Domaines de critères. Le catalogue BSI détaille davantage de critères par domaine ; ils
+  ne sont pas individualisés ici.
+catalogue_type: curated
+jurisdiction: Bundesamt für Sicherheit in der Informationstechnik (BSI)
+region: eu

@@ -1,0 +1,175 @@
+id: owasp-samm
+name: OWASP Software Assurance Maturity Model (SAMM) v2.1
+version: '2.1'
+locale: en
+authority: OWASP Foundation
+source_url: https://owaspsamm.org/model/
+description: Practice-level selection from OWASP SAMM v2.1, organised by its five business functions -
+  governance, design, implementation, verification and operations - with two security practices assessed
+  per function.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: SAMM-GOV-SM
+  title: Strategy and metrics
+  ref: Governance / Strategy & Metrics
+  theme: Governance
+  objective: Software assurance effort is directed by a stated strategy with owners, and progress is measured
+    by indicators rather than by project activity.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Documented assurance strategy with objectives
+  - Indicator set with the current values and the owner of each
+  - Management review of the indicators in the current period
+  maps_to:
+  - A.5.1
+  - A.5.2
+- id: SAMM-GOV-PC
+  title: Policy and compliance
+  ref: Governance / Policy & Compliance
+  theme: Governance
+  objective: The assurance rules that apply to software work are written down, mapped to the obligations
+    the organisation actually owes, and evidenced per release.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Assurance policy referencing the standards it implements
+  - Obligation-to-requirement map
+  - Release evidence showing the policy was followed
+  maps_to:
+  - A.5.1
+  - A.5.31
+  - A.5.36
+- id: SAMM-DES-TA
+  title: Threat assessment
+  ref: Design / Threat Assessment
+  theme: Design
+  objective: Threats are identified for the software at design time using a repeatable method, and the
+    output changes a design decision rather than being filed and forgotten.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Threat assessment artefact for the current release
+  - Record of the design decision it led to
+  - Method description and who applies it
+  maps_to:
+  - A.8.27
+  - A.5.7
+- id: SAMM-DES-SR
+  title: Security requirements
+  ref: Design / Security Requirements
+  theme: Design
+  objective: Security requirements are derived from the obligations and the threat picture, stated in
+    a form the build can satisfy, and traced into the backlog.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Requirement catalogue with traceability to obligations
+  - Backlog items implemented for the current release
+  - Evidence that requirements were reviewed before build
+  maps_to:
+  - A.8.26
+  - A.8.25
+- id: SAMM-IMP-SB
+  title: Secure build
+  ref: Implementation / Secure Build
+  theme: Implementation
+  objective: The build is reproducible from controlled inputs, with signed or verified components and
+    a recorded link between the source revision and the artefact.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Build definition and its pinned inputs
+  - Link between the release artefact and the source revision
+  - Component verification result
+  maps_to:
+  - A.8.28
+  - A.8.32
+  - A.8.9
+- id: SAMM-IMP-SD
+  title: Secure deployment
+  ref: Implementation / Secure Deployment
+  theme: Implementation
+  objective: Deployment is automated through a controlled path, secrets are injected rather than stored
+    in the artifact, and a failed deployment can be reversed.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Deployment pipeline definition
+  - Secret handling approach showing source and injection point
+  - Rollback or reversal procedure with a past use
+  maps_to:
+  - A.8.32
+  - A.8.17
+  - A.5.33
+- id: SAMM-VER-ST
+  title: Security testing
+  ref: Verification / Security Testing
+  theme: Verification
+  objective: Automated security tests run on changes, their findings are triaged with a decision, and
+    coverage of the test types used is known.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Test suite configuration for the pipelines in use
+  - Triage decisions for recent findings
+  - Statement of which test types run where
+  maps_to:
+  - A.8.29
+  - A.8.8
+- id: SAMM-VER-RT
+  title: Requirements-driven testing
+  ref: Verification / Requirements-driven Testing
+  theme: Verification
+  objective: Each security requirement has a test that would fail if the requirement regressed, and the
+    result is visible per release.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Requirement-to-test traceability
+  - Test result for the current release
+  - Example of a regression the tests caught
+  maps_to:
+  - A.8.29
+  - A.8.26
+- id: SAMM-OPS-IM
+  title: Incident management
+  ref: Operations / Incident Management
+  theme: Operations
+  objective: Product incidents have a single intake, a severity definition, an owner and a closure rule,
+    and lessons change the product or its tests.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Incident process with severity definitions and owners
+  - Incident records for the period
+  - Evidence a lesson changed the product or a test
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.27
+- id: SAMM-OPS-EM
+  title: Environment management
+  ref: Operations / Environment Management
+  theme: Operations
+  objective: Development, test and production environments are configured from the same source of truth,
+    so a fix in one is not lost in another.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Configuration source of truth and the environments it drives
+  - Drift or reconciliation report
+  - Evidence of a configuration change reaching all environments
+  maps_to:
+  - A.8.9
+  - A.8.31
+category: software
+region: global
+catalogue_type: curated
+sector: software security
+granularity: practice (10 of the 15 SAMM v2.1 security practices)
+coverage_note: SAMM assesses each practice on a three-level maturity scale. This selection covers ten
+  practices at the practice level and does not attempt a full 15-practice, three-level maturity rating.
+jurisdiction: OWASP Foundation

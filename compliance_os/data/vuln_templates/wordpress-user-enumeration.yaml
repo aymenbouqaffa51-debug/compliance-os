@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: wordpress-user-enumeration
+info:
+  name: WordPress user enumeration enabled
+  severity: medium
+  category: fingerprint
+  description: The WordPress REST API returns user records without authentication, disclosing the
+    login names that credential attacks and password spraying need.
+  tags:
+  - wordpress
+  - enumeration
+http:
+- method: GET
+  path: /wp-json/wp/v2/users
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"slug"'
+  - kind: body_contains
+    value: '"id"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict the users endpoint to authenticated requests, and stop publishing author archives
+  where they are not needed.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

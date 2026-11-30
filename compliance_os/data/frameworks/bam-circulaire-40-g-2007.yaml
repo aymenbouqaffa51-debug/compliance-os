@@ -1,0 +1,19 @@
+id: bam-circulaire-40-g-2007
+name: Bank Al-Maghrib Circulaire 40/G/2007 - internal control of credit institutions
+version: '2007'
+locale: en
+authority: Bank Al-Maghrib - Le Wali
+source_url: https://www.bkam.ma/content/download/498965/4963114/30%20-%20Directive%20%203%20W%2016.pdf
+description: Circulaire of 2 August 2007 setting the internal control framework for Moroccan credit institutions,
+  under which most later IT and security directives are issued. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: morocco
+catalogue_type: reference
+sector: financial services
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Bank Al-Maghrib - Le Wali

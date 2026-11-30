@@ -1,0 +1,19 @@
+id: cisa-cpg
+name: CISA Cross-Sector Cybersecurity Performance Goals
+version: '2023'
+locale: en
+authority: CISA
+source_url: https://www.cisa.gov/cross-sector-cybersecurity-performance-goals
+description: Voluntary baseline cybersecurity performance goals for critical infrastructure. Reference
+  entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: security
+region: us
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: CISA

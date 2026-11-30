@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: iis-version-disclosure
+info:
+  name: IIS version disclosed
+  severity: low
+  category: fingerprint
+  description: The Server header discloses the IIS version, which identifies the Windows Server generation
+    and narrows the relevant vulnerability set.
+  tags:
+  - banner
+  - iis
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: server
+    value: Microsoft-IIS/
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Remove the version from the Server header (URL Rewrite outbound rule) and keep the host
+  patched.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

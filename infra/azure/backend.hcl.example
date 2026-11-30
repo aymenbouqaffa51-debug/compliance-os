@@ -1,0 +1,7 @@
+# Create this state storage account/container out-of-band before terraform init.
+# Do not commit a populated backend.hcl if it contains credentials.
+resource_group_name  = "rg-kratossec-tfstate"
+storage_account_name = "kratossectfstate0001"
+container_name       = "tfstate"
+key                  = "azure-prod.tfstate"
+use_azuread_auth     = true

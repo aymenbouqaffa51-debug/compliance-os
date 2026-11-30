@@ -16,8 +16,8 @@ from typing import Dict, List
 
 from compliance_os import scoring
 from compliance_os.models import (
-    STATE_NOT_APPLICABLE,
     STATE_LABEL,
+    STATE_NOT_APPLICABLE,
     Assessment,
     Client,
     Framework,
@@ -54,7 +54,7 @@ TXT = {
         "verdict_audit_ready": "Prêt pour l'audit",
         "verdict_near": "Proche de la maturité",
         "verdict_material": "Écarts matériels",
-        "verdict_early": "Phase initiale",
+        "verdict_initial": "Phase initiale",
         "disclaimer": (
             "Ce rapport est une évaluation de préparation. Il ne constitue ni une "
             "certification, ni un audit au sens de la loi 05-20, ni un avis juridique. "
@@ -101,7 +101,7 @@ TXT = {
         "verdict_audit_ready": "Audit-ready",
         "verdict_near": "Near-ready",
         "verdict_material": "Material gaps",
-        "verdict_early": "Early stage",
+        "verdict_initial": "Initial Posture",
         "disclaimer": (
             "This report is a readiness assessment. It is not a certification, nor an "
             "audit within the meaning of Law 05-20, nor legal advice. ISO/IEC 27001 "
@@ -122,7 +122,7 @@ VERDICT_KEY = {
     "audit-ready": "verdict_audit_ready",
     "near-ready": "verdict_near",
     "material gaps": "verdict_material",
-    "early stage": "verdict_early",
+    "initial posture": "verdict_initial",
 }
 
 
@@ -298,7 +298,8 @@ def write_gap_report(ws, client: Client, fw: Framework, a: Assessment, lang: str
 
 def write_evidence_register(ws, client: Client, fw: Framework, a: Assessment, lang: str = "fr") -> str:
     t = TXT.get(lang, TXT["fr"])
-    s = scoring.score(fw, client, a)
+    # The full scoring pass is not needed for the evidence register; it was computed and
+    # discarded, walking every control for nothing.
     L: List[str] = []
     L.append("# %s" % t["evidence_title"])
     L.append("")

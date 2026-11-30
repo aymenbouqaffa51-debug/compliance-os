@@ -1,0 +1,596 @@
+id: iso-42001
+name: ISO/IEC 42001:2023 — AI management system
+version: '2023'
+locale: en
+authority: ISO/IEC 42001:2023
+source_url: ''
+description: A management system for the responsible development and use of artificial intelligence. It
+  covers the governance layer (policy, roles, objectives), the AI-specific risk and impact assessment,
+  the data and lifecycle controls for AI systems, and the operational controls for transparency, human
+  oversight, incident handling, supplier AI and monitoring. Use it when a client builds, integrates or
+  buys AI features and needs to show the behaviour is governed rather than emergent.
+disclaimer: This file does not reproduce ISO text under copyright. Each entry is an operational restatement
+  written for assessment. It is not a certification and not a legal opinion. AI regulation is moving quickly;
+  a control that meets this file may still fall short of an applicable statute or a customer contract,
+  which govern where they are stricter.
+controls:
+- id: ISO42001-4.1
+  title: AI systems in use are identified and their context understood
+  ref: '4.1'
+  theme: Context
+  objective: The organisation knows which AI systems it operates, which it consumes from suppliers, and
+    what each is used for, including the people affected by its outputs.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - AI system inventory with purpose, owner, supplier or in-house, and status
+  - Note per system on who is affected by its outputs and how
+  - Date of the last reconciliation of the inventory against deployed systems
+  guidance: An AI feature added by a product team and never registered is the normal failure. Ask what
+    shipped in the last two quarters and check each against the inventory.
+  maps_to:
+  - A.5.9
+  - A.5.2
+- id: ISO42001-4.2
+  title: Interested parties and their AI requirements are identified
+  ref: '4.2'
+  theme: Context
+  objective: The organisation identifies the parties affected by or regulating its AI systems and records
+    the requirements each imposes on it.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Register of interested parties with the AI requirement each imposes
+  - Contract clauses from customers that set AI obligations, quoted
+  - Record of the last review of requirements against the AI system inventory
+  guidance: Customer contracts now carry AI clauses faster than regulation arrives. Read the contracts
+    you already signed before assuming the baseline is only statutory.
+  maps_to:
+  - A.5.31
+  - A.5.19
+- id: ISO42001-5.1
+  title: AI policy is defined, approved and communicated
+  ref: '5.2'
+  theme: Leadership
+  objective: An AI policy states the principles the organisation applies to its AI systems, the prohibited
+    uses, and who may approve a new use.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Approved AI policy with the approval date and approver
+  - List of prohibited or restricted AI uses stated explicitly
+  - Communication record showing the policy reached the teams that build or buy AI
+  guidance: The prohibited-use list is what makes a policy actionable. Name the uses you would say no
+    to, so the answer is not negotiated case by case.
+  maps_to:
+  - A.5.1
+  - A.5.10
+- id: ISO42001-5.2
+  title: AI roles, responsibilities and decision rights are assigned
+  ref: '5.3'
+  theme: Leadership
+  objective: The roles accountable for an AI system, for its data, and for approving its release are named,
+    and each knows what they may decide alone.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Role matrix per AI system showing accountability, data ownership and release approval
+  - Job description or appointment record for each named role
+  - Named deputy for each role
+  guidance: Accountability that sits with a committee is accountability nobody holds. Name a person for
+    each AI system and record the decision rights in writing.
+  maps_to:
+  - A.5.2
+  - A.5.4
+- id: ISO42001-6.1.1
+  title: AI risk assessment with defined criteria and method
+  ref: 6.1.2
+  theme: Risk
+  objective: AI risks are assessed using a stated method and criteria, covering harms to people and to
+    the organisation, and the result is recorded per AI system.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Documented risk method with the likelihood and impact scales defined
+  - Risk assessment for the highest-risk AI system in use, with the risks listed
+  - Record of the last reassessment and what triggered it
+  guidance: 'AI risks that are never on the list are the ones that matter most: confident wrong answers,
+    biased output, and prompt-driven behaviour change. Name them explicitly.'
+  maps_to:
+  - A.5.31
+  - A.8.8
+- id: ISO42001-6.1.2
+  title: AI risk treatment with owners and residual risk accepted
+  ref: 6.1.3
+  theme: Risk
+  objective: Each assessed AI risk has a treatment chosen and owned, and the residual risk is accepted
+    by someone with the authority to accept it.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Treatment plan per risk naming the control and the owner
+  - Written residual risk acceptance with the accepting person named
+  - Status of each treatment at the last review
+  guidance: Residual acceptance is the step that gets skipped. Without a named acceptor, the risk sits
+    with whoever discovers it in production.
+  maps_to:
+  - A.5.31
+  - A.5.2
+- id: ISO42001-6.1.3
+  title: AI system impact assessment for affected individuals and groups
+  ref: 6.1.4
+  theme: Impact
+  objective: Before deployment, the organisation assesses how the AI system affects the people it touches,
+    including groups that could be treated unfairly, and reviews the assessment when the system changes
+    materially.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Completed impact assessment for each deployed AI system, with affected groups named
+  - Consideration of unequal effect across groups, recorded explicitly
+  - Record of the assessment being revisited after a model or data change
+  guidance: Impact assessment is not the same as risk assessment. Risk asks what could go wrong for the
+    organisation; impact asks what it does to the person on the other side.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: ISO42001-6.2
+  title: AI objectives are measurable and monitored
+  ref: '6.2'
+  theme: Objectives
+  objective: AI objectives are stated in measurable terms, such as error rate, complaint rate or completion
+    of impact assessments, and progress is tracked.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Objective list with the measure, target and owner for each
+  - Report showing the last measured value against each target
+  - Action record where a target was missed
+  guidance: Choose at least one objective about the output quality rather than the process. Process objectives
+    are easy to hit while the model degrades.
+  maps_to:
+  - A.8.16
+- id: ISO42001-7.1
+  title: Resources for the AI management system
+  ref: '7.1'
+  theme: Support
+  objective: The people, tooling and time needed to operate the AI controls are identified and provided,
+    including the capacity to review systems rather than only to ship them.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Named people with allocated time for AI review and monitoring
+  - Tooling list supporting evaluation, monitoring or logging of AI systems
+  - Budget or headcount record covering the AI governance work
+  guidance: Review capacity is the usual gap. If nobody has hours allocated to reviewing AI changes, the
+    controls exist on paper only.
+  maps_to:
+  - A.5.2
+- id: ISO42001-7.2
+  title: AI competence and awareness
+  ref: '7.2'
+  theme: Support
+  objective: People who build, operate or approve AI systems understand the risks of the techniques they
+    use, and the wider workforce knows the limits of the AI tools it is given.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Competence criteria for the AI roles and the training provided
+  - Training completion record with names and dates for the current period
+  - Guidance issued to general staff on the limits and permitted use of AI tools
+  guidance: 'The general staff guidance is where most AI incidents start: someone pastes customer data
+    into a tool nobody approved. Keep the permitted-tools list current and published.'
+  maps_to:
+  - A.6.3
+- id: ISO42001-7.3
+  title: Documentation of the AI management system is controlled
+  ref: '7.5'
+  theme: Support
+  objective: The documents that define how AI is governed, assessed and monitored are version controlled,
+    approved and available to the people who must follow them.
+  applicability: all
+  weight: 1.0
+  evidence:
+  - Document register covering policy, method, assessments and model records
+  - Version and approval metadata on each current document
+  - Record of the last review confirming the documents match current practice
+  guidance: Model and data records belong in this register too. They are the documents that are hardest
+    to reconstruct after the fact.
+  maps_to:
+  - A.5.33
+- id: ISO42001-8.1
+  title: Operational control of AI systems in production
+  ref: '8.1'
+  theme: Operations
+  objective: The activities needed to run AI systems safely, including release approval, monitoring and
+    periodic review, are planned with owners and performed as planned.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Operating procedure per AI system covering release, monitoring and review
+  - Release approval record for the current version of each system
+  - Monitoring review notes for the last period
+  guidance: Treat a model change as a release even when no application code changed. The change that alters
+    behaviour most is often a prompt or a model version, not a commit.
+  maps_to:
+  - A.8.32
+  - A.8.16
+- id: ISO42001-8.2
+  title: Data governance for AI, including provenance and quality
+  ref: '8.2'
+  theme: Data
+  objective: The data used to build, fine-tune and ground AI systems is identified with its source and
+    licence, assessed for quality and suitability, and governed for the period it is retained.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data inventory per AI system with source, licence or basis, and volume
+  - Data quality assessment covering completeness and known gaps
+  - Retention and deletion rule for training, fine-tuning and evaluation data
+  guidance: Licence and basis are the two columns people skip. Data with no clear right to use it is the
+    most expensive kind of technical debt.
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - A.5.33
+- id: ISO42001-8.3
+  title: Data quality and bias consideration for AI inputs
+  ref: '8.2'
+  theme: Data
+  objective: The organisation considers whether the data represents the population the AI system serves,
+    and records where it does not.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Analysis of the representation of the affected population in the data used
+  - Known gaps or skews documented with their expected effect
+  - Record of any mitigation applied, such as rebalancing or added data
+  guidance: Record the gap even when nothing was done about it. A documented gap is a decision; an undocumented
+    one is an unknown.
+  maps_to:
+  - A.5.34
+  - A.8.11
+- id: ISO42001-8.4
+  title: AI system lifecycle stages are defined and controlled
+  ref: '8.3'
+  theme: Lifecycle
+  objective: The lifecycle of each AI system, from problem definition through development, evaluation,
+    deployment and retirement, has defined stages with entry and exit criteria.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Lifecycle definition naming the stages and the criteria to pass each
+  - Stage record for the current version of one AI system
+  - Retirement procedure covering model, data and dependent integrations
+  guidance: Retirement is the stage nobody designs. A model left running after its purpose ended is an
+    unmonitored liability.
+  maps_to:
+  - A.8.25
+  - A.8.26
+- id: ISO42001-8.5
+  title: Evaluation and validation before release
+  ref: '8.3'
+  theme: Lifecycle
+  objective: Before release, each AI system is evaluated against defined criteria using a held-out or
+    reference set, and the results are recorded with the decision taken.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Test set description and the evaluation criteria applied
+  - Evaluation results for the released version, with the metrics used
+  - Release decision record naming who approved on the basis of the results
+  guidance: Evaluation on the data the model was tuned on proves little. Keep the held-out set separate
+    and say so in the record.
+  maps_to:
+  - A.8.29
+  - A.8.33
+- id: ISO42001-8.6
+  title: Third-party AI suppliers are assessed and contracted
+  ref: '8.3'
+  theme: Suppliers
+  objective: Where an AI capability is obtained from a supplier, the supplier is assessed for the properties
+    the use depends on, and the contract covers change, data use and notification.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Supplier assessment record with the criteria used and the outcome
+  - Contract clauses covering model change notification, data use and availability
+  - Register of AI suppliers with the model or service version in use
+  guidance: Model change without notice is the defining supplier risk in AI. If the contract does not
+    require notification, record that as an accepted gap.
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - A.5.21
+- id: ISO42001-8.7
+  title: Transparency and explainability appropriate to the use
+  ref: '8.4'
+  theme: Transparency
+  objective: The organisation can explain what an AI system does and, at the level the use requires, why
+    it produced a given output, in language the affected person can understand.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - User-facing explanation of what the AI feature does and does not do
+  - Statement of the explainability level provided per system, and the reasoning for that level
+  - Sample explanation produced for one real output
+  guidance: Match the depth to the consequence. A recommendation can say how it was chosen; a decision
+    that affects someone's money needs the factors, not the model weights.
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: ISO42001-8.8
+  title: Human oversight with defined intervention points
+  ref: '8.4'
+  theme: Oversight
+  objective: Each AI system has a stated level of human oversight, with the points where a person reviews,
+    can override, and is accountable for the outcome.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Oversight design per AI system naming the review point and the override mechanism
+  - Evidence the override was used or tested at least once
+  - Record of who is accountable for outputs that reach customers
+  guidance: Oversight that nobody exercises is a claim. Show one instance of a human rejecting or editing
+    an AI output, and the mechanism that makes it possible.
+  maps_to:
+  - A.5.2
+  - A.8.16
+- id: ISO42001-8.9
+  title: Logging and monitoring of AI system behaviour
+  ref: '8.4'
+  theme: Monitoring
+  objective: Inputs, outputs and decisions of AI systems are logged sufficiently to investigate a complaint
+    or an incident later, and the logs are retained for the stated period.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Logging configuration showing which inputs and outputs are captured per system
+  - Retention setting and the store holding the logs
+  - Sample log record for one real request, showing input, output and model version
+  guidance: Capture the model or prompt version with the output. Without it, an investigation cannot tell
+    which behaviour it is looking at.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ISO42001-8.10
+  title: AI incident handling and response
+  ref: '8.4'
+  theme: Incident
+  objective: Incidents involving an AI system, including harmful or clearly wrong output, are identified,
+    assessed and handled through a defined process, with the affected parties notified where required.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Incident procedure section covering AI-specific failure modes
+  - Incident register with the AI incidents recorded in the period
+  - Notification record for the most recent incident that affected customers
+  guidance: Define what counts as an AI incident. Without a definition, harmful output is handled as a
+    support ticket and never reaches the register.
+  maps_to:
+  - A.5.24
+  - A.5.25
+  - A.5.26
+- id: ISO42001-8.11
+  title: Continual monitoring for drift and performance degradation
+  ref: '8.4'
+  theme: Monitoring
+  objective: Deployed AI systems are monitored for changes in input distribution and output quality, with
+    thresholds that trigger review.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Monitoring configuration with the metrics tracked and the thresholds set
+  - Period review notes showing the observed values against thresholds
+  - Record of a threshold being breached and the action taken
+  guidance: Quality degrades without any code change, because the world moves. A monitor that only checks
+    availability will report healthy while the answers get worse.
+  maps_to:
+  - A.8.16
+  - A.8.8
+- id: ISO42001-9.1
+  title: Measurement and analysis of AI management system performance
+  ref: '9.1'
+  theme: Evaluation
+  objective: The organisation measures whether its AI controls are working, and analyses the results rather
+    than collecting them without review.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Defined measures for the AI controls, with the method and frequency
+  - Results for the current period
+  - Analysis note identifying a trend and the action taken
+  guidance: Include at least one measure of outcome quality. Process measures will stay green while the
+    system's usefulness quietly declines.
+  maps_to:
+  - A.8.16
+- id: ISO42001-9.2
+  title: Internal review of the AI management system
+  ref: '9.2'
+  theme: Evaluation
+  objective: The AI arrangements are reviewed at planned intervals by someone independent of the work,
+    and the findings produce tracked actions.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Review plan with scope, criteria and interval
+  - Report from the last review, with the reviewer and their independence stated
+  - Action tracker showing the status of each finding
+  guidance: Independence can be internal. State why the reviewer counts as independent rather than assuming
+    it is obvious.
+  maps_to:
+  - A.5.28
+- id: ISO42001-9.3
+  title: Management review with decisions recorded
+  ref: '9.3'
+  theme: Evaluation
+  objective: Management reviews AI performance, impact assessments, incidents and open actions at planned
+    intervals, and the review produces decisions with owners.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Agenda and minutes with the inputs considered at the last review
+  - Decision list with owner and due date per decision
+  - Status of the previous review's decisions at the following review
+  guidance: Track the previous review's decisions at the next one. That loop is the difference between
+    a management review and a meeting.
+  maps_to:
+  - A.5.1
+- id: ISO42001-10.1
+  title: Nonconformity and corrective action for AI controls
+  ref: '10.1'
+  theme: Improvement
+  objective: Where an AI control fails or a requirement is missed, the cause is identified and corrected,
+    and the correction is checked for effectiveness.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Nonconformity log with the cause and the action taken
+  - Effectiveness check record after the action completed
+  - Note of any recurrence and what was done differently
+  guidance: A recurrence means the first action treated the symptom. Record it, because it is the clearest
+    argument for a deeper fix.
+  maps_to:
+  - A.5.27
+  - A.5.28
+- id: ISO42001-10.2
+  title: Continual improvement of AI governance and controls
+  ref: '10.2'
+  theme: Improvement
+  objective: The organisation improves its AI controls over time, using incidents, evaluation results
+    and review findings as the input.
+  applicability: all
+  weight: 1.0
+  evidence:
+  - Improvement register with the source of each item and its status
+  - Record of an improvement implemented and the problem it addressed
+  - Comparison of a measure now against an earlier period
+  guidance: Improvements sourced from a real incident carry the most weight. Include the incident reference
+    so the link can be traced.
+  maps_to:
+  - A.5.27
+- id: ISO42001-A.6.1
+  title: AI-specific awareness of the limits of generated output
+  ref: A.6.2.2
+  theme: People
+  objective: The people who use AI output in their work understand that it can be confidently wrong and
+    know what checking is required before they rely on it.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Guidance stating the checking required before output is used in each workflow
+  - Training record covering output verification for the affected teams
+  - Sample of a workflow where output is checked, with the check documented
+  guidance: Written guidance is not enough on its own. Show one workflow where a person visibly checks
+    the output before it reaches a customer.
+  maps_to:
+  - A.6.3
+- id: ISO42001-A.7.1
+  title: Security of AI components including model and prompt assets
+  ref: A.7.4
+  theme: Technology
+  objective: Model artefacts, prompts and configuration are protected as assets, with access controlled
+    and changes recorded, so behaviour cannot be altered without trace.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Inventory of models, prompts and configuration with an owner per item
+  - Access control evidence for the stores that hold them
+  - Change history for prompt and configuration changes in the period
+  guidance: Prompts are code. If they can be edited in production by someone with no review, the behaviour
+    of the system is unreviewed by definition.
+  maps_to:
+  - A.5.9
+  - A.8.4
+  - A.8.32
+- id: ISO42001-A.8.1
+  title: Protection against adversarial and unexpected input
+  ref: A.7.5
+  theme: Technology
+  objective: The AI system is designed and tested against input intended to make it misbehave, including
+    instructions hidden in content it processes.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Test cases covering unexpected and adversarial input, with the results
+  - Design note on how untrusted content is separated from instructions
+  - Record of a fixed weakness found in such testing
+  guidance: Any AI system that reads content it did not author is exposed to instructions inside that
+    content. Test it with a document that contains an instruction.
+  maps_to:
+  - A.8.26
+  - A.8.28
+  - A.8.29
+- id: ISO42001-A.8.2
+  title: Version control and reproducibility of AI systems
+  ref: A.7.4
+  theme: Technology
+  objective: Each released version of an AI system can be identified and reproduced, with the model, data
+    reference and configuration that produced it recorded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Release register mapping each version to its model, data reference and configuration
+  - Ability to redeploy a previous version, demonstrated
+  - Record tying a production output to the version that produced it
+  guidance: Reproducibility is what makes a rollback possible. If the previous version cannot be redeployed,
+    the rollback plan is a hope.
+  maps_to:
+  - A.8.32
+  - A.8.9
+- id: ISO42001-A.9.1
+  title: Use of AI is disclosed to the people affected
+  ref: A.8.2
+  theme: Transparency
+  objective: People interacting with an AI system, or subject to a decision it informs, are told that
+    AI is involved, in a form they will notice.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Screenshot of the disclosure as shown to users in each channel
+  - Text of the disclosure and where it appears in the flow
+  - Record of the last check that the disclosure matches the deployed behaviour
+  guidance: A line in a footer is not a disclosure. Put it where the person meets the system, and check
+    it is still accurate after the feature changes.
+  maps_to:
+  - A.5.34
+- id: ISO42001-A.9.2
+  title: Personal data used in AI systems is governed
+  ref: A.8.5
+  theme: Data
+  objective: Personal data used to train, tune or ground an AI system is used within the basis on which
+    it was collected, and deletion obligations reach it.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Statement of the basis for using the personal data in each AI system
+  - Record showing a deletion request reaching the AI data stores
+  - Note on whether the data influences a model that cannot practically be unlearned
+  guidance: A model trained on a record cannot easily forget it. State the position plainly rather than
+    promising deletion the system cannot deliver.
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - A.5.31
+- id: ISO42001-A.9.3
+  title: Assessment of AI use against applicable regulation and contract terms
+  ref: A.8.6
+  theme: Compliance
+  objective: Before a use is deployed, the organisation checks it against the regulation and customer
+    terms that apply, and records the conclusion.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Applicability check per AI system naming the regimes and contract terms considered
+  - Conclusion recorded with the reasoning and the date
+  - Record of the check being repeated when the regulation or use changed
+  guidance: Record the conclusion even where the answer is that no regime applies yet. That note is what
+    shows the question was asked.
+  maps_to:
+  - A.5.31
+  - A.5.34
+catalogue_type: curated
+category: ai
+region: global
+jurisdiction: ISO/IEC (international standard)

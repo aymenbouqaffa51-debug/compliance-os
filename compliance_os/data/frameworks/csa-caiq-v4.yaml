@@ -1,0 +1,19 @@
+id: csa-caiq-v4
+name: CSA Consensus Assessments Initiative Questionnaire (CAIQ) v4
+version: '4.0'
+locale: en
+authority: Cloud Security Alliance
+source_url: https://cloudsecurityalliance.org/artifacts/consensus-assessments-initiative-questionnaire-v4
+description: Questionnaire form of the CSA Cloud Controls Matrix, used to collect cloud provider self-assessments
+  and STAR submissions. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: cloud
+region: global
+catalogue_type: reference
+sector: cloud security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Cloud Security Alliance

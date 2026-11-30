@@ -1,0 +1,30 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: x-frame-options-missing
+info:
+  name: Framing protection absent
+  severity: low
+  category: configuration
+  description: Neither X-Frame-Options nor a Content-Security-Policy frame-ancestors directive is
+    sent, so the page can be framed by any site, which enables clickjacking.
+  tags:
+  - headers
+  - clickjacking
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header_absent
+    name: x-frame-options
+  - kind: header_absent
+    name: content-security-policy
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: 'Send Content-Security-Policy: frame-ancestors ''none'' (preferred) or X-Frame-Options:
+  DENY.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

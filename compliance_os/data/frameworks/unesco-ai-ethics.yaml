@@ -1,0 +1,19 @@
+id: unesco-ai-ethics
+name: UNESCO Recommendation on the Ethics of Artificial Intelligence
+version: '2021'
+locale: en
+authority: UNESCO
+source_url: https://www.unesco.org/en/artificial-intelligence/recommendation-ethics
+description: The first global standard-setting instrument on AI ethics, adopted by all UNESCO member states
+  with policy action areas and ethical principles. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: ai
+region: global
+catalogue_type: reference
+sector: artificial intelligence
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: UNESCO

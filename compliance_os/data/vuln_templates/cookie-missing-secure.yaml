@@ -1,0 +1,34 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: cookie-missing-secure
+info:
+  name: Session cookie missing Secure
+  severity: medium
+  category: configuration
+  description: A Set-Cookie header is returned without the Secure attribute, so the cookie is sent
+    over plain HTTP as well and is exposed to any downgrade or mixed-content request. Detected only
+    when a cookie is actually set; the finding names the missing attribute, not a missing cookie.
+  tags:
+  - cookies
+  - session
+http:
+- method: GET
+  path: /
+  match:
+  - kind: header
+    name: set-cookie
+    value: '='
+  - kind: header
+    name: set-cookie
+    value: secure
+    negate: true
+controls:
+- ISO-A.5.17
+- SOC2-CC6.1
+remediation: Set Secure on session cookies. Add it at the framework or reverse-proxy layer so no endpoint
+  can forget it.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

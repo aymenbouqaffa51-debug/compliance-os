@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: subdomain-takeover-github-pages
+info:
+  name: 'Subdomain takeover fingerprint: GitHub Pages'
+  severity: high
+  category: configuration
+  description: The hostname is served by GitHub Pages but no site claims it. Any GitHub account can
+    register the same custom domain and serve content from this hostname.
+  tags:
+  - takeover
+  - dns
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 404
+  - kind: body_contains
+    value: There isn't a GitHub Pages site here
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Remove the CNAME record or re-claim the custom domain in the intended repository settings.
+  Then audit every CNAME in the zone for the same pattern.
+references:
+- https://owasp.org/www-community/attacks/Subdomain_takeover
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

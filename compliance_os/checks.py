@@ -8,11 +8,11 @@ The pipeline is deliberately three-stage:
 
     collector  ->  Observation      (facts, with provenance)
     checks.py  ->  CheckResult      (PASS / FAIL / ERROR / NOT_APPLICABLE)
-    human      ->  control state    (the only thing an auditor will accept)
+    evidence   ->  scoped automated state + preserved human assessment
 
-A check NEVER writes a control state. It produces evidence that a human reviews.
-That separation is what makes the output defensible: an auditor asks "who
-decided this control passes?" and the answer is a named person, not a script.
+A check never creates a human sign-off. It can contribute a clearly labelled
+automated observation to the readiness projection, while named human assessment
+and sign-off remain separately stored and immutable.
 
 Drift detection compares the current CheckResult against the previous run for
 the same client+check. A transition PASS -> FAIL is drift. That is the alert a
@@ -27,7 +27,7 @@ import json
 import operator
 import os
 import re
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
 import yaml
@@ -190,9 +190,12 @@ class Check:
     severity: str = "medium"       # critical | high | medium | low
     controls: List[str] = field(default_factory=list)   # control ids this evidences
     maps_to: List[str] = field(default_factory=list)    # cross-framework ids
+    frameworks: List[str] = field(default_factory=list)  # explicitly scoped target frameworks
     remediation: str = ""
     rationale: str = ""
-    frameworks: List[str] = field(default_factory=list)
+    #: How often this check must be re-evaluated, in days. `0` means "every sweep".
+    #: Defaults to 30 so an unspecified check is neither hammered daily nor left for a year.
+    cadence_days: int = 30
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "Check":
@@ -279,6 +282,7 @@ class CheckResult:
     remediation: str = ""
     controls: List[str] = field(default_factory=list)
     maps_to: List[str] = field(default_factory=list)
+    frameworks: List[str] = field(default_factory=list)
     source: str = ""
     collected_at: str = ""
     drift: str = ""          # "" | regression | lost_visibility | newly_applicable | newly_measured
@@ -315,6 +319,7 @@ def evaluate_check(check: Check, observation: Observation) -> CheckResult:
         remediation=check.remediation,
         controls=list(check.controls),
         maps_to=list(check.maps_to),
+        frameworks=list(check.frameworks),
         source=check.source,
         collected_at=observation.collected_at,
     )
@@ -328,21 +333,32 @@ def evaluate_check(check: Check, observation: Observation) -> CheckResult:
     sentinel = object()
     actual = observation.get(check.field, sentinel)
     if actual is sentinel:
-        base.message = "fact %r was not reported by %s" % (check.field, check.source)
-        base.outcome = NOT_APPLICABLE
+        if observation.errors:
+            # A collector that was invoked and failed is not the same as a source
+            # that was never configured. Preserve the distinction in the results
+            # so Integrations can show ERROR/reconnect rather than a misleading
+            # green Connected state backed by 13 NOT_APPLICABLE checks.
+            from compliance_os.redaction import redact
+            detail = redact("; ".join(str(error) for error in observation.errors)).text
+            base.message = (
+                "collector did not provide %r because collection failed: %s"
+                % (check.field, (detail or "provider error")[:500])
+            )
+            base.outcome = ERROR
+        else:
+            base.message = "fact %r was not reported by %s" % (check.field, check.source)
+            base.outcome = NOT_APPLICABLE
         return base
 
     base.observed = actual
 
-    # `None` means the collector ran but could not determine the fact.
-    #
-    # For a boolean operator that is NOT a failure: we have no opinion. Treating
-    # it as FAIL would report AWS-07 ("CloudTrail log bucket is public") as
-    # failing for every client whose bucket we lack permission to read -- a
-    # false accusation in an audit dossier. NOT_APPLICABLE is the honest answer.
-    if actual is None and check.operator in (_BOOLEAN_OPERATORS):
+    # `None` means the collector could not determine the fact. It is UNKNOWN
+    # regardless of operator: len(None), None >= 2048 and None == [] are not
+    # control failures; they are missing observations. Keep the reason explicit
+    # so the UI can distinguish a real gap from unavailable collector data.
+    if actual is None:
         base.outcome = NOT_APPLICABLE
-        base.message = "%s was reported as unknown (None); no opinion" % check.field
+        base.message = "%s was not available from the collector; result is unknown" % check.field
         return base
 
     fn = _OPERATORS.get(check.operator)
@@ -354,9 +370,29 @@ def evaluate_check(check: Check, observation: Observation) -> CheckResult:
     try:
         passed = bool(fn(actual, check.value))
     except TypeError as exc:
-        base.outcome = ERROR
-        base.message = "type error comparing %r %s %r: %s" % (
-            actual, check.operator, check.value, exc)
+        # Two very different situations produce a TypeError. They must not be
+        # reported the same way:
+        #
+        #   actual is None  -> the collector ran but could not read the fact
+        #                      (e.g. HSTS max-age when the header is absent).
+        #                      That is UNKNOWN -> NOT_APPLICABLE. Reporting a
+        #                      red row here would imply we found a problem when
+        #                      we could not look at all.
+        #
+        #   actual is junk  -> the collector returned a value of the wrong type.
+        #                      That is a real defect in the collector -> ERROR, so
+        #                      it surfaces to whoever maintains it instead of
+        #                      being quietly filed as "not applicable".
+        if actual is None:
+            base.outcome = NOT_APPLICABLE
+            base.message = (
+                "could not compare against %r (%s); the fact was not available "
+                "from the collector" % (check.value, type(exc).__name__)
+            )
+        else:
+            base.outcome = ERROR
+            base.message = "type error comparing %r %s %r: %s" % (
+                actual, check.operator, check.value, exc)
         return base
     except Exception as exc:  # pragma: no cover - defensive
         base.outcome = ERROR

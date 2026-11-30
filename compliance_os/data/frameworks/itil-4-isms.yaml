@@ -1,0 +1,19 @@
+id: itil-4-isms
+name: ITIL 4 - Service management practices applied to information security management
+version: '2019'
+locale: en
+authority: PeopleCert / AXELOS
+source_url: https://www.axelos.com/certifications/itil-managing-professionals
+description: Service management framework whose practice set covers incident, problem, change, service
+  continuity and information security management. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: other
+region: global
+catalogue_type: reference
+sector: IT services
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: PeopleCert / AXELOS

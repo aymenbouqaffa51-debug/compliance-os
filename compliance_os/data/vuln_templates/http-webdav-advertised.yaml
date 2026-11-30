@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: http-webdav-advertised
+info:
+  name: WebDAV methods advertised
+  severity: medium
+  category: configuration
+  description: The Allow header advertises WebDAV methods. WebDAV normally implies write access and
+    file upload to the served directory, and its configuration is frequently left open.
+  tags:
+  - methods
+  - webdav
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: allow
+    value: PROPFIND
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Disable WebDAV on static content (Dav off), or require authentication and restrict the
+  writable directory.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

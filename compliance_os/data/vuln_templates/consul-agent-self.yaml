@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: consul-agent-self
+info:
+  name: Consul agent configuration exposed
+  severity: high
+  category: panel
+  description: The Consul agent self endpoint is unauthenticated. It discloses datacenter, node name,
+    ACL configuration and the gossip encryption settings.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /v1/agent/self
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"Config"'
+  - kind: body_contains
+    value: '"Member"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable Consul ACLs with a default-deny policy and require a token for the HTTP API.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

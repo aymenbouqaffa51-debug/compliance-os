@@ -1,0 +1,19 @@
+id: fedramp-2026-consolidated-rules
+name: FedRAMP Consolidated Rules 2026 — Rev. 5
+version: '2026'
+authority: FedRAMP — General Services Administration
+category: government
+region: us
+sector: federal cloud services
+source_url: https://www.fedramp.gov/2026/providers/rev5/rules/fedramp-certification/
+description: Official 2026 consolidated programme rules and provider responsibilities for FedRAMP Rev.
+  5 certification, including baseline and certification rule updates.
+disclaimer: Reference-only in this release. This record does not reproduce the consolidated rules, determine
+  FedRAMP authorization eligibility, or calculate an authorization status.
+coverage_note: 2026 rules launched 24 June 2026; the existing FedRAMP Rev. 5 control summary is not a
+  full assessment of these updated rules.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: FedRAMP — General Services Administration

@@ -1,0 +1,271 @@
+id: cis-v8.1
+name: CIS Critical Security Controls v8.1
+version: '8.1'
+locale: en
+authority: Center for Internet Security
+source_url: https://www.cisecurity.org/controls/v8-1
+description: Dix-huit contrôles de sécurité priorisés, avec trois groupes d'implémentation (IG1 essentiel,
+  IG2 intermédiaire, IG3 avancé). La sélection couvre chaque contrôle au niveau du contrôle, avec son
+  groupe d'implémentation cible.
+disclaimer: CIS publie 18 contrôles et plus de 150 sauvegardes. Ce fichier couvre les 18 contrôles ; les
+  sauvegardes détaillées relèvent du document CIS.
+controls:
+- id: CIS-01
+  title: Inventaire et contrôle des actifs matériels
+  ref: CIS-01
+  theme: CSC 1 — Inventaire matériel
+  objective: Un inventaire à jour des actifs matériels autorisés est tenu, avec un propriétaire et une
+    procédure de traitement des actifs non autorisés.
+  weight: 4.0
+  evidence:
+  - Inventaire matériel à jour
+  - Procédure d'identification des actifs non autorisés
+  maps_to:
+  - A.5.9
+  - MA05-20-03
+- id: CIS-02
+  title: Inventaire et contrôle des actifs logiciels
+  ref: CIS-02
+  theme: CSC 2 — Inventaire logiciel
+  objective: Un inventaire des logiciels autorisés est tenu, et les logiciels non autorisés sont détectés
+    et bloqués.
+  weight: 4.0
+  evidence:
+  - Inventaire logiciel autorisé
+  - Preuve de blocage des logiciels non autorisés
+  maps_to:
+  - A.8.19
+  - A.5.9
+- id: CIS-03
+  title: Gestion des données et des configurations
+  ref: CIS-03
+  theme: CSC 3 — Protections des données
+  objective: Les données sont inventoriées, classifiées, chiffrées au repos et en transit, et les configurations
+    de sécurité sont maîtrisées et sauvegardées.
+  weight: 4.0
+  evidence:
+  - Inventaire des données avec classification
+  - Preuve de chiffrement
+  - Sauvegarde des configurations
+  maps_to:
+  - A.8.24
+  - A.8.9
+  - MA05-20-03
+- id: CIS-04
+  title: Configuration sécurisée des actifs et logiciels
+  ref: CIS-04
+  theme: CSC 4 — Configuration sécurisée
+  objective: Des configurations de référence durcies sont établies, appliquées et contrôlées, avec détection
+    d'écart et gestion des verrouillages.
+  weight: 4.0
+  evidence:
+  - Configurations de référence approuvées
+  - Rapport de détection d'écart
+  - Procédure de gestion des exceptions
+  maps_to:
+  - A.8.9
+- id: CIS-05
+  title: Gestion des comptes
+  ref: CIS-05
+  theme: CSC 5 — Comptes
+  objective: 'Les comptes sont inventoriés et contrôlés : comptes nominatifs, revue périodique, désactivation
+    des comptes inactifs et gestion des comptes privilégiés.'
+  weight: 4.5
+  evidence:
+  - Inventaire des comptes avec type
+  - Rapport des comptes inactifs
+  - Liste des comptes privilégiés
+  maps_to:
+  - A.5.16
+  - A.8.2
+  - MA05-20-11
+- id: CIS-06
+  title: Gestion du contrôle d'accès
+  ref: CIS-06
+  theme: CSC 6 — Accès
+  objective: L'accès est accordé selon le besoin métier, avec moindre privilège, authentification multifacteur
+    et révocation effective au départ.
+  weight: 4.5
+  evidence:
+  - Matrice d'accès par rôle
+  - Configuration MFA
+  - Preuve de révocation au départ
+  maps_to:
+  - A.5.15
+  - A.8.5
+  - A.8.2
+- id: CIS-07
+  title: Gestion continue des vulnérabilités
+  ref: CIS-07
+  theme: CSC 7 — Vulnérabilités
+  objective: Les vulnérabilités sont analysées en continu sur les actifs et applications, corrigées selon
+    des délais définis, et les exceptions sont suivies.
+  weight: 4.5
+  evidence:
+  - Rapports d'analyse de vulnérabilités
+  - Délais de remédiation par criticité
+  - Registre des exceptions
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: CIS-08
+  title: Gestion des journaux d'audit
+  ref: CIS-08
+  theme: CSC 8 — Journaux
+  objective: Les journaux d'audit sont collectés, centralisés, protégés et conservés pour une durée suffisante,
+    avec des alertes sur les événements critiques.
+  weight: 4.0
+  evidence:
+  - Inventaire des sources de journaux
+  - Configuration de centralisation et de protection
+  - Preuve de revue et d'alerte
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: CIS-09
+  title: Protection des e-mails et navigateurs
+  ref: CIS-09
+  theme: CSC 9 — Messagerie et web
+  objective: Les menaces par messagerie et par le web sont filtrées et contenues, avec isolation du contenu
+    et blocage des extensions non approuvées.
+  weight: 3.0
+  evidence:
+  - Configuration de filtrage
+  - Preuve de blocage d'une menace test
+  maps_to:
+  - A.8.7
+- id: CIS-10
+  title: Défenses contre les logiciels malveillants
+  ref: CIS-10
+  theme: CSC 10 — Malwares
+  objective: Des défenses anti-malware sont déployées et mises à jour, avec analyse comportementale et
+    capacité de nettoyage documentée.
+  weight: 3.5
+  evidence:
+  - Preuve de déploiement et de mise à jour
+  - Procédure de nettoyage
+  maps_to:
+  - A.8.7
+- id: CIS-11
+  title: Récupération des données
+  ref: CIS-11
+  theme: CSC 11 — Sauvegarde
+  objective: Une politique de sauvegarde et de restauration est appliquée, testée et documentée, avec
+    des objectifs de temps et de perte définis et une protection contre les rançongiciels.
+  weight: 4.0
+  evidence:
+  - Politique de sauvegarde
+  - Preuve de restauration testée
+  - Couverture de la protection anti-rançongiciel
+  maps_to:
+  - A.8.13
+  - MA05-20-08
+- id: CIS-12
+  title: Gestion de l'infrastructure réseau
+  ref: CIS-12
+  theme: CSC 12 — Réseau
+  objective: 'L''architecture réseau est sécurisée et documentée : segmentation, durcissement des équipements
+    et gestion des flux.'
+  weight: 4.0
+  evidence:
+  - Schéma d'architecture réseau
+  - Configuration durcie des équipements
+  - Matrice des flux autorisés
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - MA05-20-12
+- id: CIS-13
+  title: Surveillance et défense du réseau
+  ref: CIS-13
+  theme: CSC 13 — Détection réseau
+  objective: Le trafic réseau est surveillé pour détecter les menaces, avec une architecture de défense
+    et une capacité de blocage documentée.
+  weight: 3.5
+  evidence:
+  - Preuve de surveillance du trafic
+  - Procédure de blocage
+  maps_to:
+  - A.8.16
+  - MA05-20-06
+- id: CIS-14
+  title: Formation et sensibilisation
+  ref: CIS-14
+  theme: CSC 14 — Sensibilisation
+  objective: Le personnel est sensibilisé aux menaces et formé à la reconnaître, avec un programme structuré,
+    tracé et mis à jour.
+  weight: 3.0
+  evidence:
+  - Politique de sensibilisation
+  - Registre de formation
+  - Preuve d'exercice de simulation
+  maps_to:
+  - A.6.3
+- id: CIS-15
+  title: Gestion des prestataires
+  ref: CIS-15
+  theme: CSC 15 — Fournisseurs
+  objective: Un inventaire des prestataires est tenu, la sécurité est exigée contractuellement et la conformité
+    est vérifiée périodiquement.
+  weight: 3.5
+  evidence:
+  - Inventaire des prestataires
+  - Clauses de sécurité contractuelles
+  - Preuve de vérification de conformité
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+- id: CIS-16
+  title: Sécurité des logiciels applicatifs
+  ref: CIS-16
+  theme: CSC 16 — Applications
+  objective: Les applications sont auditées et surveillées pour détecter les vulnérabilités, avec un cycle
+    de développement sécurisé et une gestion des composants tiers.
+  weight: 4.0
+  evidence:
+  - Intégration des tests de sécurité au pipeline
+  - Inventaire des composants tiers
+  - Procédure de correction des vulnérabilités applicatives
+  maps_to:
+  - A.8.25
+  - A.8.26
+  - MA05-20-05
+- id: CIS-17
+  title: Gestion de la réponse aux incidents
+  ref: CIS-17
+  theme: CSC 17 — Incidents
+  objective: Un plan de réponse aux incidents est défini, exercé et maintenu, avec des contacts, des rôles
+    et des scénarios de crise documentés.
+  weight: 4.0
+  evidence:
+  - Plan de réponse aux incidents
+  - Preuve d'exercice annuel
+  - Liste de contacts d'urgence à jour
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - MA05-20-07
+- id: CIS-18
+  title: Tests de pénétration
+  ref: CIS-18
+  theme: CSC 18 — Validation
+  objective: Des tests adversariaux autorisés sont réalisés périodiquement sur le périmètre convenu, avec
+    un périmètre signé, un reporting et une vérification de correction.
+  weight: 4.0
+  evidence:
+  - Périmètre et autorisation écrits
+  - Rapport de résultats avec sévérités
+  - Preuve de vérification de correction
+  maps_to:
+  - A.8.29
+  - A.8.34
+  - MA05-20-05
+granularity: control
+category: security
+coverage_note: 18 contrôles sur 18. Les sauvegardes (safeguards) de chaque contrôle ne sont pas individualisées
+  dans ce jeu.
+catalogue_type: curated
+jurisdiction: Center for Internet Security
+region: global

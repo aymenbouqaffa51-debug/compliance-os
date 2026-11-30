@@ -1,0 +1,186 @@
+id: saudi-nca-ecc-1-2018
+name: Saudi NCA Essential Cybersecurity Controls ECC-1:2018 (subdomain-level selection)
+version: '2018'
+locale: en
+authority: National Cybersecurity Authority - Kingdom of Saudi Arabia
+source_url: https://nca.gov.sa/en/regulatory-documents/
+description: Subdomain-level selection from the Saudi National Cybersecurity Authority Essential Cybersecurity
+  Controls ECC-1:2018, covering the governance, defence, resilience, third-party and cloud, and industrial
+  control system domains that apply to government bodies and critical infrastructure operators.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: ECC1-GOV-STR
+  title: Cybersecurity strategy and governance
+  ref: 1-1
+  theme: 1-1 Cybersecurity Strategy
+  objective: A cybersecurity strategy is approved at the highest level, aligned with the entity's mandate,
+    and translated into an implementation plan with owners and dates.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Approved cybersecurity strategy document
+  - Implementation plan with owners and target dates against the strategy
+  - Record showing management tracked progress in the current period
+  maps_to:
+  - A.5.1
+  - A.5.2
+  - MA05-20-01
+- id: ECC1-GOV-RSK
+  title: Cybersecurity risk management
+  ref: 1-3
+  theme: 1-3 Cybersecurity Risk Management
+  objective: Cybersecurity risk is identified, analysed and treated on a documented cycle, and the treatment
+    decisions are accepted by someone with the authority to accept them.
+  applicability: all
+  weight: 4.5
+  evidence:
+  - Risk management procedure naming the method used
+  - Risk register for the current period with treatment owners
+  - Evidence of the risk acceptance decisions recorded
+  maps_to:
+  - A.5.8
+  - A.5.29
+  - MA05-20-02
+- id: ECC1-GOV-COM
+  title: Compliance with cybersecurity requirements
+  ref: 1-7
+  theme: 1-7 Compliance with Cybersecurity Standards and Controls
+  objective: The entity knows which national requirements bind it, assesses itself against them, and can
+    show the gap and the remediation plan rather than only a statement of intent.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Obligation register with the requirement source per entry
+  - Self-assessment result with the gaps identified
+  - Remediation plan with owners and dates
+  maps_to:
+  - A.5.31
+  - A.5.36
+- id: ECC1-DEF-AM
+  title: Asset management
+  ref: 2-1
+  theme: 2-1 Asset Management
+  objective: Information and technology assets are inventoried, classified, and assigned an owner, with
+    unauthorised assets discovered rather than assumed absent.
+  applicability: all
+  weight: 4.5
+  evidence:
+  - Asset inventory with classification and owner per asset
+  - Discovery evidence reconciled against the inventory
+  - Procedure for adding and retiring assets
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - MA05-20-03
+- id: ECC1-DEF-IAM
+  title: Identity and access management
+  ref: 2-2
+  theme: 2-2 Identity and Access Management
+  objective: Access is granted on documented authorisation, follows least privilege, and is removed when
+    the entitlement ends, with privileged accounts separately identified.
+  applicability: all
+  weight: 4.5
+  evidence:
+  - Access request and approval record for the current period
+  - Privileged account list and how it is kept accurate
+  - Leaver or mover evidence showing timely removal
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - MA05-20-11
+- id: ECC1-DEF-VUL
+  title: Vulnerability management
+  ref: 2-7
+  theme: 2-7 Vulnerabilities Management
+  objective: Vulnerabilities in the estate are identified on a defined cadence, prioritised, and remediated
+    within a stated window, with exceptions documented.
+  applicability: all
+  weight: 4.5
+  evidence:
+  - Scan schedule and the scope each scan covers
+  - Remediation record showing the elapsed time against the stated window
+  - Exception list with the reason and the expiry date
+  maps_to:
+  - A.8.8
+  - A.8.9
+  - MA05-20-05
+- id: ECC1-DEF-INC
+  title: Cybersecurity incident management
+  ref: 2-10
+  theme: 2-10 Cybersecurity Incidents and Events Management
+  objective: Incidents are detected, logged and handled through a documented process, and those that must
+    be reported to the Authority are reported within the required time.
+  applicability: all
+  weight: 4.5
+  evidence:
+  - Incident management procedure with severity definitions
+  - Incident log for the period with detection and closure times
+  - Record of a notification made to the Authority
+  maps_to:
+  - A.5.24
+  - A.5.25
+  - A.5.26
+  - MA05-20-07
+- id: ECC1-RES-BCP
+  title: Cybersecurity resilience and business continuity
+  ref: 3-1
+  theme: 3-1 Cybersecurity Resilience
+  objective: The systems that carry the entity's critical services can be restored to stated objectives,
+    and the restoration has been tested rather than planned only.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Continuity plan with recovery objectives per critical service
+  - Test report with the measured restoration time
+  - Corrective actions from the last test and their status
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+  - MA05-20-08
+- id: ECC1-TPC-SUP
+  title: Third-party and cloud cybersecurity
+  ref: 4-1
+  theme: 4-1 Third-Party Cybersecurity
+  objective: Third parties with access to entity data or systems are assessed before engagement and monitored
+    afterwards, with the security terms written into the agreement.
+  applicability: all
+  weight: 4.0
+  evidence:
+  - Supplier inventory with risk rating and review date
+  - Assessment evidence for a current material supplier
+  - Agreement extract showing the security and reporting terms
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - A.5.22
+  - MA05-20-09
+- id: ECC1-ICS
+  title: Industrial control systems cybersecurity
+  ref: 5-1
+  theme: 5-1 Industrial Control Systems Cybersecurity
+  objective: Where industrial control systems are operated, they are separated from the corporate network,
+    inventoried, and protected by controls chosen for operational constraints.
+  applicability: conditional
+  condition: client.sector == "industry"
+  weight: 4.0
+  evidence:
+  - ICS asset inventory and network boundary diagram
+  - Configuration showing the separation from corporate networks
+  - Patch or compensating-control approach for OT constraints
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - MA05-20-12
+category: government
+region: mena
+catalogue_type: curated
+sector: government
+granularity: subdomain (10 of the 29 ECC-1:2018 subdomains)
+coverage_note: ECC-1:2018 states 5 main domains, 29 subdomains and 114 controls. This selection keeps
+  one control per subdomain for ten subdomains, so readiness reports subdomain coverage rather than compliance
+  with all 114 controls. The Authority's own assessment tool remains the compliance reference.
+jurisdiction: National Cybersecurity Authority - Kingdom of Saudi Arabia

@@ -1,0 +1,19 @@
+id: turkey-kvkk
+name: Turkey Law No. 6698 on the Protection of Personal Data (KVKK)
+version: '2016'
+locale: en
+authority: Personal Data Protection Authority - Republic of Turkey
+source_url: https://www.kvkk.gov.tr/
+description: Turkish personal data protection law with registration, explicit consent and transfer duties
+  supervised by the KVKK Authority. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: mena
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Turkey (Personal Data Protection Law 6698)

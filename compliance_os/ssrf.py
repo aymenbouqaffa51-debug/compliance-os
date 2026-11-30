@@ -75,8 +75,17 @@ _DENY_NETWORKS = [
 ]
 
 
-def is_public_ip(ip: str) -> Tuple[bool, str]:
-    """Return (allowed, reason). Only globally routable unicast addresses pass."""
+def is_public_ip(ip: str, *, allow_loopback: bool = False) -> Tuple[bool, str]:
+    """Return (allowed, reason). Only globally routable unicast addresses pass.
+
+    ``allow_loopback`` narrows the block to **loopback only** and exists solely for
+    the isolated scanner lab test (``tests/test_vuln_scanner_e2e_lab.py``), which
+    stands up a deliberately vulnerable HTTP server on 127.0.0.1. It is never set by
+    production code; :func:`compliance_os.vuln_engine.run` gates it behind an
+    unguessable sentinel object so that no request payload, environment variable or
+    configuration value can turn it on. Private ranges, link-local and cloud metadata
+    stay blocked even when it is set -- the lab needs loopback, nothing else.
+    """
     try:
         addr = ipaddress.ip_address(ip)
     except ValueError:
@@ -86,6 +95,9 @@ def is_public_ip(ip: str) -> Tuple[bool, str]:
     # ::ffff:127.0.0.1 would slip past the IPv6 checks.
     if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
         addr = addr.ipv4_mapped
+
+    if allow_loopback and addr.is_loopback:
+        return True, "loopback permitted by the explicit test-only allowance"
 
     for net in _DENY_NETWORKS:
         try:
@@ -111,7 +123,7 @@ def is_public_ip(ip: str) -> Tuple[bool, str]:
     return True, "public"
 
 
-def validate_hostname(host: str) -> None:
+def validate_hostname(host: str, *, allow_loopback: bool = False) -> None:
     """Reject hostname shapes that can never legitimately be a client domain."""
     if not host or not isinstance(host, str):
         raise SSRFBlocked("empty hostname")
@@ -122,7 +134,7 @@ def validate_hostname(host: str) -> None:
         raise SSRFBlocked("hostname longer than 253 characters")
     # Bare IPs are allowed only if public; caller validates resolved addresses.
     if ":" in h or h.replace(".", "").isdigit():
-        ok, reason = is_public_ip(h)
+        ok, reason = is_public_ip(h, allow_loopback=allow_loopback)
         if not ok:
             raise SSRFBlocked(reason)
         return
@@ -148,15 +160,24 @@ def validate_hostname(host: str) -> None:
         raise SSRFBlocked("hostname uses a reserved/internal suffix: %r" % host)
 
 
-def resolve_and_validate(host: str, port: int = 443) -> List[str]:
+def resolve_and_validate(host: str, port: int = 443, *,
+                         allow_loopback: bool = False) -> List[str]:
     """Resolve `host` and return validated public IPs.
 
     Every address the hostname resolves to is validated. If ANY address is
     non-public the whole host is rejected -- accepting the public subset would
     let an attacker put 169.254.169.254 second in the answer list and rely on
-the client trying it.
+    the client trying it.
+
+    ``allow_loopback`` is the narrow test-only allowance documented on
+    :func:`is_public_ip`; production callers never pass it.
     """
-    validate_hostname(host)
+    # A loopback allowance must also relax the hostname SHAPE rule: `localhost` is a
+    # single label by definition, and the shape rule exists to reject *container service
+    # names* (`db`, `redis`), not the standard loopback name. The ADDRESS check below still
+    # runs and still requires loopback when the allowance is set, so nothing private leaks.
+    if not (allow_loopback and host.strip().rstrip(".").lower() == "localhost"):
+        validate_hostname(host, allow_loopback=allow_loopback)
 
     try:
         infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
@@ -176,7 +197,7 @@ the client trying it.
         raise SSRFBlocked("hostname %r resolved to no addresses" % host)
 
     for ip in addresses:
-        ok, reason = is_public_ip(ip)
+        ok, reason = is_public_ip(ip, allow_loopback=allow_loopback)
         if not ok:
             raise SSRFBlocked(
                 "hostname %r resolves to a non-public address: %s" % (host, reason)

@@ -1,0 +1,40 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: ivanti-connect-secure-fingerprint
+info:
+  name: Ivanti Connect Secure portal fingerprint
+  severity: medium
+  category: fingerprint
+  description: The Ivanti/Pulse Connect Secure welcome page is reachable. This appliance family has
+    carried critical pre-authentication issues, and the page identifies it.
+  tags:
+  - ivanti
+  - banner
+http:
+- method: GET
+  path: /dana-na/auth/url_default/welcome.cgi
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: dana-na
+  - kind: body_contains
+    value: Pulse Secure
+- method: GET
+  path: /dana-na/auth/url_default/welcome.cgi
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: dana-na
+  - kind: body_contains
+    value: Ivanti
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Record the appliance and firmware version, and apply Ivanti advisories promptly.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

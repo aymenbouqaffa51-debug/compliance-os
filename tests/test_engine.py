@@ -3,15 +3,20 @@ or without pytest:       python3 tests/test_engine.py
 """
 
 import os
+import shutil
 import sys
 import tempfile
-import shutil
+
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from compliance_os import registry, scoring
 from compliance_os.models import (
-    STATE_GAP, STATE_IMPLEMENTED, STATE_NOT_APPLICABLE, STATE_PARTIAL,
+    STATE_GAP,
+    STATE_IMPLEMENTED,
+    STATE_NOT_APPLICABLE,
+    STATE_PARTIAL,
 )
 
 
@@ -23,13 +28,24 @@ def _ws():
 
 
 def test_frameworks_load():
+    """Every shipped framework must load with controls and a name.
+
+    Deliberately does NOT assert an exact count: adding a framework is the
+    intended growth path, so a hardcoded number would turn each new standard
+    into a test failure and tempt someone to bump the number without checking
+    the file actually parses.
+    """
     ids = registry.framework_ids()
-    assert len(ids) == 4, ids
+    assert len(ids) >= 4, ids
     for fid in ids:
         fw = registry.load_framework(fid)
-        assert fw.controls, fid
-        assert fw.name, fid
-    return True
+        assert fw.name, "%s has no name" % fid
+        with open(os.path.join(registry.FRAMEWORK_DIR, fid + ".yaml"), encoding="utf-8") as source:
+            catalogue_type = (yaml.safe_load(source) or {}).get("catalogue_type", "curated")
+        if catalogue_type == "curated":
+            assert fw.controls, "%s is curated but has no controls" % fid
+        else:
+            assert not fw.controls, "%s is reference-only and must not imply a control set" % fid
 
 
 def test_control_ids_unique():
@@ -37,7 +53,6 @@ def test_control_ids_unique():
         fw = registry.load_framework(fid)
         ids = [c.id for c in fw.controls]
         assert len(ids) == len(set(ids)), "duplicate ids in %s" % fid
-    return True
 
 
 def test_no_dangling_crossmap_references():
@@ -57,7 +72,6 @@ def test_no_dangling_crossmap_references():
                 if target not in all_ids:
                     dangling.append("%s/%s -> %s" % (fid, c.id, target))
     assert not dangling, "dangling cross-map references: %r" % dangling
-    return True
 
 
 def test_crossmaps_are_bidirectional():
@@ -81,17 +95,56 @@ def test_crossmaps_are_bidirectional():
             if cid not in other.maps_to:
                 one_way.append("%s -> %s (no reverse)" % (cid, target))
 
-    # Report the count rather than failing on any single omission: our shipped
-    # selection is partial and some one-way links are intentional (an ISO
-    # control may reference a Moroccan control that is coarser-grained).
+    # Frameworks that are DERIVED from ISO 27001 must map both ways, because one
+    # evidence item has to satisfy both sides. Independent standards (NIST CSF)
+    # legitimately reference ISO one way -- the published ISO text does not
+    # reference them, and inventing a reverse link would be fabricating a
+    # cross-reference to make a test pass.
+    DERIVED = {"loi-05-20", "loi-09-08"}
+    derived_ids = set()
+    for fid in DERIVED:
+        try:
+            derived_ids |= {c.id for c in registry.load_framework(fid).controls}
+        except Exception:
+            pass
+
+    derived_one_way = [
+        link for link in one_way
+        if link.split(" -> ")[0] in derived_ids
+    ]
+
     total_links = sum(len(c.maps_to) for c in by_id.values())
     ratio = 1.0 - (len(one_way) / total_links if total_links else 0.0)
-    print("    cross-map links: %d, bidirectional: %.0f%%" % (total_links, ratio * 100))
-    assert ratio >= 0.80, (
+    print("    cross-map links: %d, bidirectional overall: %.0f%%" % (total_links, ratio * 100))
+    print("    one-way from derived (Moroccan) frameworks: %d" % len(derived_one_way))
+
+    # The derived frameworks must be essentially fully bidirectional.
+    derived_total = sum(len(by_id[i].maps_to) for i in derived_ids if i in by_id)
+    derived_ratio = (1.0 - (len(derived_one_way) / derived_total)) if derived_total else 1.0
+    assert derived_ratio >= 0.90, (
+        "Moroccan frameworks are only %.0f%% bidirectionally mapped (%d one-way of %d). "
+        "An ISO control must point back at the Moroccan control it satisfies, or "
+        "evidence attached there never lights up the CNDP/DGSSI view."
+        % (derived_ratio * 100, len(derived_one_way), derived_total)
+    )
+
+    # The overall ratio is REPORTED, not asserted.
+    #
+    # A percentage floor here is mathematically incoherent once independent
+    # standards ship: ISO 27001 has 61 controls, while GDPR (37), PCI-DSS (51),
+    # NIST CSF (53) and OWASP ASVS (61) together contribute 202 controls that
+    # all legitimately reference ISO one way. For the overall ratio to reach
+    # even 60%, ISO's 61 controls would each need to map back to roughly four
+    # different standards -- asserting cross-references the published texts do
+    # not contain. Making that number go up would mean fabricating mappings.
+    #
+    # What IS enforced above: the derived (Moroccan) frameworks are fully
+    # bidirectional, and the dangling-reference test proves every target
+    # resolves. Those are the properties the feature actually depends on.
+    assert ratio > 0.0, (
         "only %.0f%% of cross-map links are bidirectional (%d one-way). "
         "Examples: %r" % (ratio * 100, len(one_way), one_way[:5])
     )
-    return True
 
 
 def test_moroccan_crossmaps_exist():
@@ -108,7 +161,6 @@ def test_moroccan_crossmaps_exist():
                 assert target in ma, "%s maps to missing %s" % (c.id, target)
                 mapped += 1
     assert mapped >= 15, "only %d ISO->MA mappings" % mapped
-    return True
 
 
 def test_not_applicable_excluded_from_denominator():
@@ -131,7 +183,6 @@ def test_not_applicable_excluded_from_denominator():
         s2 = scoring.score(fw, client, a)
         assert s2.pct == 100.0, (
             "not_applicable must not reduce the score, got %.1f" % s2.pct)
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -159,7 +210,6 @@ def test_weighting_changes_score():
         assert s2.pct > s.pct, (
             "gapping a light control (%.1f%%) should score better than "
             "gapping a heavy one (%.1f%%)" % (s2.pct, s.pct))
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -180,7 +230,6 @@ def test_conditional_control_applies_on_cin():
         # A non-conditional control applies to both
         assert r_plain["MA09-08-03"] is True
         assert r_cin["MA09-08-03"] is True
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -196,7 +245,6 @@ def test_partial_scores_half():
         ws.save_assessment(a)
         s = scoring.score(fw, client, a)
         assert 49.0 <= s.pct <= 51.0, "all-partial should be ~50%%, got %.1f" % s.pct
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -220,7 +268,6 @@ def test_gap_report_generates():
         assert "Rapport d" in body
         assert "Autorisation absente" in body
         assert "certification" in body.lower()
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -235,7 +282,6 @@ def test_client_roundtrip():
         assert c2.handles_cin is True
         assert c2.export_markets == ["France", "Germany"]
         assert ws.list_clients() == [c.slug]
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

@@ -1,0 +1,1019 @@
+id: owasp-asvs-5.0
+name: OWASP Application Security Verification Standard 5.0 — Level 2 core
+version: 5.0.0
+locale: en
+authority: OWASP Foundation — Application Security Verification Standard project
+source_url: https://github.com/OWASP/ASVS
+description: Verification-level 2 selection from OWASP ASVS 5.0.0, covering all seventeen chapters (V1
+  Encoding and Sanitization through V17 WebRTC). ASVS levels are cumulative, so a Level 2 set contains
+  the Level 1 requirements. Each control is one ASVS requirement with its official identifier, and the
+  chapter and section are recorded in the theme and ref fields so a finding can be cited as v5.0.0-x.y.z.
+disclaimer: This file is an engineering summary authored for tooling. It is not the normative text of
+  OWASP ASVS, not an OWASP publication, and not legal advice. Requirement identifiers and section names
+  follow OWASP ASVS 5.0.0, Copyright OWASP Foundation, licensed CC BY-SA 4.0; the objective, evidence
+  and guidance text is our own operational restatement and must be checked against the official requirement
+  before any contractual use. This is a selection, not the full 253-requirement Level 2 set, and it omits
+  Level 3 entirely.
+controls:
+- id: ASVS-1.2.1
+  title: Context-appropriate output encoding
+  ref: v5.0.0-1.2.1 (Injection Prevention)
+  theme: V1 Encoding and Sanitization
+  objective: Output encoding matches the context it is emitted into (HTML element, attribute, comment,
+    CSS, HTTP header), so untrusted data cannot change the structure of the message or document.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Inventory of rendering points and the encoding function used at each
+  - Code reference or test showing the encoding library and per-context encoders in use
+  - Result of an injection test against one reflected and one stored value, with the control request
+  guidance: Per-context encoding is what makes XSS a configuration fact rather than a hope. Framework
+    auto-escaping is acceptable evidence when you can show it is not bypassed anywhere.
+  maps_to:
+  - A.8.28
+- id: ASVS-1.2.4
+  title: Parameterised database queries
+  ref: v5.0.0-1.2.4 (Injection Prevention)
+  theme: V1 Encoding and Sanitization
+  objective: All database and data-selection queries use parameter binding, an ORM or an equivalent mechanism
+    rather than string concatenation, including inside stored procedures.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Code review record or static-analysis report showing no dynamically concatenated query strings
+  - Sample query with its parameter binding in the data layer
+  - Test result of an injection probe against one string parameter, with the control request
+  guidance: This is the single highest-value control in the standard. Grep for query-building string concatenation
+    and treat every hit as a finding until explained.
+  maps_to:
+  - A.8.28
+- id: ASVS-1.3.6
+  title: Server-side request forgery protection
+  ref: v5.0.0-1.3.6 (Sanitization)
+  theme: V1 Encoding and Sanitization
+  objective: Where the application fetches a URL influenced by untrusted input, destination protocol,
+    domain, path and port are validated against an allowlist before the request is made.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - List of features that fetch an externally influenced URL
+  - Validation code reference and the allowlist of permitted destinations
+  - Negative test showing a request to an unlisted host or to a link-local address being rejected
+  guidance: Allowlist, not blocklist, and check after DNS resolution where the runtime permits it; blocking
+    localhost strings is routinely bypassed by redirects and alternate address notations.
+  maps_to:
+  - A.8.28
+  - A.8.21
+- id: ASVS-1.5.1
+  title: XML parser restricted against XXE
+  ref: v5.0.0-1.5.1 (Safe Deserialization)
+  theme: V1 Encoding and Sanitization
+  objective: XML parsers are configured to disable external entity and external DTD resolution, so parsing
+    untrusted XML cannot read local files or reach internal hosts.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Parser configuration per XML entry point
+  - Proof-of-concept XML payload and the response or log line showing it was not resolved
+  - Dependency list identifying which XML parser is used
+  guidance: One payload against one endpoint is enough to evidence this if the configuration is shown
+    too. Do not rely on the parser default; several common libraries still resolve entities by default.
+  maps_to:
+  - A.8.28
+- id: ASVS-2.2.1
+  title: Positive input validation to business rules
+  ref: v5.0.0-2.2.1 (Input Validation)
+  theme: V2 Validation and Business Logic
+  objective: Input is validated against an allowlist of permitted values, patterns and ranges, or against
+    a defined structure and logical limits, before it is used.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Validation rule specification per input or endpoint
+  - Code reference showing the validation layer and the rules it applies
+  - Test results for one valid and one invalid value per key input
+  guidance: Positive validation (what is allowed) survives encoding tricks that blocklists miss. Document
+    the rules; undocumented validation cannot be assessed.
+  maps_to:
+  - A.8.26
+  - A.8.28
+- id: ASVS-2.2.2
+  title: Validation enforced at a trusted layer
+  ref: v5.0.0-2.2.2 (Input Validation)
+  theme: V2 Validation and Business Logic
+  objective: Input validation is enforced on the server or at a trusted service layer, and client-side
+    validation is treated as a usability aid rather than a security control.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Code reference showing server-side validation for each input that also has client-side validation
+  - Request captured with the client-side control bypassed that is still rejected
+  - Architecture note identifying the trusted validation layer
+  guidance: Bypassing the browser is one intercepted request or one curl command, so this is the cheapest
+    control to test and the most commonly assumed rather than proven.
+  maps_to:
+  - A.8.26
+  - A.8.28
+- id: ASVS-2.3.1
+  title: Business logic steps enforced in order
+  ref: v5.0.0-2.3.1 (Business Logic Security)
+  theme: V2 Validation and Business Logic
+  objective: Multi-step business flows are only processed for the same user, in the expected order, without
+    skipping steps.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Flow description listing the expected step sequence and the state held between steps
+  - Test evidence of a step skipped out of order being rejected
+  - Code reference to the state check that enforces order
+  guidance: Directly requesting step three is how checkout and onboarding discounts get abused. Enforce
+    order on the server and bind the flow to the session and user.
+  maps_to:
+  - A.8.26
+- id: ASVS-2.4.1
+  title: Anti-automation on abusable functions
+  ref: v5.0.0-2.4.1 (Anti-automation)
+  theme: V2 Validation and Business Logic
+  objective: Anti-automation controls protect functions that can be abused by volume, against data exfiltration,
+    garbage-data creation, quota exhaustion, rate-limit breach or denial of service.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - List of functions with anti-automation controls and the limit applied to each
+  - Configuration showing the threshold and the action taken when exceeded
+  - Test result demonstrating the limit triggering, and the legitimate-traffic exemption
+  guidance: Rate limits on login, password reset, registration and search cover most real abuse. Record
+    the threshold; 'rate limited' without a number cannot be verified.
+  maps_to:
+  - A.8.26
+- id: ASVS-3.3.1
+  title: Cookies marked Secure with correct prefix
+  ref: v5.0.0-3.3.1 (Cookie Setup)
+  theme: V3 Web Frontend Security
+  objective: Every cookie carries the Secure attribute, and the __Host- or __Secure- name prefix is used
+    as appropriate.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Response header capture showing Set-Cookie for every cookie the application issues
+  - Cookie inventory listing each cookie, its purpose, attributes and prefix
+  guidance: The __Host- prefix additionally requires Path=/ and no Domain attribute, which together prevent
+    subdomain injection. Prefer it for session cookies.
+  maps_to:
+  - A.8.24
+- id: ASVS-3.3.2
+  title: SameSite set per cookie purpose
+  ref: v5.0.0-3.3.2 (Cookie Setup)
+  theme: V3 Web Frontend Security
+  objective: Each cookie sets SameSite according to its purpose, limiting exposure to cross-site request
+    forgery and interface redress attacks.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Cookie inventory recording the SameSite value chosen per cookie and the reason
+  - Response header capture confirming the configured values
+  - Evidence a cross-site request carrying the cookie is refused where SameSite=Strict or Lax applies
+  guidance: Lax is a sound default; Strict is right for cookies that change state. None must always be
+    paired with Secure.
+  maps_to:
+  - A.8.24
+- id: ASVS-3.4.1
+  title: HSTS enforced including subdomains
+  ref: v5.0.0-3.4.1 (Browser Security Mechanism Headers)
+  theme: V3 Web Frontend Security
+  objective: A Strict-Transport-Security header is returned on responses with a max-age of at least one
+    year, and at L2 the policy covers subdomains.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Header capture from the production host showing Strict-Transport-Security and its max-age
+  - Confirmation the header is present on error responses and on the bare domain
+  - Record of includeSubDomains and whether preload was submitted
+  guidance: One plain-HTTP request without HSTS is enough to lose the session on a hostile network. Verify
+    it on API hosts too, not just the marketing site.
+  maps_to:
+  - A.8.24
+  - A.8.20
+- id: ASVS-3.4.3
+  title: Content-Security-Policy restricts executable content
+  ref: v5.0.0-3.4.3 (Browser Security Mechanism Headers)
+  theme: V3 Web Frontend Security
+  objective: Responses include a Content-Security-Policy that restricts which scripts and resources the
+    browser may load and execute, limiting injected JavaScript.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - CSP header capture for the main application pages
+  - Policy text with each directive and its justification
+  - Note on any unsafe-inline or unsafe-eval in use, and the compensating reason
+  guidance: A policy with 'unsafe-inline' still helps against external script injection but not against
+    inline payloads. State which it is rather than declaring CSP done.
+  maps_to:
+  - A.8.28
+- id: ASVS-3.5.1
+  title: Requests validated as originating from the application
+  ref: v5.0.0-3.5.1 (Browser Origin Separation)
+  theme: V3 Web Frontend Security
+  objective: Where cross-origin requests to sensitive functionality are not prevented by CORS preflight,
+    they are validated with anti-forgery tokens or an equivalent check.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Description of the anti-CSRF mechanism and where it is enforced
+  - Request and response pair showing a request without the token being rejected
+  - List of state-changing endpoints and whether each is protected
+  guidance: SameSite cookies reduce but do not remove the need for this on state-changing requests. Cover
+    every non-GET endpoint.
+  maps_to:
+  - A.8.26
+- id: ASVS-4.1.1
+  title: Content-Type matches response content
+  ref: v5.0.0-4.1.1 (Generic Web Service Security)
+  theme: V4 API and Web Service
+  objective: Every response with a body declares a Content-Type that matches the actual content, including
+    a charset parameter where the media type defines one.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Sample of API responses showing the Content-Type header per endpoint family
+  - Rule or middleware reference that sets the header
+  - One response where a client-supplied Accept header changes the format and the Content-Type follows
+  guidance: This is what stops a browser from interpreting an API error page as HTML. Validate on JSON
+    endpoints and on error paths, which is where it usually drifts.
+  maps_to:
+  - A.8.26
+- id: ASVS-4.2.1
+  title: Consistent HTTP message framing
+  ref: v5.0.0-4.2.1 (HTTP Message Structure Validation)
+  theme: V4 API and Web Service
+  objective: All components that parse HTTP agree on message boundaries for the HTTP version in use, so
+    conflicting framing headers cannot be used for request smuggling.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Inventory of components in the request path, including load balancers and proxies
+  - Framing configuration or header normalisation rule for each component
+  - Test result of a smuggling probe against the deployed path, with the control request
+  guidance: Smuggling needs a disagreement, so the evidence is the whole chain rather than one server
+    config. Terminate HTTP/1.1 consistently or normalise conflicting headers at the edge.
+  maps_to:
+  - A.8.20
+  - A.8.21
+- id: ASVS-4.4.1
+  title: WebSocket over TLS
+  ref: v5.0.0-4.4.1 (WebSocket)
+  theme: V4 API and Web Service
+  objective: WebSocket connections are established over TLS (wss) rather than in clear text.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Endpoint inventory showing the wss URL used in production
+  - TLS configuration of the WebSocket endpoint
+  - Evidence a plain ws connection is refused or redirected
+  guidance: Applications that fall back to ws on a slow connection lose transport protection silently.
+    Refuse, do not downgrade.
+  maps_to:
+  - A.8.24
+- id: ASVS-5.2.2
+  title: Uploaded file type validated against content
+  ref: v5.0.0-5.2.2 (File Upload and Content)
+  theme: V5 File Handling
+  objective: On upload the application checks that the extension is permitted and that the file content
+    matches the type that extension represents, rather than trusting the declared type.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - List of permitted extensions and content types per upload feature
+  - Validation code reference showing extension and content checks
+  - Test results for a valid file and for a file whose content contradicts its extension
+  guidance: Content sniffing catches the polyglot upload that extension checks alone let through. Check
+    both, and reject rather than rename.
+  maps_to:
+  - A.8.28
+- id: ASVS-5.3.1
+  title: Uploaded files not executed as server code
+  ref: v5.0.0-5.3.1 (File Storage)
+  theme: V5 File Handling
+  objective: Files stored from untrusted input in a publicly readable location cannot be executed as server-side
+    code when requested directly.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Storage location and server configuration for the upload directory
+  - Evidence a script-like upload was served as a static file rather than executed
+  - Note on whether the storage host serves the content from a separate domain
+  guidance: Store uploads outside the web root or on object storage; both remove the execution path entirely.
+    Serving from a separate domain also limits the damage of an HTML upload.
+  maps_to:
+  - A.8.28
+- id: ASVS-5.3.2
+  title: Server-generated file paths
+  ref: v5.0.0-5.3.2 (File Storage)
+  theme: V5 File Handling
+  objective: File paths used in file operations are generated internally or from trusted data, and where
+    user-supplied names are used they are strictly validated and sanitised.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Code reference showing how the stored path is derived
+  - Test result of a traversal payload in the filename being neutralised
+  - Storage naming scheme, such as a UUID plus a separate display name
+  guidance: Generating the path yourself and keeping the original name as metadata is the reliable pattern.
+    Never join a user-supplied name onto a base directory without normalising.
+  maps_to:
+  - A.8.28
+- id: ASVS-6.2.1
+  title: Minimum password length enforced
+  ref: v5.0.0-6.2.1 (Password Security)
+  theme: V6 Authentication
+  objective: User-set passwords must be at least 8 characters, with 15 or more strongly recommended, and
+    the minimum is enforced at set time.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Password policy configuration showing the minimum length
+  - Test result of a 7-character password being rejected and an 8-character one accepted
+  - Guidance shown to users explaining the length preference
+  guidance: Length beats composition rules, which is why ASVS 5.0 dropped mandatory character classes.
+    Set the minimum high and stop counting character types.
+  maps_to:
+  - A.5.17
+  - A.8.5
+- id: ASVS-6.2.10
+  title: No forced periodic password rotation
+  ref: v5.0.0-6.2.10 (Password Security)
+  theme: V6 Authentication
+  objective: A password stays valid until it is found compromised or the user changes it; the application
+    does not force rotation on a calendar.
+  applicability: all
+  weight: 1.0
+  evidence:
+  - Password policy text showing no expiry interval, or the configuration showing expiry disabled
+  - Account settings screen where a user can change the password voluntarily
+  guidance: Forced rotation pushes users towards predictable patterns. If an expiry is retained for another
+    framework's sake, record the exception and the reason.
+  maps_to:
+  - A.5.17
+- id: ASVS-6.3.1
+  title: Brute-force and credential-stuffing controls
+  ref: v5.0.0-6.3.1 (General Authentication Security)
+  theme: V6 Authentication
+  objective: Controls against credential stuffing and password brute force are implemented as documented,
+    with defined thresholds and responses.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Authentication documentation stating the rate limits, lockout or adaptive response in use
+  - Configuration or code reference showing the thresholds
+  - Test result of repeated failed logins triggering the control, and of a legitimate user still able
+    to log in
+  guidance: Lockout alone enables a denial-of-service against a known username. Rate limiting per account
+    and per source address together is the more defensible design.
+  maps_to:
+  - A.8.5
+- id: ASVS-6.3.2
+  title: No active default accounts
+  ref: v5.0.0-6.3.2 (General Authentication Security)
+  theme: V6 Authentication
+  objective: Default accounts such as root, admin or sa are absent from the application or disabled.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Account inventory for a fresh deployment
+  - Configuration showing any default account disabled or renamed
+  - Evidence no shared default credential is documented in the installation guide
+  guidance: Test it on a clean install, not on production where the account was renamed months ago. The
+    clean-install inventory is the evidence an auditor can reproduce.
+  maps_to:
+  - A.5.16
+  - A.5.17
+- id: ASVS-6.3.3
+  title: Multi-factor authentication available and required
+  ref: v5.0.0-6.3.3 (General Authentication Security)
+  theme: V6 Authentication
+  objective: Access requires multi-factor authentication, or a combination of single factors sufficient
+    for the application's risk, and MFA is mandatory where the application holds sensitive data.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Authentication configuration showing MFA enforced for the assessed user population
+  - Enrolment record for a sample of users
+  - Evidence an unenrolled user cannot reach protected functionality
+  guidance: Enforce MFA for administrators unconditionally and for all users where personal or payment
+    data is held. Optional MFA is optional in practice.
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: ASVS-6.4.3
+  title: Secure password reset that does not bypass MFA
+  ref: v5.0.0-6.4.3 (Authentication Factor Lifecycle and Recovery)
+  theme: V6 Authentication
+  objective: A forgotten-password process exists that verifies the requester and does not circumvent any
+    enabled multi-factor mechanism.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Password reset flow description with the verification steps
+  - Evidence MFA is still required after a reset where MFA is enabled
+  - Record of reset token lifetime and single-use behaviour
+  guidance: Reset is the classic MFA bypass, because the flow is often written before MFA was added. Walk
+    it end to end with MFA on.
+  maps_to:
+  - A.8.5
+- id: ASVS-7.2.4
+  title: New session token on authentication
+  ref: v5.0.0-7.2.4 (Fundamental Session Management Security)
+  theme: V7 Session Management
+  objective: A new session token is issued on authentication and re-authentication, and the pre-authentication
+    token is terminated.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Request and response capture across login showing the token changing
+  - Evidence the pre-login token is rejected afterwards
+  - Code reference to session regeneration
+  guidance: This is session fixation defence. The captured pair of before and after tokens is conclusive
+    and takes minutes to produce.
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: ASVS-7.3.1
+  title: Inactivity timeout enforced
+  ref: v5.0.0-7.3.1 (Session Timeout)
+  theme: V7 Session Management
+  objective: An inactivity timeout re-authenticates the user at an interval justified by risk analysis
+    and documented security decisions.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Session configuration showing the timeout value per application area
+  - Documentation justifying the value chosen
+  - Test result of an idle session being refused after the interval
+  guidance: State the interval and the reason. An undocumented timeout cannot be assessed as appropriate,
+    only as present or absent.
+  maps_to:
+  - A.5.17
+- id: ASVS-7.4.1
+  title: Session invalidated on logout and expiry
+  ref: v5.0.0-7.4.1 (Session Termination)
+  theme: V7 Session Management
+  objective: When a session terminates through logout or expiry, further use of that session is refused
+    for stateful sessions and the backend session data is invalidated.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Test evidence that a captured token is refused after logout
+  - Code reference to session invalidation on the server side
+  - Behaviour note for self-contained tokens, including how revocation is handled
+  guidance: Deleting the cookie client-side is not termination. For JWT-based sessions, document the revocation
+    approach explicitly since the token stays valid until it expires.
+  maps_to:
+  - A.8.5
+- id: ASVS-7.5.1
+  title: Re-authentication before sensitive account changes
+  ref: v5.0.0-7.5.1 (Defenses Against Session Abuse)
+  theme: V7 Session Management
+  objective: Full re-authentication is required before changing account attributes that affect authentication,
+    such as email address, phone number or MFA configuration.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - List of protected attributes and the re-authentication prompt for each
+  - Test evidence that a change attempt without re-authentication is refused
+  - Code reference to the re-authentication check
+  guidance: Account takeover usually starts at the recovery email. Requiring the current password before
+    changing it closes the cheapest path.
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: ASVS-8.2.1
+  title: Function-level access restricted to explicit permissions
+  ref: v5.0.0-8.2.1 (General Authorization Design)
+  theme: V8 Authorization
+  objective: Each function is reachable only by consumers holding an explicit permission for it, checked
+    on the server.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Permission model and the permission required per function
+  - Server-side enforcement reference for a representative set of endpoints
+  - Test result of a lower-privileged user calling a higher-privileged function
+  guidance: Missing function-level checks are the most common API finding. Enumerate every route and record
+    its required permission; the gaps become visible immediately.
+  maps_to:
+  - A.5.15
+  - A.5.18
+- id: ASVS-8.2.2
+  title: Object-level access restricted to explicit permissions
+  ref: v5.0.0-8.2.2 (General Authorization Design)
+  theme: V8 Authorization
+  objective: Access to a specific data item requires an explicit permission covering that item, preventing
+    insecure direct object reference and broken object-level authorization.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Ownership or tenancy check reference for each object-returning endpoint
+  - Test evidence of one user's identifier substituted into another user's request being refused
+  - Inventory of endpoints that accept an object identifier
+  guidance: Two accounts and one substituted identifier prove this in ten minutes. Do it for every endpoint
+    that takes an id, including nested resources.
+  maps_to:
+  - A.5.15
+  - A.5.18
+- id: ASVS-8.3.1
+  title: Authorization enforced at a trusted layer
+  ref: v5.0.0-8.3.1 (Operation Level Authorization)
+  theme: V8 Authorization
+  objective: Authorization rules are enforced on the server and do not depend on controls the consumer
+    can manipulate, such as client-side JavaScript or hidden fields.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Code reference showing server-side authorization for the assessed operations
+  - Test evidence that removing or altering a client-side control does not grant access
+  - Note on any authorization decision made in the browser, with justification
+  guidance: A hidden admin menu is not a control. Confirm the decision is taken where the user cannot
+    reach it.
+  maps_to:
+  - A.5.15
+- id: ASVS-9.1.1
+  title: Token signature verified before use
+  ref: v5.0.0-9.1.1 (Token source and integrity)
+  theme: V9 Self-contained Tokens
+  objective: Self-contained tokens are validated using their digital signature or MAC before any content
+    is trusted.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Validation code reference showing signature verification on every token-consuming path
+  - Test evidence a token with a modified payload is rejected
+  - List of services that accept the token and where each verifies it
+  guidance: Decoding is not verifying. The finding to look for is a payload read before the signature
+    is checked.
+  maps_to:
+  - A.8.24
+  - A.8.5
+- id: ASVS-9.1.2
+  title: Algorithm allowlist without 'none'
+  ref: v5.0.0-9.1.2 (Token source and integrity)
+  theme: V9 Self-contained Tokens
+  objective: Only allowlisted algorithms are accepted when verifying tokens, and the 'none' algorithm
+    is not permitted.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Validation configuration listing the permitted algorithms
+  - Test evidence a token signed with 'none' or with an unexpected algorithm is rejected
+  - Code reference showing the algorithm is not taken from the token header alone
+  guidance: Trusting the token's own alg header is the classic JWT flaw. Pin the algorithm on the verifying
+    side.
+  maps_to:
+  - A.8.24
+- id: ASVS-9.2.3
+  title: Token audience restricted per service
+  ref: v5.0.0-9.2.3 (Token content)
+  theme: V9 Self-contained Tokens
+  objective: A service accepts only tokens intended for it, checked against the audience claim or an equivalent
+    restriction.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Audience validation reference per consuming service
+  - Test evidence a token issued for another service is rejected
+  - Token sample showing the audience claim populated
+  guidance: Without this, a token for a low-value service is spendable at a high-value one. One token
+    reused across two services tests it.
+  maps_to:
+  - A.8.5
+- id: ASVS-10.2.1
+  title: Authorization code flow protected against CSRF
+  ref: v5.0.0-10.2.1 (OAuth Client)
+  theme: V10 OAuth and OIDC
+  objective: The OAuth client defends its code flow against browser-based request forgery using PKCE,
+    the state parameter, or both.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Authorization request capture showing state and code_challenge parameters
+  - Validation code reference for state and the PKCE verifier
+  - Test evidence a response with a mismatched state is rejected
+  guidance: PKCE is now recommended for confidential clients too, because it binds the code to the requesting
+    instance. Use both state and PKCE unless there is a reason not to.
+  maps_to:
+  - A.8.5
+  - A.8.24
+- id: ASVS-10.4.1
+  title: Redirect URIs validated against exact allowlist
+  ref: v5.0.0-10.4.1 (OAuth Authorization Server)
+  theme: V10 OAuth and OIDC
+  objective: The authorization server validates redirect URIs by exact string comparison against a client-specific
+    allowlist of pre-registered URIs.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Registered redirect URI list per client
+  - Validation code reference showing exact comparison rather than prefix matching
+  - Test evidence a lookalike or subpath URI is rejected
+  guidance: Prefix and wildcard matching is how codes leak to attacker hosts. Exact match, no exceptions,
+    including trailing slashes.
+  maps_to:
+  - A.8.5
+- id: ASVS-10.4.6
+  title: PKCE required for the code grant
+  ref: v5.0.0-10.4.6 (OAuth Authorization Server)
+  theme: V10 OAuth and OIDC
+  objective: The authorization server requires a valid code challenge for authorization code requests
+    and rejects a plain or absent challenge as configured.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Server configuration showing PKCE is mandatory
+  - Test evidence an authorization request without a code challenge is rejected
+  - Accepted code_challenge_method values
+  guidance: Requiring PKCE removes code interception as an attack path even where the client secret is
+    present.
+  maps_to:
+  - A.8.5
+- id: ASVS-10.5.4
+  title: ID token audience validated
+  ref: v5.0.0-10.5.4 (OIDC Client)
+  theme: V10 OAuth and OIDC
+  objective: The client verifies that the ID token audience equals its own client identifier, so a token
+    minted for another client is not accepted.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Validation reference showing the audience check
+  - Test evidence an ID token issued for a different client is rejected
+  - Token sample showing the audience claim
+  guidance: Audience checking is what stops token substitution between clients of the same provider. Test
+    it with a second client registration.
+  maps_to:
+  - A.8.5
+- id: ASVS-11.3.3
+  title: Encrypted data protected against modification
+  ref: v5.0.0-11.3.3 (Encryption Algorithms)
+  theme: V11 Cryptography
+  objective: Encrypted data is protected against unauthorised modification using authenticated encryption,
+    or encryption combined with an approved MAC.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Algorithm inventory showing authenticated modes in use, such as AES-GCM or ChaCha20-Poly1305
+  - Code reference showing the tag or MAC is verified on decryption
+  - Test evidence modified ciphertext is rejected
+  guidance: Encryption without integrity lets an attacker flip plaintext bits. If GCM is used, ensure
+    the nonce is never reused with the same key.
+  maps_to:
+  - A.8.24
+- id: ASVS-11.4.1
+  title: Only approved hash functions
+  ref: v5.0.0-11.4.1 (Hashing and Hash-based Functions)
+  theme: V11 Cryptography
+  objective: Only approved hash functions are used for signatures, HMAC, key derivation and random bit
+    generation, and deprecated functions such as MD5 are excluded from all cryptographic use.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Cryptographic inventory listing each hash function and where it is used
+  - Search result for MD5 and SHA-1 in the codebase with each hit explained
+  - Note on any non-cryptographic checksum use, which is acceptable if labelled
+  guidance: Old hashes persist in signature verification and cache keys long after anyone remembers adding
+    them. Label non-security uses explicitly so the search result is clean.
+  maps_to:
+  - A.8.24
+- id: ASVS-11.4.2
+  title: Passwords stored with a key derivation function
+  ref: v5.0.0-11.4.2 (Hashing and Hash-based Functions)
+  theme: V11 Cryptography
+  objective: Passwords are stored using an approved, computationally intensive password hashing function
+    with parameters set to current guidance.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Password storage reference showing the algorithm and its cost parameters
+  - Stored hash sample demonstrating the format and per-hash salt
+  - Record of when the parameters were last reviewed against guidance
+  guidance: Name the algorithm and the cost. 'Bcrypt' without the work factor cannot be assessed, and
+    an old work factor on modern hardware is a finding on its own.
+  maps_to:
+  - A.8.24
+  - A.5.17
+- id: ASVS-11.5.1
+  title: Cryptographically secure random values
+  ref: v5.0.0-11.5.1 (Random Values)
+  theme: V11 Cryptography
+  objective: All values intended to be unguessable are generated with a CSPRNG and hold at least 128 bits
+    of entropy; UUIDs are not used for this purpose.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Code reference for each place a token, nonce or secret is generated
+  - Note stating the generator used and the entropy of the output
+  - Search result for UUID or the language's non-cryptographic random function in security contexts
+  guidance: UUIDv4 has 122 bits of structure and is not a CSPRNG output, which is why ASVS excludes it.
+    Use the platform's secure random source and encode the bytes yourself.
+  maps_to:
+  - A.8.24
+- id: ASVS-12.1.1
+  title: Only recommended TLS versions enabled
+  ref: v5.0.0-12.1.1 (General TLS Security Guidance)
+  theme: V12 Secure Communication
+  objective: Only TLS 1.2 and TLS 1.3 are enabled, with the latest version preferred.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - TLS scan or configuration output for each public endpoint
+  - Evidence TLS 1.0 and 1.1 are disabled at the terminator as well as on the origin
+  - Note on any legacy client that justified retaining an older version
+  guidance: Scan the endpoint that terminates TLS, and the origin separately. A legacy protocol enabled
+    on the load balancer is still reachable.
+  maps_to:
+  - A.8.24
+- id: ASVS-12.2.1
+  title: TLS for all external HTTP connectivity
+  ref: v5.0.0-12.2.1 (HTTPS Communication with External Facing Services)
+  theme: V12 Secure Communication
+  objective: TLS is used for all connectivity between clients and external-facing HTTP services, without
+    fallback to insecure or unencrypted communication.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Evidence plain HTTP is redirected or refused on every public host, including API hosts
+  - Header capture showing HSTS as the enforcement mechanism
+  - List of public hosts with the TLS status of each
+  guidance: Test the bare hostname and any old hostname still in DNS. Fallback paths are stale but discoverable.
+  maps_to:
+  - A.8.24
+  - A.5.14
+- id: ASVS-12.3.2
+  title: TLS clients validate certificates
+  ref: v5.0.0-12.3.2 (General Service to Service Communication Security)
+  theme: V12 Secure Communication
+  objective: TLS clients validate the certificate presented by the server before communicating, with verification
+    not disabled.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Code or configuration showing certificate verification enabled for each outbound client
+  - Search result for disabled verification flags such as verify=False or InsecureSkipVerify
+  - Note on any internal CA and how it is trusted
+  guidance: Disabling verification in one integration quietly defeats transport security everywhere it
+    is used. Grep for the flags and treat each as a finding until justified.
+  maps_to:
+  - A.8.24
+- id: ASVS-13.3.1
+  title: Secrets stored in a secrets management solution
+  ref: v5.0.0-13.3.1 (Secret Management)
+  theme: V13 Configuration
+  objective: Backend secrets such as passwords, key material and third-party API keys are created, stored
+    and accessed through a secrets management solution rather than being embedded in code or images.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Secret inventory listing each secret, its storage location and its consumers
+  - Configuration reference showing the application reads from the secret store
+  - Search result for credentials in the repository history and configuration files
+  guidance: Scan the full git history, not just the working tree; the leaked key is usually three years
+    old. Record the rotation performed for anything found.
+  maps_to:
+  - A.8.24
+  - A.8.4
+- id: ASVS-13.4.1
+  title: No source control metadata deployed
+  ref: v5.0.0-13.4.1 (Unintended Information Leakage)
+  theme: V13 Configuration
+  objective: The application is deployed without source control metadata, or the metadata directories
+    are inaccessible to both external clients and the application.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Request to /.git/config and /.svn/ against the production host with the response
+  - Deployment configuration showing how the artefact is built
+  - Note on any static hosting that serves dotfiles
+  guidance: One failed request is the evidence, and it costs one curl. Check the root and any subdirectory
+    that served a separate deployment.
+  maps_to:
+  - A.8.9
+- id: ASVS-13.4.2
+  title: Debug mode disabled in production
+  ref: v5.0.0-13.4.2 (Unintended Information Leakage)
+  theme: V13 Configuration
+  objective: Debug modes are disabled for every component in production, so debugging features and internal
+    detail are not exposed.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Production configuration showing the debug setting per component
+  - Evidence a deliberately triggered error returns a generic response
+  - Note on framework debug endpoints and their status
+  guidance: Framework debug pages leak environment variables, database credentials and source. Trigger
+    an error on purpose and read the response.
+  maps_to:
+  - A.8.9
+- id: ASVS-14.1.1
+  title: Sensitive data identified and classified
+  ref: v5.0.0-14.1.1 (Data Protection Documentation)
+  theme: V14 Data Protection
+  objective: All sensitive data the application creates and processes is identified and assigned a protection
+    level, including data that is only encoded, such as base64 strings or JWT payloads.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data classification inventory listing each sensitive field, its location and its protection level
+  - Note on encoded-but-not-encrypted data and how it is treated
+  - Data flow diagram covering where each classified field is stored and transmitted
+  guidance: Base64 and JWT payloads are routinely treated as protected when they are only encoded. Classify
+    by content, not by appearance.
+  maps_to:
+  - A.5.12
+  - A.5.33
+  - A.5.34
+- id: ASVS-14.2.1
+  title: Sensitive data kept out of URLs
+  ref: v5.0.0-14.2.1 (General Data Protection)
+  theme: V14 Data Protection
+  objective: Sensitive data is sent only in the message body or header fields, not in the URL or query
+    string.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Inventory of endpoints accepting sensitive parameters, with location noted
+  - Request capture showing the sensitive value travelling in the body
+  - Check of access log retention and whether URLs are written to logs and analytics
+  guidance: URLs land in access logs, browser history, referrer headers and proxies. Moving a token from
+    query to header is usually a small change with a large reduction in exposure.
+  maps_to:
+  - A.8.12
+  - A.5.14
+- id: ASVS-14.3.2
+  title: Anti-caching headers on sensitive responses
+  ref: v5.0.0-14.3.2 (Client-side Data Protection)
+  theme: V14 Data Protection
+  objective: 'Sensitive responses carry sufficient anti-caching headers, such as Cache-Control: no-store,
+    so they are not cached by browsers or intermediaries.'
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Response header capture for an authenticated page containing sensitive data
+  - Rule or middleware reference that applies the headers
+  - Note on any CDN or reverse proxy cache configuration for authenticated routes
+  guidance: Shared-terminal environments make this a privacy issue, not only a security one. Verify on
+    API responses too, not just HTML.
+  maps_to:
+  - A.8.12
+  - A.5.33
+- id: ASVS-15.1.2
+  title: Dependency inventory maintained
+  ref: v5.0.0-15.1.2 (Secure Coding and Architecture Documentation)
+  theme: V15 Secure Coding and Architecture
+  objective: An inventory or software bill of materials of third-party libraries is maintained, and components
+    come from predefined, trusted and continually maintained repositories.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Generated SBOM or dependency lock file for each production application
+  - Record of the package registry or mirror in use and how packages are sourced
+  - Process note on how the inventory is regenerated and reviewed
+  guidance: The lock file is the inventory. Generate the SBOM in the pipeline so it cannot drift from
+    what is deployed.
+  maps_to:
+  - A.8.8
+  - A.8.25
+- id: ASVS-15.3.3
+  title: Mass assignment prevented
+  ref: v5.0.0-15.3.3 (Defensive Coding)
+  theme: V15 Secure Coding and Architecture
+  objective: Each controller or action accepts only an explicit allowlist of fields, so a client cannot
+    set fields the action did not intend to accept.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Allowlist of accepted fields per write endpoint
+  - Test evidence an unexpected field in the request body is ignored or rejected
+  - Code reference showing the binding or serialisation allowlist
+  guidance: Adding an extra field to a JSON body is a one-line attack; the classic result is setting a
+    role or an owner field directly. Allowlist on write, always.
+  maps_to:
+  - A.8.28
+  - A.8.26
+- id: ASVS-15.3.5
+  title: Strict type comparison
+  ref: v5.0.0-15.3.5 (Defensive Coding)
+  theme: V15 Secure Coding and Architecture
+  objective: Variables are explicitly typed and compared with strict equality, avoiding type juggling
+    and type confusion from assumptions about variable type.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Code convention or lint rule enforcing strict comparison
+  - Search result for loose comparison operators in security-relevant code, with each reviewed
+  - Test evidence a value of the wrong type is rejected rather than coerced
+  guidance: Loose comparison turns '0' into a valid match for an empty token in some languages. Enable
+    the lint rule rather than relying on review.
+  maps_to:
+  - A.8.28
+- id: ASVS-16.2.2
+  title: Log timestamps synchronised and normalised
+  ref: v5.0.0-16.2.2 (General Logging)
+  theme: V16 Security Logging and Error Handling
+  objective: Time sources for all logging components are synchronised and timestamps use UTC or carry
+    an explicit offset, so entries can be ordered across systems.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Time synchronisation configuration for application hosts and log pipeline
+  - Log sample showing the timestamp format and timezone
+  - Note on how any component with a local timezone is normalised
+  guidance: Mixed timezones turn an incident timeline into guesswork, and daylight-saving transitions
+    create an hour of ambiguity. Normalise to UTC at ingestion.
+  maps_to:
+  - A.8.17
+  - A.8.15
+- id: ASVS-16.3.1
+  title: Authentication events logged
+  ref: v5.0.0-16.3.1 (Security Events)
+  theme: V16 Security Logging and Error Handling
+  objective: All authentication operations are logged, including successful and failed attempts, with
+    metadata such as the factor type used.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Log sample covering successful login, failed login and MFA step for the same account
+  - Logging configuration reference for the authentication component
+  - Note on retention and who can read authentication logs
+  guidance: Failed-login volume is the earliest usable signal of an attack. Log the source address and
+    account, but never the credential.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ASVS-16.4.3
+  title: Logs transmitted to a separate system
+  ref: v5.0.0-16.4.3 (Log Protection)
+  theme: V16 Security Logging and Error Handling
+  objective: Logs are transmitted securely to a logically separate system for analysis, alerting and escalation,
+    so they survive compromise of the application.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Log shipping configuration showing destination and transport protection
+  - Evidence the destination is a separate account, host or service with independent access control
+  - Retention setting at the destination
+  guidance: Logs stored only where the attacker lands are of no use during an incident. Confirm the destination
+    is reachable with different credentials than the application's.
+  maps_to:
+  - A.8.15
+  - A.8.16
+- id: ASVS-16.5.1
+  title: Generic error messages to consumers
+  ref: v5.0.0-16.5.1 (Error Handling)
+  theme: V16 Security Logging and Error Handling
+  objective: An unexpected or security-sensitive error returns a generic message to the consumer without
+    exposing stack traces, queries, keys or tokens.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Response capture for a deliberately triggered server error
+  - Error handling configuration for each component in the request path
+  - Note on where detailed errors are recorded internally instead
+  guidance: Detailed errors belong in the log, not the response. Test with malformed input and with an
+    induced backend failure.
+  maps_to:
+  - A.8.28
+- id: ASVS-17.1.1
+  title: TURN server restricts relay destinations
+  ref: v5.0.0-17.1.1 (TURN Server)
+  theme: V17 WebRTC
+  objective: The TURN service permits relaying only to addresses that are not reserved for special purposes,
+    covering both IPv4 and IPv6.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - TURN server configuration showing the permitted address ranges
+  - Test evidence a relay request to a loopback or internal address is refused
+  - Note on whether the TURN server is reachable from the internet
+  guidance: An unrestricted TURN server is a proxy into your own network. This control also limits its
+    use as free bandwidth for third parties.
+  maps_to:
+  - A.8.20
+  - A.8.22
+- id: ASVS-17.3.1
+  title: Signalling rate limited against floods
+  ref: v5.0.0-17.3.1 (Signaling)
+  theme: V17 WebRTC
+  objective: The signalling server continues to process legitimate incoming messages during a flood attack,
+    using rate limiting at the signalling layer.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Signalling configuration showing the rate limits applied
+  - Load or flood test result with the legitimate-message success rate recorded
+  - Note on any upstream protection and how it distinguishes signalling traffic
+  guidance: Only relevant where the application terminates WebRTC itself. If a managed service handles
+    signalling, evidence becomes the provider's configuration and SLA.
+  maps_to:
+  - A.8.20
+catalogue_type: curated
+category: software
+region: global
+jurisdiction: OWASP Foundation

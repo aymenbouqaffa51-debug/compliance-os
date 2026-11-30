@@ -19,7 +19,6 @@ proposal six months from now.
 
 import os
 import re
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -107,13 +106,29 @@ def _iter_files():
             yield os.path.join(dirpath, fn)
 
 
+# Paths where quoting a competitor's activities is research, not a product claim.
+# Deliberately narrow: only third-party benchmark material. Anything that ships to
+# a customer, or describes what KratoSsec does, is still scanned in full.
+RESEARCH_ONLY_DIRS = (
+    os.path.join("docs", "research") + os.sep,
+)
+
+
+def _is_research_file(path: str) -> bool:
+    rel = os.path.relpath(path, ROOT)
+    return any(rel.startswith(d) for d in RESEARCH_ONLY_DIRS)
+
+
 def _allowed(line: str) -> bool:
-    return any(marker in line for marker in ALLOW_CONTEXT)
+    folded = line.casefold()
+    return any(marker.casefold() in folded for marker in ALLOW_CONTEXT)
 
 
 def scan():
     violations = []
     for path in _iter_files():
+        if _is_research_file(path):
+            continue
         try:
             text = open(path, encoding="utf-8", errors="ignore").read()
         except Exception:
@@ -146,7 +161,6 @@ def test_no_forbidden_vocabulary():
         )
         msg.append("See docs/MOROCCO-RULES.md.")
         raise AssertionError("\n".join(msg))
-    return True
 
 
 def test_lint_detects_a_seeded_violation():
@@ -154,14 +168,14 @@ def test_lint_detects_a_seeded_violation():
     bad = "Nous realisons un pentest complet et un penetration test de vos systemes."
     hits = [p for p in FORBIDDEN if re.search(p, bad, re.IGNORECASE)]
     assert hits, "the lint failed to flag a clearly forbidden sentence"
-    return True
 
 
 def test_allowed_context_is_not_flagged():
-    """A disclaimer line must not trip the lint."""
+    """A disclaimer or legal reference must not trip the lint, regardless of case."""
     ok = "This is not an audit and not a pentest, per law 05-20 art. 49."
+    capitalised = "Law 05-20 art. 49 restricts unqualified regulated activity."
     assert _allowed(ok), "a legitimate disclaimer line was not recognised as allowed"
-    return True
+    assert _allowed(capitalised), "capitalised legal-reference context must be recognised"
 
 
 if __name__ == "__main__":

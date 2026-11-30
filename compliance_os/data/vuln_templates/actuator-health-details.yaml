@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: actuator-health-details
+info:
+  name: Spring Boot Actuator health details exposed
+  severity: info
+  category: panel
+  description: Actuator health details are public. The component list discloses which backing services
+    exist and their reachability, which is useful reconnaissance.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /actuator/health
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"components"'
+  - kind: body_contains
+    value: '"status":"UP"'
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Set management.endpoint.health.show-details=never for unauthenticated callers.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

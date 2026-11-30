@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: prometheus-metrics-exposed
+info:
+  name: Prometheus metrics endpoint exposed
+  severity: low
+  category: panel
+  description: A Prometheus exposition endpoint is public. Metric labels frequently carry hostnames,
+    internal service names, request paths and tenant identifiers.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /metrics
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '# HELP'
+  - kind: body_contains
+    value: '# TYPE'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Restrict /metrics to the monitoring network, and review label cardinality for personal
+  or internal identifiers.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

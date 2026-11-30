@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: http-trace-method-advertised
+info:
+  name: TRACE method advertised
+  severity: low
+  category: configuration
+  description: The Allow header advertises TRACE. TRACE echoes the request back, which can be used
+    for cross-site tracing and to confirm header handling.
+  tags:
+  - methods
+  - http
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: allow
+    value: TRACE
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Disable TRACE (TraceEnable off on Apache, allow-methods without TRACE elsewhere).
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

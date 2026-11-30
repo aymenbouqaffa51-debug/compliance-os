@@ -1,0 +1,19 @@
+id: oman-pdpl-2022
+name: Oman Personal Data Protection Law (Royal Decree 6/2022)
+version: '2022'
+locale: en
+authority: Sultanate of Oman - Ministry of Transport, Communications and Information Technology
+source_url: https://www.mtcit.govom/
+description: Omani personal data protection law setting consent, notice, security and transfer duties
+  for controllers and processors. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: mena
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Sultanate of Oman - Ministry of Transport, Communications and Information Technology

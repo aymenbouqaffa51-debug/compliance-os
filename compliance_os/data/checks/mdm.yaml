@@ -1,0 +1,459 @@
+# Endpoint (MDM) checks
+#
+# Disk encryption is the endpoint control auditors ask for by name. It answers: if a
+# laptop is stolen, is the data readable? Without encryption the answer is yes, and no
+# amount of policy documentation changes that. The rest of this file is the CIS endpoint
+# baseline around it: screen lock, patch currency, EDR health, firewall, removable media,
+# local admin and platform gatekeepers.
+#
+# HONEST COVERAGE NOTE
+# --------------------
+# The adapter supports Jamf, Kandji and Intune, but they do not expose the same fields.
+# Jamf's device-list endpoint omits compliance state entirely (it needs one call per
+# device), so on a Jamf tenant most of these facts are UNKNOWN rather than PASS.
+#
+# Every extended check reads a `*_pct` fact that the collector computes ONLY over the
+# devices that actually reported the underlying field, and returns None when no device
+# reported it. That is deliberate: a Windows-only fleet must not report 0% FileVault
+# coverage and must not report 100% either -- it has no opinion, and the honest output is
+# UNKNOWN. A visible UNKNOWN is worth more than an invented PASS, because a client will
+# repeat a green row to their own auditor.
+
+source: mdm
+collector: collect_mdm
+checks:
+- id: MDM-01
+  title: All managed devices are encrypted
+  field: devices.encrypted_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.7.4
+  - A.8.1
+  - CC6.7
+  maps_to:
+  - MA05-20-03
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An unencrypted laptop is a data breach waiting for a lost bag. Under Loi 09-08 the controller
+    must ensure appropriate security of personal data; full-disk encryption on portable devices is the
+    baseline measure a Moroccan regulator would expect to see evidenced, not merely promised in a policy.
+
+    '
+  remediation: 'Enforce FileVault (macOS) or BitLocker (Windows) through an MDM compliance policy with
+    automated enforcement, and escrow recovery keys. Track devices out of compliance to a deadline rather
+    than allowing a permanent exception list.
+
+    '
+- id: MDM-02
+  title: Device inventory is read
+  field: devices.total
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  cadence_days: 30
+  rationale: 'Zero devices almost always means the API token lacks device-read scope or the base URL is
+    wrong. Reported so the failure is visible rather than reading as "no unmanaged devices".
+
+    '
+  remediation: 'Confirm MDM_BASE_URL points at your tenant, verify the API token has device read permission,
+    and re-run the collector.
+
+    '
+- id: MDM-03
+  title: FileVault is enabled on all managed macOS devices
+  field: devices.filevault_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.7.4
+  - A.8.1
+  maps_to:
+  - MA05-20-03
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Reported separately from the combined encryption figure because the two platforms have different
+    failure modes and different remediation paths. A fleet that is 100% BitLocker and 0% FileVault averages
+    to a comfortable-looking number and hides a fully unencrypted device population.
+
+    '
+  remediation: 'Push a FileVault configuration profile with "Force enable in next login" and immediate
+    escrow of the personal recovery key to the MDM.
+
+    '
+- id: MDM-04
+  title: BitLocker is enabled on all managed Windows devices
+  field: devices.bitlocker_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.7.4
+  - A.8.1
+  maps_to:
+  - MA05-20-03
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'BitLocker silently stays suspended after a firmware update or a TPM change, so a device
+    that passed last quarter can be unencrypted now. Measuring it continuously is the only way to catch
+    that, since nothing in the UI announces it.
+
+    '
+  remediation: 'Enforce BitLocker via Intune disk-encryption policy with silent enablement, escrow the
+    recovery key to Entra ID, and alert on devices whose protection status drops.
+
+    '
+- id: MDM-05
+  title: Disk-encryption recovery keys are escrowed
+  field: devices.encryption_key_escrowed_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.13
+  - A.7.4
+  - A.5.29
+  maps_to:
+  - MA05-20-08
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An encrypted device whose recovery key was never escrowed is a permanent data-loss event
+    waiting for a logic-board failure. It also breaks the recovery half of the continuity plan, because
+    the data exists and cannot be opened.
+
+    '
+  remediation: 'Configure key escrow (FileVault PRK to MDM, BitLocker to Entra ID) and verify a sample
+    recovery actually works, rather than assuming escrow implies recoverable.
+
+    '
+- id: MDM-06
+  title: Screen lock engages after at most 5 minutes idle
+  field: devices.screen_lock_5min_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.7.4
+  - A.8.1
+  - A.5.17
+  maps_to:
+  - MA05-20-03
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Disk encryption protects a powered-off device. An unlocked, unattended laptop hands the
+    session to whoever walks past, with every application already authenticated. The idle timeout is the
+    control that closes that window.
+
+    '
+  remediation: 'Set a maximum inactivity interval of 5 minutes (300 seconds) with password required immediately
+    on wake, enforced by MDM rather than left to user preference.
+
+    '
+- id: MDM-07
+  title: Operating system security patches are applied within 30 days
+  field: devices.os_patched_30d_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.8
+  - A.8.19
+  - A.8.9
+  maps_to:
+  - CC7.1
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Patch currency is the endpoint control that most directly answers "could this laptop be
+    compromised by a known exploit". Thirty days is the CIS windows; anything older is a known vulnerability
+    left running deliberately.
+
+    '
+  remediation: 'Enforce OS update deferral of no more than 30 days in MDM, with a shorter deadline for
+    critical patches, and report devices past the window to their owner weekly.
+
+    '
+- id: MDM-08
+  title: An EDR or antivirus agent is installed on every device
+  field: devices.edr_installed_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.7
+  - A.8.16
+  - A.8.1
+  maps_to:
+  - CC7.1
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - pci-dss-4.0
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An endpoint without an agent is outside the detection estate: whatever happens on it produces
+    no telemetry and no alert. That gap is invisible in the EDR console, because the console only knows
+    about devices that report.
+
+    '
+  remediation: 'Deploy the agent through MDM as a required app with a compliance rule, and treat a device
+    without it as non-compliant rather than merely unmanaged.
+
+    '
+- id: MDM-09
+  title: The EDR agent is active and reporting within 24 hours
+  field: devices.edr_reporting_24h_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.16
+  - A.8.7
+  - A.8.15
+  maps_to:
+  - CC7.2
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Installed is not running. Agents get disabled by users, broken by OS upgrades, and starved
+    of licence seats; a check-in age over 24 hours means the detection coverage for that device is theoretical.
+
+    '
+  remediation: 'Alert on agents that have not checked in for 24 hours, auto-remediate through MDM where
+    the vendor supports it, and investigate repeat offenders as a possible tampering signal.
+
+    '
+- id: MDM-10
+  title: The host firewall is enabled on every device
+  field: devices.firewall_enabled_pct
+  operator: gte
+  value: 100
+  severity: medium
+  controls:
+  - A.8.20
+  - A.8.22
+  - A.8.1
+  maps_to:
+  - CC6.6
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A host firewall is what stops a laptop on an untrusted network from accepting inbound connections,
+    and it is the control that keeps a compromised device from being reached laterally by another compromised
+    device on the same café Wi-Fi.
+
+    '
+  remediation: 'Enable the platform firewall (macOS Application Firewall, Windows Defender Firewall for
+    all profiles) via MDM and lock the setting so a user cannot disable it.
+
+    '
+- id: MDM-11
+  title: Removable USB storage is restricted
+  field: devices.usb_restricted_pct
+  operator: gte
+  value: 100
+  severity: medium
+  controls:
+  - A.7.10
+  - A.8.12
+  - A.7.4
+  maps_to:
+  - MA05-20-03
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Removable media is both an exfiltration path and a malware delivery path that bypasses network
+    controls entirely. For a controller holding personal data it is also the least traceable way data
+    leaves the estate.
+
+    '
+  remediation: 'Block mass-storage devices by default and allow an exception list for approved, encrypted
+    drives. On Windows, use Device Installation Restrictions; on macOS, restrict removable media via a
+    PPPC profile.
+
+    '
+- id: MDM-12
+  title: Standard users do not hold local administrator rights
+  field: devices.standard_user_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.8.2
+  - A.5.15
+  - A.8.18
+  maps_to:
+  - CC6.3
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'Local admin lets a user disable the EDR agent, bypass the firewall, install unvetted software
+    and read other local accounts'' data. Most endpoint controls in this file can be undone locally by
+    a user who is an administrator on their own machine.
+
+    '
+  remediation: 'Remove users from the local Administrators group and provide a just-in-time elevation
+    tool (or a separate named admin account) for the occasional legitimate install, with the elevation
+    events logged.
+
+    '
+- id: MDM-13
+  title: Gatekeeper is enabled on managed macOS devices
+  field: devices.gatekeeper_enabled_pct
+  operator: gte
+  value: 100
+  severity: medium
+  controls:
+  - A.8.19
+  - A.8.7
+  - A.8.28
+  maps_to:
+  - CC7.1
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Gatekeeper enforces code signing and notarisation for macOS applications, which is the control
+    that stops a user from running an unsigned binary delivered by email. It is one setting away from
+    off and nothing else in the stack notices.
+
+    '
+  remediation: 'Set Gatekeeper to "App Store and identified developers" (or App Store only for locked-down
+    roles) via MDM and prevent the user from overriding it.
+
+    '
+- id: MDM-14
+  title: SmartScreen is enabled on managed Windows devices
+  field: devices.smartscreen_enabled_pct
+  operator: gte
+  value: 100
+  severity: medium
+  controls:
+  - A.8.19
+  - A.8.7
+  maps_to:
+  - CC7.1
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'SmartScreen is the Windows analogue: reputation checks on downloaded executables and on
+    the URLs a user is about to visit. Disabling it is a common "fix" for a blocked download, which quietly
+    removes a control.
+
+    '
+  remediation: 'Enable "Check apps and files" and "Warn" or "Block" for SmartScreen in the Defender policy,
+    and prevent users from turning it off.
+
+    '
+- id: MDM-15
+  title: The device compliance rate is visible
+  field: devices.compliant_pct
+  operator: gte
+  value: 100
+  severity: medium
+  controls:
+  - A.5.36
+  - A.8.1
+  - A.8.8
+  maps_to:
+  - CC7.1
+  - MA05-20-06
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The individual checks above are the substance; this is the roll-up an auditor reads first.
+    Where the provider reports a compliance state, its own verdict is a useful cross-check against the
+    per-field results, because a provider compliance policy can be stricter than any single setting.
+
+    '
+  remediation: 'Fix the specific failing settings reported by the per-field checks, then confirm the provider''s
+    own compliance state converges rather than chasing the roll-up directly.
+
+    '
+- id: MDM-16
+  title: The set of reported endpoint fields is recorded
+  field: devices.reported_fields
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA05-20-03
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  cadence_days: 30
+  rationale: 'A list of which compliance fields this tenant''s MDM actually returns. It exists so that
+    a row of UNKNOWN results is traceable to a provider limitation rather than looking like a collector
+    bug, and so the coverage story is auditable.
+
+    '
+  remediation: 'If the list is short, the provider''s device payload does not carry those fields; consider
+    a richer API scope or a separate compliance-reporting integration rather than assuming the settings
+    are unset.
+
+    '

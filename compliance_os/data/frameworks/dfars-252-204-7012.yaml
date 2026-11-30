@@ -1,0 +1,19 @@
+id: dfars-252-204-7012
+name: DFARS 252.204-7012 - Safeguarding Covered Defense Information
+version: '2024'
+locale: en
+authority: U.S. Department of Defense
+source_url: https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting
+description: Defense acquisition clause requiring NIST SP 800-171 implementation, cyber incident reporting
+  and media preservation for covered defense information. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: government
+region: us
+catalogue_type: reference
+sector: defense
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: U.S. Department of Defense

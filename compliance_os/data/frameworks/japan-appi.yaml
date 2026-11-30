@@ -1,0 +1,161 @@
+id: japan-appi
+name: Japan Act on the Protection of Personal Information (APPI) - article-level selection
+version: '2022'
+locale: en
+authority: Personal Information Protection Commission - Japan
+source_url: https://www.ppc.go.jp/en/legal/
+description: Article-level selection from Japan's Act on the Protection of Personal Information as amended
+  in 2020 and fully in force since 2022, covering specification of purpose, notice, security, outsourcing,
+  third-party provision and cross-border transfer.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: APPI-Art15
+  title: Specification and restriction of the purpose of use
+  ref: Art. 15
+  theme: Purpose of use
+  objective: The purpose of use is specified and notified or published, and personal information is not
+    used beyond that purpose without the individual's consent.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Specified purpose of use per handling activity
+  - Evidence the purpose was notified or published
+  - Record of a consent obtained for use beyond the specified purpose
+  maps_to:
+  - A.5.34
+- id: APPI-Art17
+  title: Appropriate acquisition
+  ref: Art. 17
+  theme: Acquisition
+  objective: Personal information is not acquired by deception or other wrongful means, and the individual
+    is told the purpose promptly after acquisition where it was not acquired directly.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Acquisition channel description per data set
+  - Evidence the purpose is told promptly after indirect acquisition
+  - Complaint record relating to acquisition practice
+  maps_to:
+  - A.5.34
+  - A.5.5
+- id: APPI-Art19
+  title: Accuracy and currency
+  ref: Art. 19
+  theme: Data quality
+  objective: Personal data is kept accurate and current to the extent necessary for the purpose of use,
+    and is erased when it is no longer needed.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Data quality procedure tied to the purpose of use
+  - Evidence a correction propagated to downstream systems
+  - Deletion record for data past its retention period
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: APPI-Art20
+  title: Security control measures
+  ref: Art. 20
+  theme: Security
+  objective: Organisational, personnel, physical and technical measures protect personal data, and their
+    operation is checked rather than assumed.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Measure inventory across the four categories
+  - Evidence each category actually operates
+  - Record of the last check of the measures
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.7.1
+  - MA09-08-06
+- id: APPI-Art22
+  title: Supervision of employees
+  ref: Art. 22
+  theme: Personnel
+  objective: Employees who handle personal data are supervised so that the security measures are followed,
+    and their duties are defined in writing.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Handling rules distributed to employees who touch personal data
+  - Training or briefing record for those employees
+  - Evidence of supervision, such as a review or audit sample
+  maps_to:
+  - A.6.3
+  - A.5.36
+- id: APPI-Art23
+  title: Supervision of entrusted parties
+  ref: Art. 23
+  theme: Processors
+  objective: Where handling is entrusted, the entrusted party is selected with care and supervised, and
+    the arrangement states the security requirements.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Entrustment agreement with the security requirements
+  - Selection record for a current entrusted party
+  - Supervision evidence for the current period
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA09-08-03
+- id: APPI-Art27
+  title: Provision to third parties
+  ref: Art. 27
+  theme: Third parties
+  objective: Personal data is not provided to a third party without consent, except on a documented statutory
+    basis, and the fact and content of the provision are recorded.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Register of third-party provisions with the basis for each
+  - Consent record supporting a current provision
+  - Evidence the individual can learn the recipient and the data provided
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: APPI-Art28
+  title: Cross-border transfer
+  ref: Art. 28
+  theme: Transfers
+  objective: Before personal data is transferred abroad, the individual is told the destination and the
+    recipient's arrangements, and consent is obtained or an approved basis applies.
+  applicability: conditional
+  condition: client.transfers_abroad
+  weight: 3.5
+  evidence:
+  - Transfer register naming destination and basis
+  - Information given to the individual about the destination
+  - Evidence of the recipient's arrangements, or the basis relied on
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+- id: APPI-Art32
+  title: Requests for disclosure, correction and suspension
+  ref: Art. 32
+  theme: Data subject rights
+  objective: Requests for disclosure, correction, addition, deletion or suspension of use are handled
+    within the statutory period and the outcome is explained.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Rights procedure with the deadline stated
+  - Request log showing receipt and response dates
+  - Explanation template used when a request is refused
+  maps_to:
+  - A.5.34
+  - A.5.33
+category: privacy
+region: apac
+catalogue_type: curated
+sector: privacy
+granularity: article (9 articles of the APPI)
+coverage_note: The APPI is read with the Commission's guidelines, which carry practical detail not reproduced
+  here. This selection keeps nine articles that create an operational duty; it is not the Act's text and
+  the Japanese text prevails.
+jurisdiction: Japan (Act on Protection of Personal Information)

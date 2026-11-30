@@ -1,0 +1,176 @@
+id: south-africa-popia
+name: South Africa Protection of Personal Information Act (POPIA) - condition-level selection
+version: '2013'
+locale: en
+authority: Republic of South Africa - Information Regulator
+source_url: https://www.justice.gov.za/inforeg/reg/
+description: Condition-level selection from the Protection of Personal Information Act, organised around
+  the eight conditions for lawful processing and the additional duties on operators, security compromise
+  and cross-border transfer.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: POPIA-ACCOUNT
+  title: Accountability
+  ref: Section 8
+  theme: Condition 1 - Accountability
+  objective: A responsible party ensures that the conditions for lawful processing are complied with,
+    and can show who is accountable for that compliance.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Named information officer registered with the Regulator
+  - Accountability statement covering the conditions
+  - Evidence the officer performs the role, such as a report
+  maps_to:
+  - A.5.1
+  - A.5.2
+  - MA09-08-11
+- id: POPIA-PROC
+  title: Processing limitation
+  ref: Sections 9-12
+  theme: Condition 2 - Processing Limitation
+  objective: Personal information is collected lawfully and minimally, with consent or another justified
+    basis, and is not processed beyond what the purpose requires.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Lawful basis recorded per processing activity
+  - Statement of the minimum information collected per purpose
+  - Consent record where consent is the basis
+  maps_to:
+  - A.5.34
+  - A.5.9
+- id: POPIA-PURPOSE
+  title: Purpose specification
+  ref: Sections 13-14
+  theme: Condition 3 - Purpose Specification
+  objective: The purpose is specific and explicitly defined, information is not retained longer than needed,
+    and the retention period is documented.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Purpose statement per processing activity
+  - Retention schedule with the period per category
+  - Deletion evidence for data past the schedule
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - MA09-08-07
+- id: POPIA-FURTHER
+  title: Further processing limitation
+  ref: Section 15
+  theme: Condition 4 - Further Processing Limitation
+  objective: Further processing is compatible with the original purpose, and compatibility is assessed
+    rather than assumed when a new use is proposed.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Compatibility assessment for a new use of existing data
+  - Record of the decision and who took it
+  - Note on any fresh consent obtained
+  maps_to:
+  - A.5.34
+- id: POPIA-INFO
+  title: Information quality
+  ref: Section 16
+  theme: Condition 5 - Information Quality
+  objective: Personal information is complete, accurate, not misleading and updated where necessary, with
+    a mechanism for the data subject to correct it.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Data quality procedure tied to the purpose
+  - Correction request route and a logged example
+  - Evidence a correction propagated downstream
+  maps_to:
+  - A.5.34
+- id: POPIA-OPEN
+  title: Openness
+  ref: Sections 17-18
+  theme: Condition 6 - Openness
+  objective: The data subject is told what is collected and why at the time of collection, and the notification
+    covers what the Act lists.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notification as given at collection
+  - Map of collection points to the notification used
+  - Copy of the full notification including the Act's required items
+  maps_to:
+  - A.5.34
+- id: POPIA-SEC
+  title: Security safeguards
+  ref: Sections 19-22
+  theme: Condition 7 - Security Safeguards
+  objective: Appropriate measures protect personal information, the measures are verified, and a compromise
+    is notified to the Regulator and to affected data subjects.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Security measure inventory with the risk rationale
+  - Evidence the measures were verified in the current period
+  - Compromise notification record or the template prepared for one
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.5.26
+  - MA09-08-06
+- id: POPIA-PARTICIPATION
+  title: Data subject participation
+  ref: Sections 23-25
+  theme: Condition 8 - Data Subject Participation
+  objective: A data subject can request confirmation of their information and its correction or deletion,
+    and the request is answered with proof of identity required.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Request procedure stating the identity evidence required
+  - Request log with receipt and response dates
+  - Evidence a correction or deletion was carried out
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: POPIA-OPERATOR
+  title: Operator obligations
+  ref: Section 21
+  theme: Operators
+  objective: An operator processes only with the responsible party's knowledge and authority, treats the
+    information as confidential, and has a written contract.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Operator contract with the confidentiality and authority terms
+  - Operator register with the scope of processing for each
+  - Evidence an operator processed within the authorised scope
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - MA09-08-03
+- id: POPIA-TRANSFER
+  title: Transfers outside the Republic
+  ref: Section 72
+  theme: Transfers
+  objective: Personal information crosses the border only where a listed ground applies, and the ground
+    is documented before the transfer happens.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer register naming destination and ground per flow
+  - Copy of the instrument supporting the ground, such as a contract
+  - Record of the last review of the transfer position
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+category: privacy
+region: africa
+catalogue_type: curated
+sector: privacy
+granularity: condition (8 processing conditions plus the operator and compromise provisions)
+coverage_note: POPIA is enforced by the Information Regulator, with all substantive provisions in force
+  since July 2021. This selection keeps one control per processing condition plus two further provisions;
+  it is not the Act's text.
+jurisdiction: South Africa (POPIA)

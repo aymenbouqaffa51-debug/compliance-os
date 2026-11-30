@@ -1,0 +1,19 @@
+id: nist-800-82
+name: NIST SP 800-82 Rev. 3 - Guide to Operational Technology (OT) Security
+version: '3'
+locale: en
+authority: NIST - National Institute of Standards and Technology
+source_url: https://csrc.nist.gov/pubs/sp/800/82/r3/final
+description: Guide to securing operational technology, describing OT architecture, typical threats and
+  countermeasures for industrial control environments. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: industrial
+region: us
+catalogue_type: reference
+sector: industrial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: NIST - National Institute of Standards and Technology

@@ -1,0 +1,213 @@
+id: csa-ccm-4
+name: Cloud Controls Matrix (CCM) v4 - domain-level selection
+version: '4.0'
+locale: en
+authority: Cloud Security Alliance
+source_url: https://cloudsecurityalliance.org/research/cloud-controls-matrix
+description: Domain-level selection from the CSA Cloud Controls Matrix v4, covering governance, identity,
+  data security, cryptography, logging, threat and vulnerability management, supply chain, resilience,
+  infrastructure and endpoint management for cloud services.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: CCM-GRC
+  title: Governance, risk and compliance for cloud services
+  ref: GRC
+  theme: GRC - Governance, Risk and Compliance
+  objective: Cloud service risk decisions are approved by accountable management, recorded against a documented
+    risk appetite, and reviewed on a stated cycle with evidence of the review.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Approved cloud risk register with owners and scoring method
+  - Minutes or records showing management review of the cloud risk position
+  - Statement of the risk appetite applied to cloud outsourcing
+  maps_to:
+  - A.5.1
+  - A.5.29
+  - MA05-20-02
+- id: CCM-IAM
+  title: Identity and access management in the cloud tenancy
+  ref: IAM
+  theme: IAM - Identity and Access Management
+  objective: Cloud identities are unique to a person or workload, granted least privilege, and reviewed
+    periodically, with privileged access to the cloud control plane separately controlled.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.5
+  evidence:
+  - Tenant role assignment export with last-review date per account
+  - Record of privileged or break-glass accounts and their usage
+  - Evidence of a completed periodic access review
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  - MA05-20-11
+- id: CCM-DSP
+  title: Data security and privacy lifecycle
+  ref: DSP
+  theme: DSP - Data Security and Privacy Lifecycle Management
+  objective: Data held in the cloud service is classified, located, minimised and deleted on a documented
+    schedule, with the provider and customer duties for each data set written down.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Data inventory showing classification and storage location per data set
+  - Retention and deletion schedule with evidence of a completed deletion run
+  - Responsibility matrix stating who secures which data set
+  maps_to:
+  - A.5.9
+  - A.5.12
+  - A.8.10
+  - MA09-08-07
+- id: CCM-CEK
+  title: Cryptography, encryption and key management
+  ref: CEK
+  theme: CEK - Cryptography, Encryption and Key Management
+  objective: Data at rest and in transit is encrypted with algorithms approved by policy, and keys are
+    generated, stored, rotated and destroyed under a documented key management process.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Cryptographic inventory naming algorithm, key length and data covered
+  - Key rotation record for the current period
+  - Description of key custody and separation between data and key access
+  maps_to:
+  - A.8.24
+  - A.8.5
+  - MA05-20-12
+- id: CCM-LOG
+  title: Logging and monitoring of cloud activity
+  ref: LOG
+  theme: LOG - Logging and Monitoring
+  objective: Control-plane and data-plane activity is logged to a store the workload cannot silently rewrite,
+    retained for a stated period, and reviewed with alerts on defined conditions.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Log configuration showing destinations, retention and protection
+  - Sample alert rule set with the condition and the owner of each
+  - Review evidence such as a ticket or report referencing the log period
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: CCM-TVM
+  title: Threat and vulnerability management
+  ref: TVM
+  theme: TVM - Threat and Vulnerability Management
+  objective: The cloud estate is scanned on a defined cadence, findings are prioritised by exploitability
+    rather than raw severity alone, and remediation is tracked to closure with dates.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.5
+  evidence:
+  - Scan configuration and the cadence it runs at
+  - Prioritised findings list showing the decision rule applied
+  - Closed remediation record with the date the fix was confirmed
+  maps_to:
+  - A.8.8
+  - A.8.9
+  - MA05-20-05
+- id: CCM-STA
+  title: Supply chain, transparency and accountability
+  ref: STA
+  theme: STA - Supply Chain Management, Transparency and Accountability
+  objective: Cloud dependencies are inventoried, each provider's security commitments are recorded, and
+    changes in provider terms or sub-processors are reviewed before they take effect.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.5
+  evidence:
+  - Dependency inventory naming each service and its provider
+  - Current provider security terms and the review date
+  - Sub-processor change notification with the review decision
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - MA05-20-09
+- id: CCM-BCR
+  title: Business continuity and operational resilience
+  ref: BCR
+  theme: BCR - Business Continuity Management and Operational Resilience
+  objective: Recovery objectives for cloud-hosted services are documented, the provider's own commitments
+    support them, and restoration has been proven by an exercised test.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Documented recovery time and recovery point objectives per service
+  - Provider continuity commitment mapped to each objective
+  - Most recent restoration test report with the measured result
+  maps_to:
+  - A.5.30
+  - A.8.13
+  - A.8.14
+  - MA05-20-08
+- id: CCM-IVS
+  title: Infrastructure and virtualisation security
+  ref: IVS
+  theme: IVS - Infrastructure and Virtualization Security
+  objective: Cloud infrastructure is hardened against an agreed baseline, network boundaries are enforced
+    between workloads, and any drift from the baseline is detected rather than assumed absent.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Hardening baseline with the benchmark and version it follows
+  - Network policy export showing the segmentation between environments
+  - Drift detection result covering the current period
+  maps_to:
+  - A.8.9
+  - A.8.20
+  - A.8.22
+- id: CCM-UEM
+  title: Universal endpoint management
+  ref: UEM
+  theme: UEM - Universal Endpoint Management
+  objective: Endpoints that reach the cloud service are inventoried, their configuration is managed centrally,
+    and loss or compromise triggers a documented containment action.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 3.5
+  evidence:
+  - Endpoint inventory with the management agent version per device
+  - Policy showing the configuration enforcement and the exception path
+  - Record of a past endpoint loss and the containment performed
+  maps_to:
+  - A.8.1
+  - A.7.9
+  - A.5.11
+- id: CCM-SEF
+  title: Security incident management, e-discovery and cloud forensics
+  ref: SEF
+  theme: SEF - Security Incident Management, E-Discovery and Cloud Forensics
+  objective: Incidents affecting the cloud service follow one recorded process from detection to closure,
+    and any forensic collection respects the provider's evidence-preservation terms.
+  applicability: conditional
+  condition: client.has_cloud
+  weight: 4.0
+  evidence:
+  - Incident register for the period with severity and closure dates
+  - Process document naming responsibilities between customer and provider
+  - Evidence-preservation requirement agreed with the provider
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - A.5.28
+  - MA05-20-07
+category: cloud
+region: global
+catalogue_type: curated
+sector: cloud security
+granularity: domain (11 of the 17 CCM v4 domains)
+coverage_note: The CCM v4 publishes 197 control specifications across 17 domains. This selection addresses
+  one control per included domain, so it reports domain coverage and not the full 197-specification set.
+  The shared-responsibility split between provider and customer is recorded per control.
+jurisdiction: Cloud Security Alliance

@@ -1,0 +1,19 @@
+id: cisa-zerotrust-maturity
+name: CISA Zero Trust Maturity Model
+version: '2.0'
+locale: en
+authority: CISA
+source_url: https://www.cisa.gov/zero-trust-maturity-model
+description: Maturity model across identity, devices, networks, applications/workloads and data. Reference
+  entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: security
+region: us
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: CISA

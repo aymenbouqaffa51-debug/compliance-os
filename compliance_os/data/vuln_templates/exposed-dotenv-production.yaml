@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-dotenv-production
+info:
+  name: Exposed /.env.production environment file
+  severity: critical
+  category: exposure
+  description: The /.env.production (production) file is downloadable. Environment files routinely
+    carry database passwords, API keys and signing secrets, so this is treated as a credential disclosure
+    rather than a filesystem curiosity.
+  tags:
+  - exposure
+  - secrets
+  - dotenv
+  cvss: 9.1
+http:
+- method: GET
+  path: /.env.production
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^[A-Z][A-Z0-9_]{2,}=
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Block dotfiles at the web server (deny \.env or equivalent) and rotate every value the
+  file contained. Assume the file has been read.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: spring-whitelabel-error
+info:
+  name: Spring Boot error details exposed
+  severity: low
+  category: configuration
+  description: The Spring Boot Whitelabel error page is returned, which discloses the framework and
+    often an exception type. It confirms a default-configured Spring Boot application.
+  tags:
+  - debug
+  - spring
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: Whitelabel Error Page
+  - kind: body_contains
+    value: There was an unexpected error
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Configure server.error.include-message/stacktrace=never and serve a product error page.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

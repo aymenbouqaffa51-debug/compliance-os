@@ -1,0 +1,157 @@
+id: nist-800-171
+name: NIST SP 800-171 Rev 3 — informations contrôlées non classifiées
+version: Rev 3
+locale: en
+authority: NIST — National Institute of Standards and Technology
+source_url: https://csrc.nist.gov/pubs/sp/800/171/r3/final
+description: Exigences de protection des informations contrôlées non classifiées détenues ou traitées
+  par des contractants non fédéraux, en quatorze familles d'exigences. Assise technique de la certification
+  CMMC niveau 2.
+disclaimer: Ce fichier couvre les quatorze familles d'exigences, pas les 110 exigences individuelles.
+  Il ne reproduit pas le texte du NIST.
+controls:
+- id: N171-AC
+  title: Contrôle d'accès
+  ref: N171-AC
+  theme: 3.1 Access Control
+  objective: L'accès aux informations contrôlées est limité aux personnes autorisées selon le moindre
+    privilège, avec comptes nominatifs et révocation au départ.
+  weight: 4.5
+  evidence:
+  - Matrice des accès
+  - Preuve de revue
+  - Preuve de révocation au départ
+  maps_to:
+  - A.5.15
+  - A.8.2
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-AU
+  title: Audit et responsabilité
+  ref: N171-AU
+  theme: 3.3 Audit and Accountability
+  objective: Les événements sont journalisés, protégés et revus, avec une capacité de reconstituer les
+    accès aux informations contrôlées.
+  weight: 4.0
+  evidence:
+  - Politique de journalisation
+  - Preuve de revue
+  - Durée de conservation
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-CM
+  title: Gestion de la configuration
+  ref: N171-CM
+  theme: 3.4 Configuration Management
+  objective: Les configurations de référence sont établies et appliquées, avec un contrôle des changements
+    et un inventaire à jour.
+  weight: 4.0
+  evidence:
+  - Configurations de référence
+  - Procédure de changement
+  - Inventaire
+  maps_to:
+  - A.8.9
+  - A.8.32
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-IA
+  title: Identification et authentification
+  ref: N171-IA
+  theme: 3.5 Identification
+  objective: Les utilisateurs sont identifiés de manière unique et authentifiés, avec MFA pour les accès
+    privilégiés et distants.
+  weight: 4.5
+  evidence:
+  - Configuration MFA
+  - Preuve d'identifiants nominatifs
+  maps_to:
+  - A.8.5
+  - A.5.16
+  - MA05-20-11
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-IR
+  title: Réponse aux incidents
+  ref: N171-IR
+  theme: 3.6 Incident Response
+  objective: Les incidents sont détectés, traités et rapportés selon un plan exercé, avec une capacité
+    de reporting au client fédéral.
+  weight: 4.0
+  evidence:
+  - Plan de réponse aux incidents
+  - Preuve d'exercice
+  - Procédure de reporting
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-PS
+  title: Sécurité du personnel
+  ref: N171-PS
+  theme: 3.9 Personnel Security
+  objective: Les accès sont filtrés avant l'embauche et révoqués au départ, avec des obligations de confidentialité
+    formalisées.
+  weight: 3.0
+  evidence:
+  - Clause de confidentialité
+  - Checklist de sortie
+  maps_to:
+  - A.6.1
+  - A.6.2
+  - A.6.5
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-SC
+  title: Protection des communications
+  ref: N171-SC
+  theme: 3.13 Communications
+  objective: Les informations contrôlées sont chiffrées en transit et au repos, et les frontières réseau
+    sont protégées.
+  weight: 4.5
+  evidence:
+  - Preuve de chiffrement
+  - Schéma des frontières
+  maps_to:
+  - A.8.20
+  - A.8.24
+  - MA05-20-12
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+- id: N171-SI
+  title: Intégrité du système et de l'information
+  ref: N171-SI
+  theme: 3.14 Integrity
+  objective: Les vulnérabilités sont identifiées et corrigées, avec protection anti-malware et détection
+    des altérations.
+  weight: 4.5
+  evidence:
+  - Rapports de scan
+  - Délais de correction
+  - Configuration anti-malware
+  maps_to:
+  - A.8.8
+  - A.8.7
+  applicability: conditional
+  condition: is_public_entity or sector == "government"
+  guidance: Actif uniquement pour un contractant traitant des informations controlees.
+granularity: requirement-family
+category: government
+coverage_note: 14 familles sur 14. Les exigences individuelles restent référencées par leur identifiant
+  NIST dans un plan d'évaluation.
+catalogue_type: curated
+region: us
+jurisdiction: NIST (United States)

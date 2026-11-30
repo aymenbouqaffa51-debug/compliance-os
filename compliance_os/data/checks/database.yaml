@@ -1,0 +1,559 @@
+# Database, backup and resilience checks
+#
+# THE POINT OF THIS FILE
+# ----------------------
+# Most compliance tools report one thing: "backups are enabled". That is a claim about
+# configuration, and a configured backup that has never run is a different, cheaper
+# finding than a backup that ran and was never restored. An organisation can pass the
+# first for years and lose everything on the day it needs the third.
+#
+# So the chain is split into three checks over three separate fields:
+#
+#   DB-07  backup_configured   -- a schedule exists
+#   DB-08  backup_executed     -- a backup actually completed, recently
+#   DB-09  restore_tested      -- somebody proved it restores
+#
+# A failure at DB-07 hides nothing: DB-08 and DB-09 read UNKNOWN rather than PASS,
+# because you cannot have executed a backup you never configured. That is the honest
+# reading, and it is why the collector returns None rather than False for those facts.
+#
+# On aggregation: every check below is estate-wide. "80% of databases are encrypted" is
+# a slide, not an audit answer, so the facts are all-of-estate booleans. Where a coverage
+# percentage is genuinely useful it is reported as its own separate fact
+# (encryption.at_rest_pct) and is not used to decide anything.
+
+source: database
+collector: collect_database
+checks:
+- id: DB-01
+  title: Database encryption at rest is enabled on every instance
+  field: encryption.at_rest_enabled
+  operator: is_true
+  severity: critical
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.8.10
+  - CC6.1
+  - C1.1
+  - PCIDSS-3.5.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  rationale: 'An unencrypted database volume turns a stolen disk, an unsecured snapshot or a mis-scoped
+    backup bucket into a full data breach. Storage-level encryption also removes the need to protect every
+    individual dump file, because the data is unreadable without the key even when it leaks. Under Loi
+    09-08 the controller must evidence appropriate security of personal data; this is the measure a regulator
+    asks about first.
+
+    '
+  remediation: 'Enable storage encryption with a customer-managed key (RDS storage_encrypted, Azure SQL
+    TDE with a Key Vault key, Cloud SQL with a CMEK, MongoDB Atlas encrypted storage engine). Note that
+    encryption cannot be enabled on an existing unencrypted RDS instance in place: take a snapshot, copy
+    it with encryption enabled, and restore from the encrypted copy.
+
+    '
+- id: DB-02
+  title: No database uses a deprecated at-rest cipher
+  field: encryption.deprecated_cipher_present
+  operator: is_false
+  severity: high
+  cadence_days: 365
+  controls:
+  - A.8.24
+  - CC6.1
+  - PCIDSS-3.6.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  - pci-dss-4.0
+  rationale: '"Encryption enabled" is not the same as "encrypted with something that resists attack".
+    DES and 3DES are broken or deprecated, and RC4 has practical distinguishers. Read as its own fact
+    so a compliance report cannot accept a checkbox that names a cipher nobody should use.
+
+    '
+  remediation: 'Re-encrypt with AES-256 (or the platform equivalent) using a managed key, and rotate the
+    key after the migration. Record the algorithm in the asset inventory so the next review does not have
+    to rediscover it.
+
+    '
+- id: DB-03
+  title: Encryption at rest covers the whole estate
+  field: encryption.at_rest_pct
+  operator: gte
+  value: 100
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.5.9
+  - CC6.1
+  - C1.1
+  maps_to:
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-09-08
+  rationale: 'Reported alongside DB-01 because the percentage is what shows the shape of the gap: 100%
+    with DB-01 failing means an instance reported no encryption state at all, while 60% tells you exactly
+    how much of the estate still needs work. Two facts, two questions -- a single boolean cannot answer
+    both.
+
+    '
+  remediation: 'List the instances below 100% and encrypt them in order of data sensitivity. Add the encryption
+    flag to the provisioning template so new instances cannot be created unencrypted.
+
+    '
+- id: DB-04
+  title: TLS is enforced for connections to every database
+  field: tls.in_transit_enforced
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.8.20
+  - CC6.7
+  - PCIDSS-4.2.1
+  - GDPR-Art32
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  - gdpr
+  rationale: 'Database traffic crosses networks the organisation does not control: an application subnet,
+    a VPC peering link, a developer''s VPN. Plaintext database protocol carries credentials on the first
+    packet, so interception at any hop yields the account, not just the data.
+
+    '
+  remediation: 'Require TLS on the server and in the client connection string. For PostgreSQL set ssl
+    = on and hostssl-only entries in pg_hba.conf; for MySQL require_secure_transport = ON; for SQL Server
+    Force Encryption = Yes. Then verify from the client that a downgrade attempt is refused rather than
+    silently accepted.
+
+    '
+- id: DB-05
+  title: TLS floor is 1.2 or newer on every database endpoint
+  field: tls.below_tls_1_2
+  operator: is_false
+  severity: medium
+  cadence_days: 90
+  controls:
+  - A.8.24
+  - A.8.20
+  - PCIDSS-4.2.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - pci-dss-4.0
+  rationale: 'Accepting TLS 1.0 or 1.1 lets an attacker force the weaker protocol during the handshake.
+    The server can therefore be "encrypted" and still negotiable down to a deprecated version.
+
+    '
+  remediation: 'Raise the protocol floor to TLS 1.2, preferably 1.3: PostgreSQL ssl_min_protocol_version,
+    MySQL tls_version, SQL Server via the OS SCHANNEL registry policy. Re-test with openssl s_client -tls1_1,
+    which should fail.
+
+    '
+- id: DB-06
+  title: No database uses default or empty credentials
+  field: auth.weak_credentials_present
+  operator: is_false
+  severity: critical
+  cadence_days: 30
+  controls:
+  - A.8.5
+  - A.8.2
+  - A.5.17
+  - CC6.1
+  - PCIDSS-2.2.2
+  - PCIDSS-8.3.1
+  maps_to:
+  - MA05-20-11
+  - MA09-08-06
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - pci-dss-4.0
+  - soc2-tsc
+  rationale: 'An unchanged engine default or a passwordless account is the whole breach: there is no exploitation
+    step, only a connection. Exposed PostgreSQL, Redis and MongoDB instances with default credentials
+    are found and monetised by automated scanning within hours of being published.
+
+    '
+  remediation: 'Disable or rename the default administrative account, set a strong unique password in
+    a secret manager, and require SCRAM-SHA-256 or certificate authentication. Audit for accounts with
+    an empty password hash and lock them, then check the audit log for any successful connection from
+    an unexpected address.
+
+    '
+- id: DB-07
+  title: A backup schedule is configured for every database
+  field: backup_configured
+  operator: is_true
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.13
+  - A.5.33
+  - A1.2
+  - CC7.5
+  - GDPR-Art32
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - gdpr
+  rationale: 'The first of the three distinct backup states. It answers one question only: does a schedule
+    exist? It is worth checking on its own because it is cheap, it is the state a provisioning review
+    actually sees, and a database with no schedule has no chance of the other two states. Passing this
+    check does NOT mean a backup exists.
+
+    '
+  remediation: 'Enable automated backups on the instance (RDS backup_retention_period > 0, Azure SQL automated
+    backups, Cloud SQL automated backups) and document the schedule and owner. Do not stop here: DB-08
+    and DB-09 are the checks that matter on the day of an incident.
+
+    '
+- id: DB-08
+  title: A backup has actually completed recently on every database
+  field: backup_executed
+  operator: is_true
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.13
+  - A.5.33
+  - A1.2
+  - A1.3
+  - CC7.5
+  - CSF2-PR-DS-11
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  rationale: 'The second state, and the one that catches the most common real failure: a schedule that
+    exists but has not fired. A retention policy that deletes the last good backup, a disabled job nobody
+    noticed, a service account that lost write permission, a disk that filled three weeks ago. All of
+    these satisfy DB-07 and none of them produces a restorable copy. Read as UNKNOWN when no execution
+    evidence was supplied, because "we did not look" must never read as "it ran".
+
+    '
+  remediation: 'Read the backup system''s own job history, not the database engine''s settings. Alert
+    when the newest successful backup for any instance is older than 48 hours, and route that alert to
+    the on-call engineer rather than a dashboard nobody opens.
+
+    '
+- id: DB-09
+  title: Backup restore has been tested on every database
+  field: restore_tested
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.13
+  - A.5.29
+  - A.5.30
+  - A1.2
+  - A1.3
+  - CC7.5
+  - CSF2-RC-RP-03
+  - CSF2-RC-RP-05
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  rationale: 'The third state and the only one an auditor accepts as evidence. An untested backup is a
+    hypothesis: it assumes the encryption key is available, the restore procedure works, the schema is
+    complete and the application can read the data. Every one of those assumptions has failed for real
+    organisations at the worst possible moment. A configured backup that never ran is a different finding
+    from one that ran and was never restored, which is exactly why this is a separate check rather than
+    a footnote on DB-07.
+
+    '
+  remediation: 'Restore into an isolated environment on a schedule (monthly is the usual expectation),
+    run an integrity check on the restored data, and record who performed it and what the result was.
+    Keep the record as evidence: the finding is not "we test restores", it is "here is the restore we
+    performed on this date".
+
+    '
+- id: DB-10
+  title: Backup retention is at least 30 days
+  field: backup.retention_days_min
+  operator: gte
+  value: 30
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.13
+  - A.5.33
+  - A1.2
+  - CC7.5
+  - PCIDSS-3.3.1
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  rationale: 'Thirty days is the point below which a backup cannot cover the usual discovery gap: ransomware
+    and slow data corruption are typically found weeks after they begin, and by then every backup inside
+    the retention window is already encrypted or corrupt.
+
+    '
+  remediation: 'Raise the retention period to at least 30 days, and longer for regulated data. Check that
+    the retention policy is not being silently overridden by a lifecycle rule on the backup bucket --
+    that is the usual cause of a window shorter than the configuration claims.
+
+    '
+- id: DB-11
+  title: Backup retention duration is known for every database
+  field: backup.retention_reported_for_all
+  operator: is_true
+  severity: low
+  cadence_days: 90
+  controls:
+  - A.5.9
+  - A.8.13
+  - A1.2
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'DB-10 compares the minimum retention across the estate. If one instance never reported its
+    retention, that minimum describes only the instances that answered, and the resulting pass would be
+    a statement about partial coverage. Reported separately so the coverage gap is visible instead of
+    being absorbed into a green row.
+
+    '
+  remediation: 'Add the retention field for the missing instances to the inventory snapshot, or grant
+    the collector read access to their backup configuration.
+
+    '
+- id: DB-12
+  title: Backup schedules are not paused
+  field: backup.schedule_paused
+  operator: is_false
+  severity: medium
+  cadence_days: 30
+  controls:
+  - A.8.13
+  - A.5.29
+  - A1.2
+  - CC7.5
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'A paused schedule during a maintenance window is normal. A paused schedule that nobody resumed
+    is how an organisation discovers, months later, that its recovery point objective has been fiction
+    the whole time. Checked separately because the configuration still looks correct while nothing is
+    being protected.
+
+    '
+  remediation: 'Resume the schedule and add an alert on the paused state itself. Where a pause is genuinely
+    needed, set a maximum pause duration in the runbook so it cannot outlive the change window.
+
+    '
+- id: DB-13
+  title: Backups are immutable or locked against deletion
+  field: backup.immutable_lock_enabled
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.13
+  - A.8.10
+  - A.8.12
+  - A1.2
+  - CC6.1
+  - CC7.4
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'Ransomware operators delete the backups before encrypting production, because a restorable
+    backup is the one thing that removes their leverage. An object-lock or vault-lock policy with a defined
+    retention is the difference between a bad week and a company-ending event. Encryption alone does not
+    help: the attacker has the credentials that can delete.
+
+    '
+  remediation: 'Enable object lock in compliance mode (S3 Object Lock, Azure immutable blob storage, GCS
+    bucket lock) or a backup vault with a lock policy, and set the retention at least as long as the recovery
+    window. Test that a delete attempt is refused -- including from the account that normally administers
+    the bucket.
+
+    '
+- id: DB-14
+  title: Backups are replicated off-site or to another region
+  field: backup.cross_region_replication
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.13
+  - A.8.14
+  - A.5.29
+  - A.5.30
+  - A1.2
+  - CC7.5
+  - CSF2-PR-DS-11
+  maps_to:
+  - MA05-20-08
+  - MA05-20-10
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - nist-csf-2.0
+  rationale: 'A backup in the same region as the database shares its failure domain. A regional outage,
+    a compromised account with delete rights across the account, or an availability-zone incident takes
+    production and its backups together. Loi 05-20 also expects sensitive data to be hosted with continuity
+    of service in mind.
+
+    '
+  remediation: 'Replicate backups to a second region in a separate account, or use a provider cross-region
+    copy feature. Make the destination account un-writable from the production account so a compromised
+    production credential cannot delete the copies.
+
+    '
+- id: DB-15
+  title: Point-in-time recovery is enabled
+  field: backup.pitr_enabled
+  operator: is_true
+  severity: high
+  cadence_days: 90
+  controls:
+  - A.8.13
+  - A.5.29
+  - A1.2
+  - A1.3
+  - CC7.5
+  maps_to:
+  - MA05-20-08
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  rationale: 'A nightly backup loses up to 24 hours of data. For a database that records transactions,
+    orders or audit events, that is not a recovery plan -- it is an admission that a day of records can
+    be discarded. Point-in-time recovery is what turns the recovery point objective into minutes.
+
+    '
+  remediation: 'Enable continuous WAL archiving or the provider equivalent (RDS automated backups with
+    PITR, Azure SQL PITR, Cloud SQL PITR) and confirm the achievable restore timestamp by performing a
+    restore to a point inside the window.
+
+    '
+- id: DB-16
+  title: No database is publicly accessible
+  field: network.publicly_accessible
+  operator: is_false
+  severity: critical
+  cadence_days: 30
+  controls:
+  - A.8.20
+  - A.8.22
+  - A.5.15
+  - CC6.1
+  - CC6.6
+  - PCIDSS-1.3.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  rationale: 'A database with a public endpoint is attacked continuously by automated scanners that need
+    no knowledge of the organisation. Every remaining control -- strong passwords, patching, encryption
+    -- is then one credential away from being irrelevant.
+
+    '
+  remediation: 'Disable the public endpoint. Reach the database through a private subnet, a bastion with
+    session logging, or a VPN. For managed services that require public access for a specific integration,
+    restrict the source to a fixed address and alert on connections from anywhere else.
+
+    '
+- id: DB-17
+  title: No database allows an unrestricted source range
+  field: network.wide_open_cidr_present
+  operator: is_false
+  severity: high
+  cadence_days: 30
+  controls:
+  - A.8.20
+  - A.8.22
+  - CC6.6
+  - PCIDSS-1.3.1
+  maps_to:
+  - MA05-20-12
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  - loi-05-20
+  - pci-dss-4.0
+  rationale: 'An authorisation list containing 0.0.0.0/0 is a public endpoint in everything but name,
+    and it is the usual way a "private" database becomes reachable: somebody added the whole internet
+    to fix a connectivity problem at 2am and the rule stayed.
+
+    '
+  remediation: 'Replace 0.0.0.0/0 with the specific application subnet or a fixed egress address, and
+    review the authorised networks as part of the quarterly access review.
+
+    '
+- id: DB-18
+  title: Database instances were actually inventoried
+  field: inventory.instances_total
+  operator: gt
+  value: 0
+  severity: info
+  cadence_days: 90
+  controls:
+  - A.5.9
+  - CC7.1
+  maps_to: []
+  frameworks:
+  - iso-27001-2022
+  - soc2-tsc
+  rationale: 'Zero instances means the snapshot is empty, the export failed, or the inventory does not
+    cover the estate. Reported explicitly so the seventeen checks above cannot read as green because nothing
+    was examined -- an unevaluated estate and a compliant one look identical from a results list, and
+    only one of them is good news.
+
+    '
+  remediation: 'Confirm the snapshot source covers every engine in use, or point DATABASE_DSN at a representative
+    instance. Extend the inventory to any database provisioned outside the main pipeline; those are the
+    ones that are unencrypted.
+
+    '

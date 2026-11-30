@@ -1,0 +1,19 @@
+id: iec-62443-4-1
+name: IEC 62443-4-1 - Secure product development lifecycle requirements
+version: '2018'
+locale: en
+authority: International Electrotechnical Commission
+source_url: https://webstore.iec.ch/en/publication/33615
+description: Process requirements for the secure development lifecycle of industrial automation and control
+  system products, from requirements definition to end of life. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: industrial
+region: global
+catalogue_type: reference
+sector: industrial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: International Electrotechnical Commission

@@ -1,0 +1,19 @@
+id: ccpa-cpra
+name: CCPA / CPRA — California Consumer Privacy Act
+version: '2023'
+locale: en
+authority: California Privacy Protection Agency
+source_url: https://cppa.ca.gov/regulations/
+description: California consumer privacy law and implementing regulations. Reference entry only; applicability
+  analysis is required.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: us
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: California Privacy Protection Agency

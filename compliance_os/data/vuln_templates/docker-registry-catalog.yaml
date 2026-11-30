@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: docker-registry-catalog
+info:
+  name: Docker registry catalog exposed
+  severity: medium
+  category: panel
+  description: The registry catalog is readable without authentication. Every image name is disclosed,
+    and pulls usually follow, which exposes image contents and history.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /v2/_catalog
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"repositories"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Require authentication for the registry API, or front it with an authorising proxy.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,29 @@
+id: server-version-disclosure
+info:
+  name: Server banner discloses software version
+  severity: info
+  category: configuration
+  description: >
+    The Server or X-Powered-By header includes a version string. This is
+    informational: it helps an attacker narrow their target, but disclosing a version
+    is not itself a vulnerability. Reported so the inventory can record what is
+    actually running.
+  tags: [headers, disclosure]
+http:
+  - method: HEAD
+    path: /
+    match:
+      - kind: regex
+        value: "Server:\\s*[A-Za-z][A-Za-z0-9._-]*/\\d+\\.\\d+"
+        name: server-banner
+      - kind: header
+        name: server
+        value: "/"
+controls: [ISO-A.8.9]
+remediation: >
+  Configure the server to omit version detail from banners where the platform allows
+  it. Treat this as defence in depth, not a fix for a specific flaw.
+author: KratoSsec
+source: first-party
+version: "1"
+safety: read_only

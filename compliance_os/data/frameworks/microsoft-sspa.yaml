@@ -1,0 +1,155 @@
+id: microsoft-sspa
+name: Microsoft Supplier Security and Privacy Assurance (SSPA)
+version: '2024'
+locale: en
+authority: Microsoft Corporation — programme fournisseurs
+source_url: https://www.microsoft.com/en-us/procurement/sspa
+description: Exigences imposées par Microsoft à ses fournisseurs traitant des données personnelles ou
+  confidentielles Microsoft. Couvre la gouvernance, la sécurité technique, la protection des données et
+  la notification d'incident.
+disclaimer: Référentiel contractuel privé. Cette sélection reformule les exigences publiquement décrites
+  ; le texte contractuel signé avec Microsoft prévaut.
+controls:
+- id: MSSPA-1
+  title: Programme de sécurité documenté
+  ref: MSSPA-1
+  theme: Gouvernance
+  objective: Un programme de sécurité de l'information documenté est en place, approuvé par la direction,
+    avec des rôles définis et une revue périodique de son efficacité.
+  weight: 3.5
+  evidence:
+  - Politique de sécurité approuvée
+  - Organigramme des responsabilités
+  - Preuve de revue par la direction
+  maps_to:
+  - A.5.1
+  - A.5.4
+- id: MSSPA-2
+  title: Contrôle d'accès et authentification
+  ref: MSSPA-2
+  theme: Sécurité technique
+  objective: L'accès aux données Microsoft est limité au personnel autorisé, avec authentification multifacteur,
+    comptes nominatifs et revue régulière des habilitations.
+  weight: 4.5
+  evidence:
+  - Configuration MFA
+  - Preuve d'identifiants nominatifs
+  - Revue périodique des habilitations
+  maps_to:
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+- id: MSSPA-3
+  title: Chiffrement des données
+  ref: MSSPA-3
+  theme: Sécurité technique
+  objective: Les données Microsoft sont chiffrées en transit et au repos, avec des algorithmes conformes
+    et une gestion des clés documentée.
+  weight: 4.5
+  evidence:
+  - Preuve de TLS en transit
+  - Preuve de chiffrement au repos
+  - Procédure de rotation des clés
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: MSSPA-4
+  title: Gestion des vulnérabilités et correctifs
+  ref: MSSPA-4
+  theme: Sécurité technique
+  objective: Les vulnérabilités sont identifiées par des analyses régulières et corrigées selon des délais
+    définis par criticité, avec suivi des exceptions.
+  weight: 4.0
+  evidence:
+  - Rapports d'analyse de vulnérabilités
+  - Délais de remédiation par criticité
+  - Registre des exceptions
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+- id: MSSPA-5
+  title: Journalisation et surveillance
+  ref: MSSPA-5
+  theme: Sécurité technique
+  objective: Les accès et événements de sécurité sont journalisés et surveillés, avec des journaux protégés
+    contre l'altération et une durée de conservation définie.
+  weight: 4.0
+  evidence:
+  - Sources de journaux inventoriées
+  - Preuve de surveillance et d'alerte
+  - Durée de conservation
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: MSSPA-6
+  title: Gestion des incidents et notification
+  ref: MSSPA-6
+  theme: Protection des données
+  objective: Un incident de sécurité affectant des données Microsoft est notifié au contact contractuel
+    dans les délais convenus, avec les informations nécessaires à l'évaluation de l'impact.
+  weight: 4.0
+  evidence:
+  - Procédure de notification avec délai contractuel
+  - Modèle de notification d'incident
+  - Registre des incidents notifiés
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+- id: MSSPA-7
+  title: Transferts et localisation des données
+  ref: MSSPA-7
+  theme: Protection des données
+  objective: Les transferts de données Microsoft hors de la région convenue sont encadrés et documentés,
+    avec une base de transfert identifiée.
+  weight: 3.5
+  evidence:
+  - Cartographie des flux de données
+  - Base de transfert documentée
+  maps_to:
+  - A.5.14
+  - MA09-08-05
+- id: MSSPA-8
+  title: Restitution et suppression en fin de contrat
+  ref: MSSPA-8
+  theme: Protection des données
+  objective: À la fin du contrat, les données Microsoft sont restituées puis supprimées de manière prouvable
+    dans un délai défini, y compris les copies de sauvegarde.
+  weight: 4.0
+  evidence:
+  - Procédure de restitution et de suppression
+  - Certificat de suppression
+  - Couverture des sauvegardes
+  maps_to:
+  - A.8.10
+  - MA09-08-07
+- id: MSSPA-9
+  title: Sous-traitance ultérieure contrôlée
+  ref: MSSPA-9
+  theme: Protection des données
+  objective: Le recours à un sous-traitant ultérieur pour traiter des données Microsoft est autorisé par
+    écrit, notifié, et soumis aux mêmes obligations.
+  weight: 3.5
+  evidence:
+  - Liste des sous-traitants ultérieurs
+  - Preuve de notification et d'autorisation
+  maps_to:
+  - A.5.19
+  - MA09-08-04
+- id: MSSPA-10
+  title: Attestation indépendante et vérification
+  ref: MSSPA-10
+  theme: Gouvernance
+  objective: L'organisation fournit une attestation indépendante couvrant les services concernés, ou permet
+    une vérification sur site selon les modalités contractuelles.
+  weight: 3.5
+  evidence:
+  - Rapport d'attestation indépendant à jour
+  - Périmètre de l'attestation couvrant les services concernés
+  maps_to:
+  - A.5.35
+granularity: requirement
+category: privacy
+catalogue_type: curated
+region: global
+jurisdiction: Microsoft (Supplier Security and Privacy Assurance)

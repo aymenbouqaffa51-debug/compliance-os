@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-svn-wc-db
+info:
+  name: Exposed Subversion .svn/wc.db
+  severity: medium
+  category: exposure
+  description: The SQLite working-copy database for a Subversion checkout is downloadable. It contains
+    the pristine copy of the entire working copy.
+  tags:
+  - exposure
+  - svn
+http:
+- method: GET
+  path: /.svn/wc.db
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: SQLite format 3
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Deny /.svn/ at the web server and redeploy with an export rather than a checkout.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

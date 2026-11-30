@@ -1,0 +1,96 @@
+id: cyber-essentials
+name: Cyber Essentials — UK NCSC
+version: 3.3 (effective 2026-04-27)
+locale: en
+authority: UK National Cyber Security Centre
+source_url: https://www.ncsc.gov.uk/cyberessentials/resources
+description: High-level assessment summary of the five Cyber Essentials technical control areas. The NCSC
+  requirements v3.3 are effective from 27 April 2026; use the linked current technical requirements for
+  the detailed assessment.
+disclaimer: La certification est délivrée par un organisme de certification agréé. Ce fichier reformule
+  les exigences des cinq contrôles pour la préparation.
+controls:
+- id: CE-1
+  title: Pare-feux et configuration des passerelles
+  ref: CE-1
+  theme: 1. Firewalls
+  objective: Un pare-feu protège chaque connexion à Internet, avec une règle par défaut de refus sur le
+    trafic entrant et une configuration approuvée par une personne compétente. Les services d'administration
+    ne sont jamais exposés directement à Internet.
+  weight: 4.0
+  evidence:
+  - Inventaire des pare-feux et de leur périmètre
+  - Capture de la politique par défaut
+  - Preuve de revue de configuration
+  maps_to:
+  - A.8.20
+  - A.8.9
+  - MA05-20-12
+- id: CE-2
+  title: Configuration sécurisée des appareils et logiciels
+  ref: CE-2
+  theme: 2. Secure configuration
+  objective: 'Les appareils sont configurés de manière sûre : comptes par défaut supprimés ou renommés,
+    services et logiciels inutiles désactivés, fonctionnalités d''auto-exécution désactivées et authentification
+    exigée.'
+  weight: 3.5
+  evidence:
+  - Configuration de référence par type d'appareil
+  - Preuve de suppression des comptes par défaut
+  - Inventaire des services exposés
+  maps_to:
+  - A.8.9
+  - A.8.19
+  - MA05-20-11
+- id: CE-3
+  title: Contrôle des accès
+  ref: CE-3
+  theme: 3. User access control
+  objective: L'accès est restreint aux personnes qui en ont besoin, avec des comptes nominatifs, des privilèges
+    d'administration limités et accordés séparément, et une authentification multifacteur pour les accès
+    distants.
+  weight: 4.0
+  evidence:
+  - Liste des comptes nominatifs
+  - Preuve de séparation des comptes d'administration
+  - Configuration MFA sur les accès distants
+  maps_to:
+  - A.8.2
+  - A.8.5
+  - MA05-20-11
+- id: CE-4
+  title: Protection contre les malwares
+  ref: CE-4
+  theme: 4. Malware protection
+  objective: Chaque appareil est protégé par une solution anti-malware à jour, ou par des contrôles équivalents
+    documentés (liste blanche applicative, blocage des exécutables non approuvés).
+  weight: 3.5
+  evidence:
+  - Preuve de déploiement de la protection
+  - Preuve de mise à jour automatique
+  - Justification des contrôles alternatifs
+  maps_to:
+  - A.8.7
+  - MA05-20-06
+- id: CE-5
+  title: Gestion des mises à jour
+  ref: CE-5
+  theme: 5. Security update management
+  objective: Les logiciels et micrologiciels sont maintenus à jour, avec un inventaire des actifs supportés,
+    une suppression des logiciels non supportés et un délai de correction de 14 jours pour les vulnérabilités
+    critiques et élevées.
+  weight: 4.0
+  evidence:
+  - Inventaire des actifs avec version
+  - Politique de délai de correction
+  - Preuve de correction dans les délais
+  maps_to:
+  - A.8.8
+  - MA05-20-02
+granularity: control-area
+category: security
+coverage_note: Cinq domaines de contrôle. Chaque domaine regroupe plusieurs exigences techniques détaillées
+  dans le questionnaire officiel.
+catalogue_type: curated
+region: global
+jurisdiction: UK National Cyber Security Centre

@@ -1,0 +1,19 @@
+id: cis-kubernetes
+name: CIS Kubernetes Benchmark
+version: '1.9'
+locale: en
+authority: Center for Internet Security
+source_url: https://www.cisecurity.org/benchmark/kubernetes
+description: Consensus configuration baseline for Kubernetes control plane, worker nodes and managed distributions.
+  Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: cloud
+region: global
+catalogue_type: reference
+sector: cloud security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Center for Internet Security

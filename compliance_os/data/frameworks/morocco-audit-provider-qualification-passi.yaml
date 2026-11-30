@@ -1,0 +1,18 @@
+id: morocco-audit-provider-qualification-passi
+name: Morocco DGSSI Qualification Requirements for Information Systems Security Audit Providers (PASSI)
+version: '2.1'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/referentiel-de-qualification-des-prestataires-daudit-de-la-securite-des-systemes/
+description: Qualification criteria for providers auditing sensitive information systems of entities and
+  vital importance infrastructure under the Loi 05-20 framework. Reference entry only.
+disclaimer: Reference catalogue entry only. KratoSsec does not determine provider qualification or authorisation.
+  Applicability depends on the audited entity, system classification and current DGSSI rules.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: government
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

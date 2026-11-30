@@ -7,26 +7,32 @@ import hashlib
 import io
 import json
 import os
-import secrets
 import tempfile
+import zipfile
 
-from fastapi import (APIRouter, Depends, File, Form, HTTPException, Request,
-                     UploadFile, status)
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from compliance_os import cndp, dossier, policies as policy_gen
+from compliance_os import dossier, export_safety, registry, webhook_delivery
+from compliance_os import policies as policy_gen
 from compliance_os import questionnaire as qe
-from compliance_os import registry, scoring
 from compliance_os.models import Client as CoreClient
 
-from .. import models, schemas
+from .. import models, reconcile_service, schemas, readiness_service
 from ..db import get_db
-from ..deps import (Principal, audit, get_client_or_404, get_principal,
-                    require_admin, require_write)
+from ..deps import Principal, audit, get_client_or_404, get_principal, require_admin, require_write
 
 router = APIRouter(prefix="/api", tags=["workspace"])
+
+# Stated in every acceptance response and echoed in the UI, so nobody can describe this
+# product as issuing qualified electronic signatures.
+_ACCEPTANCE_LEGAL_NOTE = (
+    "This records an authenticated acceptance by the signed-in user, bound to the policy "
+    "version and content hash shown at the time. It is not a qualified electronic "
+    "signature under eIDAS, Moroccan Loi 53-05, or any equivalent regime."
+)
 
 # Upload ceiling. A vendor questionnaire is a spreadsheet, not a disk image;
 # anything larger is refused rather than parsed.
@@ -47,9 +53,7 @@ def _to_core(client: models.ClientRecord) -> CoreClient:
     return CoreClient.from_dict(facts)
 
 
-# =====================================================================
 # Questionnaires
-# =====================================================================
 @router.post("/clients/{client_id}/questionnaires/upload", status_code=201)
 async def upload_questionnaire(
     client_id: str,
@@ -279,12 +283,13 @@ def export_questionnaire(
         }))
 
     if fmt == "csv":
+        # `to_csv_rows` already neutralises formula-triggering cells; rendering
+        # through `export_safety.csv_document` also keeps the quoting rule in one
+        # place (sanitise then quote), so the apostrophe survives CSV parsing as
+        # part of the same cell rather than becoming a separate one.
         rows = qe.to_csv_rows(result)
-        body = io.StringIO()
-        import csv as _csv
-        _csv.writer(body).writerows(rows)
         return Response(
-            content=body.getvalue(),
+            content=export_safety.csv_document(rows),
             media_type="text/csv",
             headers={"Content-Disposition":
                      'attachment; filename="questionnaire-%s.csv"' % rec.id[:8]},
@@ -301,9 +306,7 @@ def export_questionnaire(
     )
 
 
-# =====================================================================
 # Policy acceptance
-# =====================================================================
 @router.post("/clients/{client_id}/policies/publish", status_code=201)
 def publish_policy(
     client_id: str,
@@ -368,6 +371,11 @@ def publish_policy(
     db.flush()
     audit(db, principal, "policy.publish", "policy", rec.id,
           {"policy_id": body.policy_id, "version": version}, request)
+    try:
+        db.flush()  # make this write visible to the claim queries
+        reconcile_service.sync_control_states_from_evidence(client.id, db, principal.tenant_id)
+    except Exception as _e:
+        pass
     db.commit()
 
     return {
@@ -445,49 +453,121 @@ def get_policy(
 
 @router.post("/clients/{client_id}/policies/{doc_id}/acknowledge", status_code=201)
 def acknowledge_policy(
-    client_id: str, doc_id: str,
-    body: schemas.AcknowledgeIn,
+    client_id: str,
+    doc_id: str,
     request: Request,
-    principal: Principal = Depends(require_write),
+    body: schemas.AcknowledgeIn | None = None,
+    principal: Principal = Depends(get_principal),
     db: Session = Depends(get_db),
 ):
-    """Record one person accepting one policy version.
+    """Record that the AUTHENTICATED user accepted this exact policy version.
 
-    This row is the evidence. An unsigned policy is a document, not a control.
+    IDENTITY COMES FROM THE SESSION, NEVER FROM THE BODY.
+    -----------------------------------------------------
+    This endpoint used to accept `person_email` from the request body and store it. Any
+    authenticated member could therefore file an acceptance as a colleague without
+    controlling that mailbox, and the acceptance rate an auditor read was partly
+    fabricated -- which is the one thing a compliance product must never do.
+
+    `principal.user` is resolved by `get_principal` from a verified bearer token, so the
+    identity here is the one the session authenticated. The body is still read for
+    `method` and `locale` (context, not identity) and is entirely optional.
+
+    WHY `get_principal` AND NOT `require_write`
+    -------------------------------------------
+    `require_write` would let an administrator file acceptances on behalf of the whole
+    company. That is exactly the property this endpoint must NOT have: an acceptance is a
+    personal attestation. Any member of the workspace may accept a policy assigned to
+    them, and that includes the `employee` role -- which `require_write` would refuse.
+    Workspace visibility is still enforced below by `get_client_or_404`, so a member of
+    another workspace cannot accept anything here.
+
+    WHAT THE RESPONSE PROMISES, AND WHAT IT DOES NOT
+    ------------------------------------------------
+    It returns the recorded acceptance and explicitly states that this is an authenticated
+    acceptance record, not a qualified electronic signature. The UI repeats that. An
+    acceptance click is evidence; calling it a signature under Loi 53-05 / eIDAS would be
+    a legal claim the product cannot support.
     """
     client = get_client_or_404(db, principal, client_id)
     d = db.get(models.PolicyDocument, doc_id)
+    # Tenant AND client are both checked: a document id from another workspace must be a
+    # 404 here, not a cross-tenant write.
     if d is None or d.client_id != client.id or d.tenant_id != principal.tenant_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "policy not found")
 
+    if not d.requires_acknowledgement:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "this policy version does not require acknowledgement",
+        )
+
+    user = principal.user
+
+    # One acceptance per (document, authenticated user). Returning the FIRST record --
+    # rather than inserting a second row -- means the timestamp is "when this person first
+    # accepted" and a retry cannot re-date the evidence.
     existing = db.execute(
         select(models.PolicyAcknowledgement).where(
             models.PolicyAcknowledgement.policy_document_id == d.id,
-            models.PolicyAcknowledgement.person_email == body.person_email.lower(),
+            models.PolicyAcknowledgement.user_id == user.id,
         )
     ).scalars().first()
     if existing:
         return {
-            "already_acknowledged": True,
+            "already_accepted": True,
             "acknowledged_at": existing.acknowledged_at.isoformat(),
+            "accepted_version": existing.accepted_version,
+            "content_sha256": existing.content_sha256,
+            "user_id": existing.user_id,
+            "hash_matches_current": existing.content_sha256 == (d.content_sha256 or ""),
+            "legal_note": _ACCEPTANCE_LEGAL_NOTE,
         }
 
     ip = request.client.host if request.client else ""
     rec = models.PolicyAcknowledgement(
-        tenant_id=principal.tenant_id, client_id=client.id,
+        tenant_id=principal.tenant_id,
+        client_id=client.id,
         policy_document_id=d.id,
-        person_email=body.person_email.lower(),
-        person_name=body.person_name,
-        ip=ip, method=body.method,
+        user_id=user.id,
+        # Denormalised for reporting. NEVER used for authorisation.
+        person_email=(user.email or "").lower(),
+        person_name="",
+        ip=ip,
+        method=(body.method if body else "web")[:30] or "web",
+        accepted_version=d.version,
+        content_sha256=d.content_sha256 or "",
+        user_agent=(request.headers.get("user-agent") or "")[:400],
+        locale=((body.locale if body else "") or "")[:8],
+        acceptance_event="policy_accept",
     )
     db.add(rec)
-    audit(db, principal, "policy.acknowledge", "policy", d.id,
-          {"person": body.person_email.lower()}, request)
+    audit(db, principal, "policy.accept", "policy", d.id,
+          {
+              "user_id": user.id,
+              "accepted_version": d.version,
+              "content_sha256": d.content_sha256,
+              # The event is recorded with the identity the SERVER resolved, so the audit
+              # trail cannot claim a different person accepted than the session proved.
+              "acceptance_event": "policy_accept",
+          },
+          request)
+    try:
+        db.flush()  # make this write visible to the claim queries
+        reconcile_service.sync_control_states_from_evidence(client.id, db, principal.tenant_id)
+    except Exception as _e:
+        import logging
+        logging.getLogger(__name__).warning("reconcile after policy acceptance: %s", _e)
     db.commit()
+    db.refresh(rec)
     return {
-        "already_acknowledged": False,
+        "already_accepted": False,
         "acknowledged_at": rec.acknowledged_at.isoformat(),
-        "policy_id": d.policy_id, "version": d.version,
+        "accepted_version": rec.accepted_version,
+        "content_sha256": rec.content_sha256,
+        "user_id": rec.user_id,
+        "hash_matches_current": rec.content_sha256 == (d.content_sha256 or ""),
+        "legal_note": _ACCEPTANCE_LEGAL_NOTE,
     }
 
 
@@ -529,9 +609,7 @@ def policy_acceptance(
     }
 
 
-# =====================================================================
 # Drift alert channels
-# =====================================================================
 @router.post("/clients/{client_id}/drift-alerts", status_code=201)
 def add_drift_channel(
     client_id: str,
@@ -544,11 +622,23 @@ def add_drift_channel(
     if body.channel not in ("webhook", "slack", "email"):
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "channel must be webhook, slack or email")
-    if body.channel in ("webhook", "slack") and not body.target.startswith("https://"):
-        # A drift alert carries control names and client identity. Sending it
-        # over cleartext would leak exactly the information it reports on.
-        raise HTTPException(status.HTTP_400_BAD_REQUEST,
-                            "webhook and slack targets must use https://")
+    if body.channel in ("webhook", "slack"):
+        # A drift alert carries control names and client identity, so https is required --
+        # but a prefix check was never enough. The worker used to POST this URL with
+        # urllib.request.urlopen, which resolves DNS again and follows redirects, making
+        # any stored target a server-side request forgery primitive against the compose
+        # network and the metadata endpoint. Validation now happens here so the operator
+        # gets an immediate error, AND again at send time (which is what actually
+        # protects a request issued days later).
+        try:
+            # resolve=False: no DNS at save time. The check that protects the request
+            # is the one made when the request is issued (worker -> deliver), because
+            # that is the address actually dialled. Resolving here would refuse a valid
+            # target on a transient resolver blip and break air-gapped deployments,
+            # while preventing nothing: a name is free to resolve differently later.
+            webhook_delivery.validate_webhook_url(body.target, resolve=False)
+        except webhook_delivery.WebhookRejected as exc:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc))
     if body.channel == "email" and "@" not in body.target:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "invalid email target")
 
@@ -602,9 +692,7 @@ def delete_drift_channel(
     return None
 
 
-# =====================================================================
 # Audit dossier export
-# =====================================================================
 @router.get("/clients/{client_id}/audit-dossier")
 def export_dossier(
     client_id: str,
@@ -619,45 +707,62 @@ def export_dossier(
     """
     client = get_client_or_404(db, principal, client_id)
     core = _to_core(client)
+    readiness = readiness_service.build_client_readiness(db, principal, client)
+    register = readiness_service.build_control_register(db, principal, client)
 
-    scores_payload = []
-    control_rows = []
-    for fid in registry.framework_ids():
-        fw = registry.load_framework(fid)
-        from compliance_os.models import Assessment
-        a = Assessment(client_slug=client.slug, framework_id=fid)
-        rows = db.execute(
-            select(models.ControlState).where(
-                models.ControlState.client_id == client.id,
-                models.ControlState.framework_id == fid,
-            )
-        ).scalars().all()
-        for r in rows:
-            a.row(r.control_id).state = r.state
-            a.row(r.control_id).owner = r.owner
-            a.row(r.control_id).due = r.due
-        s = scoring.score(fw, core, a)
-        scores_payload.append({
-            "framework_id": fid, "framework_name": fw.name, "pct": round(s.pct, 1),
-            "verdict": scoring.readiness_verdict(s.pct), "applicable": s.applicable,
-            "gaps": len(s.gaps), "partials": len(s.partials),
-            "unassessed": len(s.unassessed),
-            "excluded": s.by_state.get("not_applicable", 0),
-            "gap_list": s.gaps,
-        })
-        for r in rows:
-            control_rows.append({
-                "id": r.control_id, "framework": fid,
-                "title": (fw.by_id(r.control_id).title if fw.by_id(r.control_id) else ""),
-                "state": r.state, "weight": (fw.by_id(r.control_id).weight if fw.by_id(r.control_id) else ""),
-                "owner": r.owner, "due": r.due,
-                "evidence_count": db.execute(
-                    select(models.EvidenceRecord).where(
-                        models.EvidenceRecord.client_id == client.id,
-                        models.EvidenceRecord.control_id == r.control_id,
-                    )
-                ).scalars().all().__len__(),
-            })
+    scores_payload = [
+        {
+            "framework_id": item["framework_id"],
+            "framework_name": item["name"],
+            "pct": item["score_pct"] if item["score_available"] else None,
+            "score_available": item["score_available"],
+            "verdict": item["verdict"],
+            "applicable": item["applicable"],
+            "assessed": item["assessed"],
+            "gaps": item["gap"],
+            "partials": item["partial"],
+            "unassessed": item["not_assessed"],
+            "excluded": item["not_applicable"],
+            "score_basis": "weighted_controls_v1",
+            "score_numerator_weight": item["score_numerator_weight"],
+            "score_denominator_weight": item["score_denominator_weight"],
+            "assessment_coverage_pct": item["assessment_coverage_pct"],
+            "evidence_count": item["evidence_count"],
+            "automated_overrides": item["automated_overrides"],
+            "assessment_conflicts": item["assessment_conflicts"],
+            "signals_available": item["signals_available"],
+            "gap_list": [
+                {
+                    "id": row["control_id"], "title": row["title"],
+                    "weight": row["weight"], "owner": row["owner"],
+                    "due": row["due"],
+                }
+                for row in register["rows"]
+                if row["framework_id"] == item["framework_id"]
+                and row["score_state"] == "gap"
+            ],
+        }
+        for item in readiness["frameworks"]
+    ]
+    control_rows = [
+        {
+            "id": row["control_id"], "framework": row["framework_id"],
+            "title": row["title"], "state": row["score_state"],
+            "score_state": row["score_state"], "human_state": row["state"],
+            "observed_state": row["observed_state"],
+            "human_assessed": row["human_assessed"],
+            "signed_off_by": row["signed_off_by"],
+            "signed_off_at": row["signed_off_at"],
+            "assessment_notes": row["notes"],
+            "signals_available": row["signals_available"],
+            "severity": row["severity"], "source": row["source"],
+            "source_ref": row["source_ref"], "signals_count": row["signals_count"],
+            "weight": row["weight"], "owner": row["owner"], "due": row["due"],
+            "evidence_count": row["evidence_count"],
+            "applies": row["applies"], "applicability_reason": row["reason"],
+        }
+        for row in register["rows"]
+    ]
 
     evidence_rows = [
         {"id": e.id, "control_id": e.control_id, "framework": e.framework_id,
@@ -666,13 +771,15 @@ def export_dossier(
          "summary": e.summary}
         for e in db.execute(
             select(models.EvidenceRecord)
-            .where(models.EvidenceRecord.client_id == client.id)
+            .where(models.EvidenceRecord.tenant_id == principal.tenant_id,
+                   models.EvidenceRecord.client_id == client.id)
         ).scalars().all()
     ]
 
     runs = db.execute(
         select(models.MonitorRunRecord)
-        .where(models.MonitorRunRecord.client_id == client.id)
+        .where(models.MonitorRunRecord.tenant_id == principal.tenant_id,
+               models.MonitorRunRecord.client_id == client.id)
         .order_by(models.MonitorRunRecord.started_at.desc())
         .limit(30)
     ).scalars().all()
@@ -706,7 +813,9 @@ def export_dossier(
 
     policy_rows = []
     for d in db.execute(
-        select(models.PolicyDocument).where(models.PolicyDocument.client_id == client.id)
+        select(models.PolicyDocument).where(
+            models.PolicyDocument.tenant_id == principal.tenant_id,
+            models.PolicyDocument.client_id == client.id)
     ).scalars().all():
         for ack in db.execute(
             select(models.PolicyAcknowledgement).where(
@@ -727,6 +836,11 @@ def export_dossier(
         monitor_runs=monitor_payload,
         policy_acceptance=policy_rows,
     )
+    # Second gate on the read side: re-validate every member name of the archive
+    # we are about to hand an auditor. `dossier` already validates on write; this
+    # makes the endpoint fail loudly if a future writer path bypasses it.
+    with zipfile.ZipFile(io.BytesIO(data)) as _zf:
+        export_safety.validate_archive_members(_zf.namelist())
 
     audit(db, principal, "dossier.export", "client", client.id,
           {"bytes": len(data)}, request)

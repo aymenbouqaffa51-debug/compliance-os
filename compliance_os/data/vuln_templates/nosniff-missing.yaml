@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: nosniff-missing
+info:
+  name: X-Content-Type-Options absent
+  severity: low
+  category: configuration
+  description: 'X-Content-Type-Options: nosniff is not sent, so a browser may content-sniff a response
+    and execute an uploaded file as script despite its declared type.'
+  tags:
+  - headers
+  - browser
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header_absent
+    name: x-content-type-options
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: 'Send X-Content-Type-Options: nosniff on every response, and validate uploads server-side
+  rather than relying on the browser.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

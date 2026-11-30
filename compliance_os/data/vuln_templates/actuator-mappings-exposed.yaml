@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: actuator-mappings-exposed
+info:
+  name: Spring Boot Actuator /mappings exposed
+  severity: low
+  category: panel
+  description: The Actuator mappings endpoint is reachable and discloses every route with its handler,
+    giving an attacker a complete endpoint inventory.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /actuator/mappings
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: predicate
+  - kind: body_contains
+    value: handler
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Require authentication for /actuator/mappings, or disable it in production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

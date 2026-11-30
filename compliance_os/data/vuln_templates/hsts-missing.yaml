@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: hsts-missing
+info:
+  name: Strict-Transport-Security absent
+  severity: medium
+  category: configuration
+  description: The HTTPS response carries no Strict-Transport-Security header, so a first-visit downgrade
+    or a stripped redirect can keep the browser on plain HTTP for later visits.
+  tags:
+  - headers
+  - tls
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header_absent
+    name: strict-transport-security
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: 'Send Strict-Transport-Security: max-age=31536000; includeSubDomains on all HTTPS responses,
+  and add preload once every subdomain is HTTPS-only.'
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

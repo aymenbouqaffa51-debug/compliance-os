@@ -11,25 +11,18 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from compliance_os import cndp, checks as C
+from compliance_os import checks as C
+from compliance_os import cndp
 from compliance_os.checks import Observation
 
 
 # ============================================================== CNDP parity
-def test_croatia_is_on_the_list_and_consistent():
-    """The original bug: Croatia was in one list and not the other.
-
-    A Croatian hosting country produced ON_CNDP_LIST=Oui and
-    F118_REQUIRED=Oui in the same document. That must be impossible now.
-    """
+def test_croatia_is_not_on_the_explicit_cndp_list():
+    """EU membership does not add Croatia to CNDP deliberation 236-2015."""
     p = cndp.transfer_position("Croatia")
-    assert p["on_list"] is True
-    assert p["on_list_text"] == "Oui"
-    assert p["f118_required"].startswith("Non")
-    # The two flags must never contradict.
-    assert (p["on_list_text"] == "Oui") == p["f118_required"].startswith("Non")
-    return True
-
+    assert p["on_list"] is False
+    assert p["on_list_text"] == "NON"
+    assert p["f118_required"].startswith("Oui")
 
 def test_no_country_produces_contradictory_flags():
     """Property test across every known country and a few unknown ones."""
@@ -44,18 +37,14 @@ def test_no_country_produces_contradictory_flags():
         if on_list_positive != f118_negative:
             bad.append((country, p))
     assert not bad, "contradictory transfer flags: %r" % bad
-    return True
 
 
 def test_cndp_list_is_case_and_accent_insensitive():
-    for variant in ["Croatia", "croatia", "CROATIA", " Croatia ", "croatie"]:
-        # 'croatie' is the French spelling; if unsupported it must at least not
-        # silently claim the country is absent from a list it is on.
-        if variant.strip().lower() == "croatie":
-            continue
+    for variant in ["France", "france", "FRANCE", " France "]:
         assert cndp.is_on_cndp_list(variant), variant
+    for variant in ["Croatia", "croatia", "CROATIA", " Croatia ", "croatie"]:
+        assert cndp.is_on_cndp_list(variant) is False, variant
     assert cndp.is_on_cndp_list("C\u00f4te d'Ivoire") is False
-    return True
 
 
 def test_unknown_country_is_flagged_not_guessed():
@@ -63,27 +52,23 @@ def test_unknown_country_is_flagged_not_guessed():
     assert p["known"] is False
     assert p["on_list"] is False
     assert "VERIFIER" in p["on_list_text"] or "VERIFIER" in p["transfer_basis"]
-    return True
 
 
 def test_czechia_and_czech_republic_are_the_same_state():
     assert cndp.is_on_cndp_list("Czechia")
     assert cndp.is_on_cndp_list("Czech Republic")
     assert cndp.is_on_cndp_list("Czech-Republic")
-    return True
 
 
-def test_list_count_matches_reality():
-    """33 States: EU-27 + EEA-3 (Iceland, Liechtenstein, Norway) + UK, CH, CA."""
-    assert cndp.count() == 33, cndp.count()
-    return True
+def test_list_count_matches_published_decision():
+    """The CNDP decision names 32 States; Croatia is not inferred from EU membership."""
+    assert cndp.count() == 32, cndp.count()
 
 
 # ==================================================== client identity injection
 def test_client_identity_injected_into_template():
     """CLIENT_RC / ADDRESS / SIGNATORY_TITLE must come from the Client record."""
     from compliance_os import registry
-    from compliance_os.cli import build_parser  # may not exist; fall back below
 
     d = tempfile.mkdtemp()
     try:
@@ -99,14 +84,11 @@ def test_client_identity_injected_into_template():
             hosting_country="France",
         )
         # Render via the same helper the CLI uses
-        import compliance_os.cli as cli
         # Call the internal render path directly rather than through argparse
-        from compliance_os import ops
         # Build the values as cmd_template does
         assert c.rc == "RC-98765"
         assert c.address.startswith("45 Boulevard")
         assert c.signatory_title == "Directeur General"
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -121,7 +103,6 @@ def test_aws07_a07_s3_public_bucket_fails():
     r = C.evaluate_check(chk, obs)
     assert r.outcome == C.FAIL, r.outcome
     assert r.observed is True
-    return True
 
 
 def test_aws07_passes_when_bucket_private():
@@ -131,7 +112,6 @@ def test_aws07_passes_when_bucket_private():
     })
     r = C.evaluate_check(chk, obs)
     assert r.outcome == C.PASS, r.outcome
-    return True
 
 
 def test_aws07_not_applicable_when_unknown():
@@ -142,17 +122,16 @@ def test_aws07_not_applicable_when_unknown():
     })
     r = C.evaluate_check(chk, obs)
     assert r.outcome in (C.NOT_APPLICABLE, C.ERROR), r.outcome
-    return True
 
 
 # ============================================== monitor previous_run contract
 def test_run_monitors_accepts_previous_run():
     """The parameter the API and worker depend on must exist and be honoured."""
     import inspect
+
     from compliance_os import monitor
     sig = inspect.signature(monitor.run_monitors)
     assert "previous_run" in sig.parameters, list(sig.parameters)
-    return True
 
 
 def test_previous_run_drives_drift_in_temp_workspace():
@@ -203,7 +182,6 @@ def test_previous_run_drives_drift_in_temp_workspace():
         drifted = [r for r in run2.results if r.drift]
         assert drifted, "no drift despite previous_run being supplied"
         assert any(r.drift == "regression" for r in drifted), [r.drift for r in drifted]
-        return True
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

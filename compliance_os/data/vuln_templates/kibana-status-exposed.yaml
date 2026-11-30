@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: kibana-status-exposed
+info:
+  name: Kibana status API exposed
+  severity: low
+  category: panel
+  description: The Kibana status API answers without authentication and reports the exact version,
+    which is enough to select a matching vulnerability.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/status
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"version"'
+  - kind: body_contains
+    value: '"number"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable Kibana authentication and keep the instance on a private network.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

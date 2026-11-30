@@ -1,0 +1,19 @@
+id: eu-psd2-psr
+name: EU Payment Services Directive 2 (PSD2) and Payment Services Regulation
+version: '2015'
+locale: en
+authority: European Union - European Parliament and Council
+source_url: https://eur-lex.europa.eu/eli/dir/2015/2366/oj
+description: European payment services framework with strong customer authentication, incident reporting
+  and third-party access duties for payment institutions. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: eu
+catalogue_type: reference
+sector: financial services
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Union - European Parliament and Council

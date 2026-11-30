@@ -1,0 +1,386 @@
+id: soc-3
+name: SOC 3 — General use trust services report
+version: TSC 2017 rev. 2022
+locale: en
+authority: AICPA — Trust Services Criteria
+source_url: https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services
+description: 'The general-use variant of a SOC examination. Unlike a SOC 2 report it contains no detail
+  an auditor would consider confidential, so it can be published on a trust page and given to anyone.
+  Every objective here is written so it can appear in a public document: it states what is achieved, not
+  how, and reveals no architecture, no supplier names and no weaknesses. Covers the five trust services
+  categories.'
+disclaimer: This file does not reproduce AICPA text under copyright and is not an opinion. A SOC 3 report
+  is issued by a licensed firm and is only meaningful alongside that report. The objectives here are deliberately
+  general because the output is published; use the SOC 2 selection when detail is needed for customers
+  or auditors.
+controls:
+- id: SOC3-SEC-1
+  title: Access to systems and data is limited to authorised people
+  ref: TSC CC6.1
+  theme: Security
+  objective: Only people who have been authorised, and who need the access to do their work, can reach
+    the systems and data covered by the report.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access review completed for the reporting period, confirming each account was authorised
+  - Permission export showing the access in force at period end
+  - Record that access removed during the period was removed promptly
+  guidance: A public reader only needs to know access is controlled and reviewed. The mechanics belong
+    in the SOC 2 report behind the trust page.
+  maps_to:
+  - A.5.15
+  - A.8.2
+- id: SOC3-SEC-2
+  title: Users are identified and authenticated before access is granted
+  ref: TSC CC6.1
+  theme: Security
+  objective: Each person reaches the service through a unique identity that is authenticated, so activity
+    can be attributed to an individual.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Identity configuration showing unique accounts and the authentication method in force
+  - Sample of authentication events for the period
+  - Record confirming multi-factor authentication is required for administrative access
+  guidance: Say that unique identities and multi-factor authentication are used. Readers of a trust page
+    understand these phrases and they are the ones they look for.
+  maps_to:
+  - A.5.16
+  - A.8.5
+- id: SOC3-SEC-3
+  title: Changes to systems are authorised and tested before release
+  ref: TSC CC8.1
+  theme: Security
+  objective: Changes to the service are authorised, tested and approved before they reach customers, and
+    the released change matches what was approved.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Change records for the period showing authorisation and testing
+  - Sample of changes traced from request to release
+  - Record confirming separation between the person who develops and the person who releases
+  guidance: The publishable statement is that no change reaches customers without approval and testing.
+    Keep the sampling evidence internal for the auditor.
+  maps_to:
+  - A.8.32
+  - A.8.29
+- id: SOC3-SEC-4
+  title: Systems are protected against known vulnerabilities
+  ref: TSC CC7.1
+  theme: Security
+  objective: Known weaknesses in the service and its dependencies are identified and addressed within
+    defined timeframes according to their severity.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Vulnerability identification activity performed for the period, with the schedule
+  - Remediation records showing severity against the timeframe applied
+  - Record of the last authorised security assessment and the remediation it produced
+  guidance: Describe the activity as security assessment and remediation. Avoid naming a specific technique
+    in a published document; the commitment is to the outcome, not the method.
+  maps_to:
+  - A.8.8
+  - A.8.29
+- id: SOC3-SEC-5
+  title: Security events are monitored and investigated
+  ref: TSC CC7.2
+  theme: Security
+  objective: Activity on the service is monitored for security events, and events that matter are investigated
+    and resolved.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Monitoring activity description and the coverage for the period
+  - Incident register from the period with resolution recorded
+  - Record that a detected event was investigated and closed
+  guidance: Publish that monitoring happens and incidents are managed. The detection rules and thresholds
+    stay in the detailed report.
+  maps_to:
+  - A.8.16
+  - A.8.15
+- id: SOC3-SEC-6
+  title: Security incidents are managed to resolution
+  ref: TSC CC7.3
+  theme: Security
+  objective: Incidents affecting the service are identified, assessed and resolved, and customers are
+    informed of incidents that affect them.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Incident management procedure in force for the period
+  - Incident register showing identification, assessment and resolution
+  - Record of customer notification for the incidents that required it
+  guidance: A trust page claim about incident handling ages well only if the notification promise matches
+    the contract. Check the two agree before publishing.
+  maps_to:
+  - A.5.24
+  - A.5.26
+- id: SOC3-SEC-7
+  title: Data is protected in transit and at rest
+  ref: TSC CC6.7
+  theme: Security
+  objective: Customer data is protected while it moves over networks and while it is stored, using encryption
+    appropriate to its sensitivity.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Configuration showing encryption in force for data in transit and at rest
+  - Record confirming the encryption coverage was verified in the period
+  - Statement of the protection applied to backups
+  guidance: This is the single most-read claim on a trust page. State it plainly and make sure the detail
+    behind it is accurate for every store, including backups.
+  maps_to:
+  - A.8.24
+  - A.5.14
+- id: SOC3-SEC-8
+  title: Physical access to infrastructure is controlled
+  ref: TSC CC6.4
+  theme: Security
+  objective: The facilities that host the service are protected from unauthorised physical access, and
+    access to them is recorded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Description of the physical controls protecting the hosting environment
+  - Provider assurance report covering the period, where hosting is outsourced
+  - Record confirming the physical control description was reviewed in the period
+  guidance: Where hosting is outsourced, rely on the provider report and say so. Claiming physical controls
+    you do not operate is the easiest way to make a published statement wrong.
+  maps_to:
+  - A.7.1
+  - A.7.4
+- id: SOC3-AVL-1
+  title: The service is available as committed
+  ref: TSC A1.1
+  theme: Availability
+  objective: The service performs at the level committed to customers, and performance against that commitment
+    is measured.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Availability measurement for the period against the committed level
+  - Monitoring configuration covering the components that deliver the service
+  - Record of any period where the commitment was not met, with the cause
+  guidance: Publish the commitment and the achieved figure. A trust page that states a target but no measurement
+    invites the reader to assume the target was missed.
+  maps_to:
+  - A.8.16
+  - A.8.14
+- id: SOC3-AVL-2
+  title: Capacity is managed to meet demand
+  ref: TSC A1.2
+  theme: Availability
+  objective: Capacity is monitored and adjusted so the service continues to meet its commitments as demand
+    grows.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Capacity monitoring covering the resources that constrain the service
+  - Record of capacity reviewed in the period and adjusted where needed
+  - Evidence of a capacity change made in response to observed demand
+  guidance: Keep this general in public. The specific thresholds and scaling rules belong to the detailed
+    report.
+  maps_to:
+  - A.8.16
+  - A.8.14
+- id: SOC3-AVL-3
+  title: Recovery from disruption is planned and tested
+  ref: TSC A1.3
+  theme: Availability
+  objective: The service can be recovered after a disruption within the committed recovery expectation,
+    and recovery has been demonstrated during the period.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Recovery arrangements documented for the service
+  - Test of the recovery arrangements performed in the period, with the outcome
+  - Comparison of the recovery achieved against the committed expectation
+  guidance: Say that recovery was tested and the expectation was met, or state the exception. A test claim
+    with no result is the weakest sentence a trust page can carry.
+  maps_to:
+  - A.5.29
+  - A.5.30
+  - A.8.13
+- id: SOC3-PI-1
+  title: Processing is complete and accurate as committed
+  ref: TSC PI1.1
+  theme: Processing integrity
+  objective: The service processes data completely, accurately and in the manner committed, and errors
+    are detected and corrected.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Processing controls in force for the period, with their results
+  - Reconciliation or validation performed showing completeness and accuracy
+  - Record of an error detected and corrected by those controls
+  guidance: Processing integrity claims only mean something with a stated scope. Say which processing
+    is covered.
+  maps_to:
+  - A.8.16
+  - A.5.14
+- id: SOC3-PI-2
+  title: Inputs and outputs are validated
+  ref: TSC PI1.2
+  theme: Processing integrity
+  objective: Data entering and leaving the service is validated, so malformed or out-of-range data is
+    rejected rather than silently processed.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Validation controls applied to service inputs, with their coverage
+  - Records of rejected inputs and how they were handled
+  - Record confirming validation coverage was reviewed in the period
+  guidance: Validation is a safe public claim and a genuinely useful one for a customer reading a trust
+    page. It does not require describing the rules.
+  maps_to:
+  - A.8.26
+  - A.8.28
+- id: SOC3-CONF-1
+  title: Confidential information is protected and used as agreed
+  ref: TSC C1.1
+  theme: Confidentiality
+  objective: Information the organisation has agreed to keep confidential is identified, protected throughout
+    its life, and used only as the agreement permits.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Description of the categories of information treated as confidential
+  - Controls protecting that information, confirmed in force for the period
+  - Record confirming confidential information was disposed of as agreed
+  guidance: Name the categories, not the customers. A trust page that lists client names to prove confidentiality
+    has missed the point.
+  maps_to:
+  - A.5.12
+  - A.8.12
+  - A.5.34
+- id: SOC3-CONF-2
+  title: Confidential information is destroyed when no longer required
+  ref: TSC C1.2
+  theme: Confidentiality
+  objective: Confidential information is destroyed or returned when it is no longer needed or the relationship
+    ends, and the destruction is recorded.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Retention and destruction rules applied to confidential information
+  - Destruction records for the period
+  - Record covering the return or destruction obligations at the end of a relationship
+  guidance: Mention residual copies in backups on the trust page only if the commitment covers them. If
+    it does not, keep the claim narrow.
+  maps_to:
+  - A.8.10
+  - A.5.33
+- id: SOC3-PRIV-1
+  title: Personal information is collected with notice and consent as required
+  ref: TSC P1.1
+  theme: Privacy
+  objective: Personal information is collected for stated purposes, with the notice and consent the commitment
+    and applicable law require.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Privacy notice published and current for the period
+  - Record confirming the notice matches the information collected
+  - Record of consent captured where consent is the basis
+  guidance: The notice is public already, so claiming it aligns with practice is safe to publish and straightforward
+    to verify internally.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: SOC3-PRIV-2
+  title: Individuals can access and correct their personal information
+  ref: TSC P2.1
+  theme: Privacy
+  objective: Individuals can reach the organisation about their personal information and obtain access
+    to it or have it corrected, within the periods required.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Published route for individuals to make a request
+  - Requests handled in the period, with response dates
+  - Record confirming responses met the required period
+  guidance: Publish that a route exists and requests are answered within the statutory period. Do not
+    publish the volume of requests.
+  maps_to:
+  - A.5.34
+  - A.5.18
+- id: SOC3-PRIV-3
+  title: Personal information is disclosed to third parties as committed
+  ref: TSC P4.1
+  theme: Privacy
+  objective: Personal information is disclosed to third parties only for the purposes and to the parties
+    the commitment describes, and the recipients protect it.
+  applicability: conditional
+  condition: client.handles_personal_data and client.transfers_abroad
+  weight: 2.0
+  evidence:
+  - Description of the third parties that receive personal information and why
+  - Agreements in force with each recipient covering protection of the information
+  - Record confirming disclosures in the period matched the description
+  guidance: This is the claim that most often conflicts with a sub-processor list elsewhere on the site.
+    Check both say the same thing.
+  maps_to:
+  - A.5.19
+  - A.5.14
+  - A.5.34
+- id: SOC3-PRIV-4
+  title: Personal information is protected and retained as committed
+  ref: TSC P4.2
+  theme: Privacy
+  objective: Personal information is protected against unauthorised access and kept only for the period
+    the commitment states.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 3.0
+  evidence:
+  - Protection applied to personal information, confirmed in force for the period
+  - Retention rules for personal information and evidence they are applied
+  - Record confirming information past its retention period was removed
+  guidance: Combine the protection and retention claims carefully. Protection that is true but retention
+    that is unenforced turns a safe statement into a liability.
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - A.8.24
+- id: SOC3-PRIV-5
+  title: Personal information handling is monitored for compliance with commitments
+  ref: TSC P8.1
+  theme: Privacy
+  objective: The organisation monitors whether its actual handling of personal information matches what
+    it has committed, and corrects it where it does not.
+  applicability: conditional
+  condition: client.handles_personal_data
+  weight: 2.0
+  evidence:
+  - Monitoring activity covering the privacy commitments, with its schedule
+  - Results for the period
+  - Record of a discrepancy found and corrected
+  guidance: The honest publishable claim is that handling is monitored and discrepancies are corrected,
+    not that no discrepancy has ever occurred.
+  maps_to:
+  - A.5.34
+  - A.8.16
+- id: SOC3-SEC-9
+  title: Staff are trained on the security and privacy responsibilities relevant to their role
+  ref: TSC CC1.4
+  theme: Security
+  objective: People who work on the service are trained on the security and privacy responsibilities that
+    apply to their role, and completion is tracked.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Training material covering the responsibilities by role
+  - Completion record for the period, with names and dates
+  - Record of training refreshed when a responsibility changed
+  guidance: A safe and accurate public statement is that staff are trained and completion is tracked.
+    Naming the training provider is unnecessary detail.
+  maps_to:
+  - A.6.3
+  - A.5.34
+catalogue_type: curated
+category: security
+region: us
+jurisdiction: AICPA (United States attestation standard)

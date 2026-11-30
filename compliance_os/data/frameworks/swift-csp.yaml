@@ -1,0 +1,192 @@
+id: swift-csp
+name: SWIFT Customer Security Controls Framework (CSCF) v2025 - principle-level selection
+version: '2025'
+locale: en
+authority: SWIFT - Society for Worldwide Interbank Financial Telecommunication
+source_url: https://www.swift.com/myswift/customer-security-programme-csp
+description: Principle-level selection from the SWIFT Customer Security Controls Framework v2025, covering
+  the eight principles that organise the mandatory and advisory controls for the operating environment
+  of SWIFT users, with two named control areas.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the standard. Check every item against the official text, and take qualified advice,
+  before relying on it.
+controls:
+- id: SWIFT-P1
+  title: Restrict internet access and protect critical systems
+  ref: Principle 1
+  theme: Secure Your Environment
+  objective: The SWIFT-related infrastructure is separated from the general corporate estate, and internet
+    access from it is restricted to the documented paths.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Architecture diagram showing the boundary around the SWIFT zone
+  - Firewall or policy export listing permitted flows
+  - Evidence of the last review of permitted access
+  maps_to:
+  - A.8.20
+  - A.8.22
+  - A.5.23
+- id: SWIFT-P2
+  title: Reduce attack surface and vulnerabilities
+  ref: Principle 2
+  theme: Secure Your Environment
+  objective: Systems in scope are hardened against a defined baseline, kept patched within a stated window,
+    and scanned for vulnerabilities on a regular cadence.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Hardening baseline and the benchmark it follows
+  - Patch record showing the interval within the stated window
+  - Vulnerability scan results for the period
+  maps_to:
+  - A.8.8
+  - A.8.9
+  - A.8.19
+- id: SWIFT-P3
+  title: Physically secure the environment
+  ref: Principle 3
+  theme: Secure Your Environment
+  objective: Rooms and equipment hosting the in-scope systems are physically protected, with entry recorded
+    and environmental risk addressed.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 4.0
+  evidence:
+  - Physical zone plan with the in-scope equipment marked
+  - Access log for the room in the current period
+  - Environmental protection measures in place
+  maps_to:
+  - A.7.1
+  - A.7.2
+  - A.7.4
+- id: SWIFT-P4
+  title: Prevent compromise of credentials
+  ref: Principle 4
+  theme: Know and Limit Access
+  objective: Credentials for in-scope systems follow a documented policy, and multi-factor authentication
+    is required for interactive and, where applicable, non-interactive access.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Password or credential policy with its parameters
+  - MFA configuration showing which access paths it covers
+  - List of any access path excluded from MFA with a reason
+  maps_to:
+  - A.5.17
+  - A.8.5
+  - MA05-20-11
+- id: SWIFT-P5
+  title: Manage identities and segregate privileges
+  ref: Principle 5
+  theme: Know and Limit Access
+  objective: Each operator has a unique identity, privileges are separated so no single person can both
+    initiate and approve, and access is removed when the role ends.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Identity list for in-scope systems showing uniqueness
+  - Privilege separation matrix for the payment path
+  - Leaver evidence showing timely removal
+  maps_to:
+  - A.5.15
+  - A.5.16
+  - A.5.18
+  - A.5.3
+- id: SWIFT-P6
+  title: Detect anomalous activity to systems or transaction records
+  ref: Principle 6
+  theme: Detect and Respond
+  objective: In-scope systems log security-relevant events to a protected store, integrity of records
+    is checked, and monitoring exists for the conditions that precede fraud.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Logging configuration with retention and protection
+  - Integrity check performed on the record store
+  - Monitoring rules for anomalous transaction or login behaviour
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: SWIFT-P7
+  title: Plan for incident response and information sharing
+  ref: Principle 7
+  theme: Detect and Respond
+  objective: A tested incident response plan covers the payment path, and knowledge of an incident reaches
+    the parties the programme requires without delay.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 4.5
+  evidence:
+  - Incident response plan covering the in-scope systems
+  - Record of the last exercise and what it changed
+  - Notification path to the supervisor and to counterparties
+  maps_to:
+  - A.5.24
+  - A.5.26
+  - MA05-20-07
+- id: SWIFT-P8
+  title: Raise security awareness and train staff
+  ref: Principle 8
+  theme: Detect and Respond
+  objective: Staff with access to in-scope systems are trained for their role and tested on the behaviours
+    that matter, including payment fraud patterns.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 3.5
+  evidence:
+  - Training curriculum and the record of completion
+  - Result of the most recent awareness check
+  - Role-specific content for operators of the payment path
+  maps_to:
+  - A.6.3
+  - A.7.7
+- id: SWIFT-MFA
+  title: Multi-factor authentication for operator access
+  ref: Control 4.2
+  theme: Know and Limit Access
+  objective: Operator access to the SWIFT interface requires at least two independent factors, with no
+    shared token and a documented recovery path that does not weaken the second factor.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - MFA enrolment record per operator
+  - Token inventory showing no shared assignment
+  - Recovery procedure and evidence of a completed recovery
+  maps_to:
+  - A.8.5
+  - A.5.17
+- id: SWIFT-LOG
+  title: Logging and monitoring of the payment path
+  ref: Control 6.4
+  theme: Detect and Respond
+  objective: Security events from the interface and its supporting systems are centralised, time synchronised,
+    and reviewed for the events the framework names.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 4.5
+  evidence:
+  - Central log destination with the sources feeding it
+  - Time synchronisation configuration
+  - Review record for the log period
+  maps_to:
+  - A.8.15
+  - A.8.17
+  - A.8.16
+category: financial
+region: global
+catalogue_type: curated
+sector: financial services
+granularity: principle (8 CSCF principles plus two named control areas)
+coverage_note: The CSCF v2025 publishes 32 controls (24 mandatory, 8 advisory) across eight principles,
+  with applicability by architecture type A1-A4 and B. This selection keeps one control per principle
+  plus multi-factor authentication and logging, so it reports principle coverage and not attestation readiness
+  under a specific architecture.
+jurisdiction: SWIFT - Society for Worldwide Interbank Financial Telecommunication

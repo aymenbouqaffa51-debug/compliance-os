@@ -1,0 +1,19 @@
+id: qatar-nia-2
+name: Qatar National Information Assurance framework (NIA v2.0)
+version: '2.0'
+locale: en
+authority: National Cyber Security Agency - State of Qatar
+source_url: https://www.ncsa.govqa/
+description: National information assurance controls for Qatari government entities and critical infrastructure,
+  issued by the National Cyber Security Agency. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: government
+region: mena
+catalogue_type: reference
+sector: government
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: National Cyber Security Agency - State of Qatar

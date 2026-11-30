@@ -1,0 +1,19 @@
+id: iso-27005-2022
+name: ISO/IEC 27005:2022
+version: '2022'
+locale: en
+authority: ISO/IEC
+source_url: https://www.iso.org/standard/80585.html
+description: Guidance for managing information security risks. Reference entry only; no assessment controls
+  are shipped.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: security
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISO/IEC

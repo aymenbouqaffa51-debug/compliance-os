@@ -1,0 +1,33 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: werkzeug-debugger-exposed
+info:
+  name: Werkzeug interactive debugger exposed
+  severity: critical
+  category: configuration
+  description: The Werkzeug debugger is reachable. Its console evaluates arbitrary Python for anyone
+    who can reach the traceback and the PIN is disclosed or guessable, which is remote code execution
+    rather than information disclosure.
+  tags:
+  - debug
+  - python
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 500
+  - kind: body_contains
+    value: Werkzeug Debugger
+  - kind: body_contains
+    value: console
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Enable the debugger only on a developer machine; never set debug=True on a reachable
+  deployment.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: subdomain-takeover-s3
+info:
+  name: 'Subdomain takeover fingerprint: S3'
+  severity: high
+  category: configuration
+  description: The hostname answers with an S3 NoSuchBucket error. The bucket named by the DNS record
+    no longer exists, so anyone who creates it in the same region can serve content on this hostname.
+  tags:
+  - takeover
+  - dns
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 404
+  - kind: body_contains
+    value: NoSuchBucket
+controls:
+- ISO-A.8.9
+- SOC2-CC6.6
+remediation: Remove the dangling DNS record, or re-create the bucket in the region the record points
+  at. Then audit every CNAME in the zone for the same pattern.
+references:
+- https://owasp.org/www-community/attacks/Subdomain_takeover
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

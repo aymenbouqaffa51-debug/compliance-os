@@ -1,0 +1,19 @@
+id: mas-trm
+name: MAS Technology Risk Management Guidelines
+version: '2021'
+locale: en
+authority: Monetary Authority of Singapore
+source_url: https://www.mas.gov.sg/regulation/guidelines/technology-risk-management-guidelines
+description: Technology risk management expectations for MAS-regulated financial institutions. Reference
+  entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: apac
+catalogue_type: reference
+sector: financial
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Monetary Authority of Singapore

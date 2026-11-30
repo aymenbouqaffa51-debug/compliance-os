@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: php-version-disclosure
+info:
+  name: PHP version disclosed
+  severity: low
+  category: fingerprint
+  description: The X-Powered-By header discloses the PHP version, which pins the runtime to a known
+    vulnerability range.
+  tags:
+  - banner
+  - php
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: x-powered-by
+    value: PHP/
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Set expose_php=Off, and keep the PHP runtime patched. The banner alone is not a vulnerability.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

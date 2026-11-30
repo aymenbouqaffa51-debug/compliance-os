@@ -1,0 +1,18 @@
+id: morocco-cyber-incident-management-reference
+name: Morocco DGSSI Cybersecurity Incident Management Reference
+version: '2023'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/referentiel-de-gestion-des-incidents-de-cybersecurite/
+description: DGSSI reference for organising cybersecurity incident management and response. Reference
+  entry only.
+disclaimer: Reference catalogue entry only. It is not a complete incident-response control set or a substitute
+  for the applicable incident reporting rules.
+controls: []
+category: security
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: government
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

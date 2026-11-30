@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-package-json
+info:
+  name: package.json leakage
+  severity: low
+  category: exposure
+  description: package.json is served. It discloses the exact dependency set and versions, which lets
+    an attacker pick a matching known vulnerability instead of guessing.
+  tags:
+  - exposure
+  - javascript
+http:
+- method: GET
+  path: /package.json
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"dependencies"'
+  - kind: body_contains
+    value: '"version"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Bundle the manifest rather than serving it, and keep the lockfile out of the web root.
+  Treat this as a targeting aid, not a vulnerability by itself.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

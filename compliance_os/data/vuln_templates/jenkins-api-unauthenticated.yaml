@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: jenkins-api-unauthenticated
+info:
+  name: Jenkins API unauthenticated
+  severity: high
+  category: panel
+  description: The Jenkins JSON API answers without authentication. Job names, build results and SCM
+    URLs are disclosed, and unauthenticated script consoles are a common follow-on.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/json
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"_class"'
+  - kind: body_contains
+    value: '"jobs"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Enable Jenkins security realm authentication (matrix or role-based) for all users.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

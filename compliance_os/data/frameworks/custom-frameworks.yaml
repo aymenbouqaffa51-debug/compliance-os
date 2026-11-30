@@ -1,0 +1,338 @@
+id: custom-frameworks
+name: Custom Frameworks — référentiels internes et clients
+version: scaffold 1
+locale: en
+authority: Défini par le client
+source_url: ''
+description: 'Référentiel personnalisable : exigences internes, questionnaire d''acheteur, cahier des
+  charges sectoriel ou référentiel national non couvert par un jeu livré. Le jeu inclus est un échafaudage
+  de vingt questions récurrentes, destiné à être remplacé par les exigences réelles de l''organisation.'
+disclaimer: Les contrôles CUSTOM-* sont des modèles, pas une norme. Ils ne sont adossés à aucun référentiel
+  publié et ne doivent pas être présentés comme tels à un client ou à un auditeur. Remplacez-les par vos
+  exigences réelles avant toute utilisation en production.
+controls:
+- id: CUSTOM-01
+  title: Politique de sécurité de l'information
+  ref: CUSTOM-01
+  theme: Gouvernance
+  objective: Une politique de sécurité approuvée par la direction définit les règles applicables à l'ensemble
+    du personnel et des prestataires, et elle est revue à intervalle défini.
+  weight: 3.0
+  evidence:
+  - Politique approuvée et datée
+  - Preuve de diffusion
+  - Historique des revues
+  maps_to:
+  - A.5.1
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-02
+  title: Attribution des responsabilités de sécurité
+  ref: CUSTOM-02
+  theme: Gouvernance
+  objective: Les responsabilités de sécurité sont attribuées nominativement, connues des équipes et documentées,
+    avec un responsable désigné pour la sécurité de l'information.
+  weight: 2.5
+  evidence:
+  - Organigramme des responsabilités
+  - Fiches de fonction
+  maps_to:
+  - A.5.4
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-03
+  title: Inventaire des actifs
+  ref: CUSTOM-03
+  theme: Actifs
+  objective: Les actifs informationnels et techniques sont inventoriés, associés à un propriétaire et
+    classifiés par sensibilité, avec une revue périodique.
+  weight: 3.0
+  evidence:
+  - Inventaire avec propriétaires
+  - Classification appliquée
+  - Preuve de revue
+  maps_to:
+  - A.5.9
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-04
+  title: Contrôle d'accès et moindre privilège
+  ref: CUSTOM-04
+  theme: Accès
+  objective: L'accès aux systèmes et données est accordé selon le besoin métier, avec comptes nominatifs,
+    moindre privilège et revue périodique des habilitations.
+  weight: 3.5
+  evidence:
+  - Matrice des accès
+  - Preuve de revue
+  - Preuve de retrait au départ
+  maps_to:
+  - A.5.15
+  - A.8.2
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-05
+  title: Authentification multifacteur
+  ref: CUSTOM-05
+  theme: Accès
+  objective: L'authentification multifacteur est exigée pour les accès distants, les comptes à privilèges
+    et les services exposés à Internet.
+  weight: 3.5
+  evidence:
+  - Périmètre MFA documenté
+  - Preuve d'application
+  maps_to:
+  - A.8.5
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-06
+  title: Gestion des comptes et des départs
+  ref: CUSTOM-06
+  theme: Accès
+  objective: 'Le cycle de vie des comptes est maîtrisé : création autorisée, suspension rapide et suppression
+    au départ, avec un délai de révocation mesuré.'
+  weight: 3.0
+  evidence:
+  - Procédure d'arrivée et de départ
+  - Preuve de révocation dans les délais
+  maps_to:
+  - A.5.16
+  - A.5.18
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-07
+  title: Chiffrement en transit
+  ref: CUSTOM-07
+  theme: Cryptographie
+  objective: Les données sont chiffrées en transit sur tous les réseaux non maîtrisés, avec des protocoles
+    et suites cryptographiques à jour.
+  weight: 3.5
+  evidence:
+  - Inventaire des flux avec chiffrement
+  - Configuration TLS vérifiée
+  maps_to:
+  - A.8.24
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-08
+  title: Chiffrement au repos
+  ref: CUSTOM-08
+  theme: Cryptographie
+  objective: Les données sensibles sont chiffrées au repos, avec une gestion des clés documentée et une
+    séparation des rôles d'administration des clés.
+  weight: 3.5
+  evidence:
+  - Preuve de chiffrement au repos
+  - Procédure de gestion des clés
+  maps_to:
+  - A.8.24
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-09
+  title: Gestion des vulnérabilités
+  ref: CUSTOM-09
+  theme: Exploitation
+  objective: Les vulnérabilités techniques sont identifiées par des analyses régulières et corrigées selon
+    des délais définis par criticité, avec suivi des exceptions.
+  weight: 3.5
+  evidence:
+  - Rapports d'analyse
+  - Délais de correction par criticité
+  - Registre des exceptions
+  maps_to:
+  - A.8.8
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-10
+  title: Gestion des correctifs
+  ref: CUSTOM-10
+  theme: Exploitation
+  objective: Les correctifs de sécurité des systèmes et applications sont appliqués selon un calendrier
+    défini, avec une traçabilité des applications réalisées.
+  weight: 3.0
+  evidence:
+  - Politique de correctifs avec délais
+  - Preuve d'application
+  maps_to:
+  - A.8.8
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-11
+  title: Journalisation et surveillance
+  ref: CUSTOM-11
+  theme: Exploitation
+  objective: Les événements de sécurité sont journalisés, centralisés, protégés contre l'altération et
+    revus, avec une durée de conservation définie.
+  weight: 3.5
+  evidence:
+  - Sources de journaux
+  - Durée de conservation
+  - Preuve de revue
+  maps_to:
+  - A.8.15
+  - A.8.16
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-12
+  title: Sauvegarde et restauration
+  ref: CUSTOM-12
+  theme: Continuité
+  objective: Les données sont sauvegardées selon une politique définie et une restauration est réellement
+    testée à intervalle planifié, avec un résultat conservé.
+  weight: 3.5
+  evidence:
+  - Politique de sauvegarde
+  - Preuve de restauration testée
+  maps_to:
+  - A.8.13
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-13
+  title: Gestion des incidents de sécurité
+  ref: CUSTOM-13
+  theme: Incidents
+  objective: Un incident de sécurité est détecté, qualifié, traité et documenté selon une procédure définie,
+    avec une information des parties prenantes concernées.
+  weight: 3.5
+  evidence:
+  - Procédure de réponse
+  - Registre des incidents
+  - Post-mortem d'un incident
+  maps_to:
+  - A.5.26
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-14
+  title: Notification de violation de données
+  ref: CUSTOM-14
+  theme: Incidents
+  objective: Une violation de données personnelles est qualifiée et notifiée à l'autorité compétente et
+    aux personnes concernées dans les délais applicables.
+  weight: 3.5
+  evidence:
+  - Procédure de notification avec délais
+  - Registre des violations évaluées
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-15
+  title: Sécurité des fournisseurs et sous-traitants
+  ref: CUSTOM-15
+  theme: Tiers
+  objective: Les fournisseurs et sous-traitants sont évalués avant contractualisation, liés par des exigences
+    de sécurité écrites et suivis pendant la relation.
+  weight: 3.0
+  evidence:
+  - Évaluations fournisseurs
+  - Clauses de sécurité
+  - Registre des tiers
+  maps_to:
+  - A.5.19
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-16
+  title: Localisation et transfert des données
+  ref: CUSTOM-16
+  theme: Données
+  objective: La localisation des données est connue et documentée, et tout transfert hors du territoire
+    repose sur une base documentée et une analyse d'impact.
+  weight: 3.0
+  evidence:
+  - Cartographie de localisation
+  - Base de transfert documentée
+  maps_to:
+  - A.5.14
+  - MA09-08-05
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-17
+  title: Durée de conservation et suppression
+  ref: CUSTOM-17
+  theme: Données
+  objective: Une durée de conservation est définie par catégorie de données et appliquée, avec une preuve
+    de suppression à l'échéance.
+  weight: 3.0
+  evidence:
+  - Tableau des durées de conservation
+  - Preuve de purge
+  maps_to:
+  - A.5.33
+  - A.8.10
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-18
+  title: Sécurité du développement
+  ref: CUSTOM-18
+  theme: Applications
+  objective: 'Le cycle de développement intègre des exigences de sécurité : revue de code, analyse des
+    dépendances et tests avant mise en production.'
+  weight: 3.0
+  evidence:
+  - Guide de développement sécurisé
+  - Preuve de revue
+  - Analyse de dépendances
+  maps_to:
+  - A.8.25
+  - A.8.28
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-19
+  title: Sensibilisation du personnel
+  ref: CUSTOM-19
+  theme: Personnes
+  objective: Le personnel reçoit une sensibilisation à la sécurité à l'arrivée et à intervalle défini,
+    avec une traçabilité de la réalisation.
+  weight: 2.0
+  evidence:
+  - Programme de sensibilisation
+  - Registre de participation
+  maps_to:
+  - A.6.3
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+- id: CUSTOM-20
+  title: Continuité et reprise d'activité
+  ref: CUSTOM-20
+  theme: Continuité
+  objective: Un plan de continuité couvre les services critiques, définit des objectifs de reprise et
+    il est testé à intervalle planifié.
+  weight: 3.0
+  evidence:
+  - Plan de continuité
+  - Objectifs RTO/RPO
+  - Preuve de test
+  maps_to:
+  - A.5.29
+  - A.5.30
+  guidance: 'Modèle à remplacer. Ce contrôle est un point de départ pour un référentiel personnalisé :
+    reformulez l''objectif et les preuves attendues selon votre politique interne ou le questionnaire
+    de votre client.'
+granularity: customer-defined
+category: other
+custom: true
+coverage_note: Vingt contrôles modèles fournis comme point de départ. Le référentiel effectif est défini
+  par le client.
+catalogue_type: curated
+region: global
+jurisdiction: Customer-authored control set

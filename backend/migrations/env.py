@@ -27,13 +27,23 @@ from sqlalchemy import engine_from_config, pool
 # Make `app` importable when alembic is invoked from backend/.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.db import Base  # noqa: E402
-from app import models  # noqa: E402,F401  (registers every mapper)
+from app.db import Base, register_all_models  # noqa: E402
+
+# ONE registration list, shared with the application. Importing the modules here
+# independently is how alembic ends up proposing to DROP a live table.
+register_all_models()
 
 config = context.config
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # disable_existing_loggers=False is not cosmetic. The default is True, and
+    # this runs during the app's startup `alembic upgrade`, i.e. AFTER uvicorn has
+    # configured its loggers. With the default, every uvicorn logger is silently
+    # disabled at boot: a request that raises then returns a bare 500 with an empty
+    # body and NOTHING is written to the log. That turned a reproducible pool
+    # exhaustion into an untraceable "it just fails sometimes" for hours. Logging
+    # config here must never take loggers away from the process it is embedded in.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 
 def _database_url() -> str:

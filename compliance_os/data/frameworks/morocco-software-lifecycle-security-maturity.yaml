@@ -1,0 +1,18 @@
+id: morocco-software-lifecycle-security-maturity
+name: Morocco DGSSI Software Development Lifecycle Security Maturity Assessment
+version: '2022'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/evaluation-de-la-maturite-de-la-securite-du-cycle-de-vie-des-developpements-logiciels/
+description: DGSSI publication assessing security maturity across the software development lifecycle.
+  Reference entry only.
+disclaimer: Reference catalogue entry only. No complete, independently validated assessment questions
+  or scoring model is provided in this release.
+controls: []
+category: software
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: software
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

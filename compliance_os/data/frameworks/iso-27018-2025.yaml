@@ -1,0 +1,18 @@
+id: iso-27018-2025
+name: ISO/IEC 27018:2025 — Cloud PII processor protection
+version: '2025'
+authority: International Organization for Standardization (ISO/IEC)
+category: privacy
+region: global
+sector: cloud privacy
+source_url: https://www.iso.org/standard/27018
+description: Published third edition with guidance for protecting personally identifiable information
+  in public cloud services where the provider acts as a PII processor.
+disclaimer: Reference-only in this release. The legacy 2019 curated summary is a different edition and
+  does not establish conformity with the 2025 edition.
+coverage_note: Current 2025 edition; no current-edition control set or readiness scoring is included.
+locale: en
+controls: []
+catalogue_type: reference
+granularity: reference
+jurisdiction: International Organization for Standardization (ISO/IEC)

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: fortinet-fortigate-fingerprint
+info:
+  name: Fortinet FortiGate portal fingerprint
+  severity: medium
+  category: fingerprint
+  description: The login page identifies a FortiGate SSL-VPN portal. FortiGate portals have been the
+    target of repeated pre-authentication vulnerabilities, so the fingerprint matters.
+  tags:
+  - fortinet
+  - banner
+http:
+- method: GET
+  path: /
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: FortiGate
+  - kind: body_contains
+    value: fgt_lang
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Record the appliance and firmware version, and apply Fortinet PSIRT advisories promptly.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

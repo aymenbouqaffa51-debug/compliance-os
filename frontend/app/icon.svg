@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!--
+    KratoSsec favicon: the same geometry as <BrandMark />, with literal colours
+    rather than CSS custom properties, because a favicon is rasterised by the
+    browser outside the document and cannot inherit the page's tokens.
+
+    A dark plate is drawn behind the mark: a favicon sits on browser chrome of
+    unknown colour (a light tab strip, a dark one, a taskbar), and a crimson
+    outline on transparency disappears on all three. The plate is the brand's own
+    obsidian, so the asset reads identically everywhere instead of depending on
+    its surroundings.
+
+    The ring stroke is thickened from the in-app 2.7 to 3.2 because at 16px the
+    trace lines and the shield merge into a single crimson mass below that weight.
+  -->
+  <rect width="48" height="48" rx="11" fill="#0B0E14"/>
+  <defs>
+    <linearGradient id="r" x1="10" y1="4" x2="38" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="45%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="s" x1="18" y1="16" x2="30" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#EF4444" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9">
+    <path d="M10.9 17.6H5.2M9.6 21.2H4.6M9.7 24.8H4.4M10.8 28.4H4.8M12.9 31.8H6.2"/>
+    <path d="M37.1 17.6H42.8M38.4 21.2H43.4M38.3 24.8H43.6M37.2 28.4H43.2M35.1 31.8H41.8"/>
+    <circle cx="4.2" cy="17.6" r="1.05"/>
+    <circle cx="43.8" cy="17.6" r="1.05"/>
+  </g>
+
+  <path d="M34 33A14.5 14.5 0 1 0 14 33M14 33H6.5M34 33H41.5"
+        stroke="url(#r)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M24 14.6c2.2 1.5 4.3 2.1 6.2 2.4v5.5c0 3.5-2.4 6.3-6.2 8-3.8-1.7-6.2-4.5-6.2-8V17c1.9-.3 4-.9 6.2-2.4Z"
+        fill="none" stroke="url(#s)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="m20.8 23.4 2.3 2.4 4.4-4.8" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

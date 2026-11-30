@@ -1,0 +1,2 @@
+# Optional Sentry integration; install alongside backend/requirements.txt when SENTRY_DSN is used.
+sentry-sdk[fastapi]==2.19.2

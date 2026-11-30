@@ -1,0 +1,34 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: jenkins-version-disclosure
+info:
+  name: Jenkins version disclosed
+  severity: low
+  category: fingerprint
+  description: The response carries an X-Jenkins header naming the Jenkins release. Jenkins versions
+    map to a well-known list of vulnerabilities, so this is a direct targeting aid.
+  tags:
+  - banner
+  - jenkins
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: x-jenkins
+    value: '1.'
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: x-jenkins
+    value: '2.'
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Keep Jenkins patched and remove the version header where the fronting proxy allows it.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

@@ -1,0 +1,177 @@
+id: ofdss
+name: OFDSS — Open Finance Data Security Standard
+version: '1.0'
+locale: en
+authority: Open Finance / secteur financier ouvert
+source_url: ''
+description: 'Exigences de sécurité pour les acteurs de la finance ouverte et les fournisseurs de services
+  d''information sur les comptes, orientées cloud et API : gestion des consentements, protection des données
+  de compte et sécurité des interfaces.'
+disclaimer: Référentiel sectoriel. Ce fichier reformule les exigences pour la préparation ; l'exigence
+  contractuelle du client ou de l'autorité prévaut.
+controls:
+- id: OFDSS-01
+  title: Consentement explicite et traçable
+  ref: OFDSS-01
+  theme: Consentement
+  objective: Le consentement du client est recueilli de manière explicite, horodaté, portant sur des finalités
+    et des durées définies, et il peut être retiré avec un effet immédiat sur l'accès aval.
+  weight: 5.0
+  evidence:
+  - Preuve de consentement horodaté
+  - Procédure de retrait avec effet immédiat
+  - Registre des consentements et retraits
+  maps_to:
+  - A.5.34
+  - MA09-08-08
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-02
+  title: Minimisation des données de compte
+  ref: OFDSS-02
+  theme: Données
+  objective: Seules les données strictement nécessaires au service consenti sont collectées et conservées,
+    avec une durée de conservation alignée sur la finalité et une suppression effective à l'échéance.
+  weight: 4.5
+  evidence:
+  - Cartographie données vers finalité
+  - Durée de conservation par catégorie
+  - Preuve de purge à l'échéance
+  maps_to:
+  - A.5.34
+  - A.8.10
+  - MA09-08-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-03
+  title: Sécurité des API d'accès aux comptes
+  ref: OFDSS-03
+  theme: API
+  objective: Les interfaces d'accès aux données de compte sont authentifiées, autorisées par consentement,
+    limitées en débit et protégées contre l'énumération et l'injection.
+  weight: 5.0
+  evidence:
+  - Spécification d'authentification des API
+  - Politique de limitation de débit
+  - Preuve de tests d'injection
+  maps_to:
+  - A.8.26
+  - A.8.5
+  - MA05-20-05
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-04
+  title: Chiffrement des données financières
+  ref: OFDSS-04
+  theme: Cryptographie
+  objective: Les données de compte et les jetons sont chiffrés en transit et au repos, avec une gestion
+    des clés conforme et une séparation des environnements.
+  weight: 5.0
+  evidence:
+  - Preuve de chiffrement en transit et au repos
+  - Gestion des clés documentée
+  - Séparation des environnements
+  maps_to:
+  - A.8.24
+  - A.8.31
+  - MA09-08-06
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-05
+  title: Journalisation des accès aux données financières
+  ref: OFDSS-05
+  theme: Traçabilité
+  objective: Chaque accès à une donnée de compte est journalisé avec l'identité du demandeur, le consentement
+    associé et le résultat, et les journaux sont protégés et conservés.
+  weight: 4.5
+  evidence:
+  - Configuration de journalisation des accès
+  - Lien journal vers consentement
+  - Durée de conservation
+  maps_to:
+  - A.8.15
+  - MA05-20-06
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-06
+  title: Gestion des secrets et des jetons
+  ref: OFDSS-06
+  theme: Secrets
+  objective: Les secrets d'API, jetons d'accès et clés de signature sont stockés dans un coffre, jamais
+    dans le code, avec rotation périodique et révocation immédiate en cas de compromission suspectée.
+  weight: 5.0
+  evidence:
+  - Inventaire des secrets et de leur emplacement
+  - Procédure de rotation
+  - Procédure de révocation d'urgence
+  maps_to:
+  - A.5.17
+  - A.8.24
+  - MA05-20-11
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-07
+  title: Sécurité de la chaîne de développement
+  ref: OFDSS-07
+  theme: Développement
+  objective: Le code est revu, les dépendances sont inventoriées et analysées, et aucun déploiement ne
+    contourne les contrôles de qualité et de sécurité.
+  weight: 4.0
+  evidence:
+  - Preuve de revue de code
+  - Inventaire des dépendances avec analyse
+  - Contrôles de déploiement documentés
+  maps_to:
+  - A.8.25
+  - A.8.28
+  - A.8.32
+  - MA05-20-05
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-08
+  title: Détection et réponse aux incidents
+  ref: OFDSS-08
+  theme: Incidents
+  objective: Une capacité de détection et de réponse couvre les accès non autorisés aux données financières,
+    avec notification au client et à l'autorité selon les délais applicables.
+  weight: 4.5
+  evidence:
+  - Plan de réponse aux incidents
+  - Procédure de notification client et autorité
+  - Registre des incidents
+  maps_to:
+  - A.5.26
+  - MA05-20-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+- id: OFDSS-09
+  title: Réversibilité et sortie de relation
+  ref: OFDSS-09
+  theme: Réversibilité
+  objective: En fin de relation, les données sont restituées au client ou à l'acteur concerné puis supprimées
+    de manière prouvable, y compris dans les sauvegardes.
+  weight: 4.0
+  evidence:
+  - Plan de réversibilité documenté
+  - Certificat de suppression
+  - Couverture des sauvegardes
+  maps_to:
+  - A.8.10
+  - MA05-20-09
+  - MA09-08-07
+  applicability: conditional
+  condition: sector == 'finance' or sector == 'fintech' or is_public_entity
+  guidance: Actif pour les acteurs de la finance ouverte.
+granularity: control-area
+category: financial
+catalogue_type: curated
+region: global
+jurisdiction: Open Financial Data Security Standard

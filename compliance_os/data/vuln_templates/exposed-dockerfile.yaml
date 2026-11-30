@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-dockerfile
+info:
+  name: Exposed Dockerfile
+  severity: low
+  category: exposure
+  description: The Dockerfile is downloadable. It reveals base image versions, build arguments and
+    any secret that was passed as a build arg.
+  tags:
+  - exposure
+  - docker
+http:
+- method: GET
+  path: /Dockerfile
+  match:
+  - kind: status
+    status: 200
+  - kind: regex
+    value: (?m)^\s*FROM\s+\S+
+  - kind: body_contains
+    value: 'FROM '
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Keep build context files out of the document root. Never pass secrets as build args;
+  they persist in image history.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

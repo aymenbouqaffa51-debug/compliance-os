@@ -1,0 +1,18 @@
+id: morocco-decree-2-21-406
+name: Morocco Décret 2-21-406 — Application of Loi 05-20
+version: '2021'
+locale: en
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/textes-legislatifs-et-reglementaires/
+description: Implementing decree for Moroccan Loi 05-20 on cybersecurity. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+sector: government
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

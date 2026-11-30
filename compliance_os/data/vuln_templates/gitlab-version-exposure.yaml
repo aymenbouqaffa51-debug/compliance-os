@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: gitlab-version-exposure
+info:
+  name: GitLab version API exposed
+  severity: low
+  category: fingerprint
+  description: The GitLab version API answers without authentication and returns the version and revision.
+    That is enough to select a matching GitLab vulnerability.
+  tags:
+  - gitlab
+  - banner
+http:
+- method: GET
+  path: /api/v4/version
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"version"'
+  - kind: body_contains
+    value: '"revision"'
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Keep GitLab patched and restrict the API to the network that needs it.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

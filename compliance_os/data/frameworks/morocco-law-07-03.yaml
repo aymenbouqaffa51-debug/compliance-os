@@ -1,0 +1,19 @@
+id: morocco-law-07-03
+name: Morocco Loi 07-03 — Automated data processing offences
+version: '2003'
+locale: en
+authority: Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/textes-legislatifs-et-reglementaires/
+description: Moroccan criminal law provisions concerning offences involving automated data processing
+  systems. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: government
+region: morocco
+catalogue_type: reference
+sector: government
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Royaume du Maroc

@@ -1,0 +1,692 @@
+id: gdpr
+name: GDPR — General Data Protection Regulation (EU) 2016/679
+version: 2016/679
+locale: en
+authority: European Union — European Parliament and Council
+source_url: https://github.com/eurlex
+description: Obligation-level selection of GDPR articles covering the principles, lawful basis, transparency
+  and data subject rights, controller and processor duties, security and breach notification, impact assessment
+  and the data protection officer, and the transfer chapter. Only articles that create an operational
+  duty are included; institutional provisions on supervisory authorities and remedies are not.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the Regulation. Article numbers and short titles follow Regulation (EU) 2016/679; the
+  objective, evidence and guidance text is our own operational restatement and does not reproduce the
+  official wording. Check every item against the official text, and take qualified legal advice, before
+  relying on it. Where Moroccan law 09-08 also applies, the two regimes differ and the stricter obligation
+  generally governs in practice.
+controls:
+- id: GDPR-Art5
+  title: Principles relating to processing
+  ref: Article 5
+  theme: Principles
+  objective: Personal data is processed lawfully, fairly and transparently, for specified purposes, limited
+    to what is necessary, kept accurate, retained no longer than needed, and protected with appropriate
+    integrity and confidentiality, with the controller able to demonstrate that.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data protection policy expressing each principle and what it requires in practice
+  - Completed principle-by-principle self-assessment for the processing under review
+  - Two worked examples showing a purpose limitation decision and a minimisation decision
+  guidance: 'Article 5(2) makes accountability explicit: every other article is the evidence for these
+    seven principles. Use this control as the umbrella when a processing activity is new.'
+  maps_to:
+  - A.5.34
+  - A.5.33
+  - A.8.11
+  - A.8.12
+- id: GDPR-Art6
+  title: Lawfulness of processing
+  ref: Article 6
+  theme: Lawful basis
+  objective: Each processing activity has an identified lawful basis, and the basis relied on is documented
+    and can be substantiated for that specific purpose.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Record of processing activities with the lawful basis recorded per activity
+  - Supporting evidence for that basis, such as a contract clause, consent record or legitimate interests
+    assessment
+  - Note on how special category data, where present, satisfies the additional condition
+  guidance: Lawful basis cannot be chosen retroactively or swapped when questioned. Where consent is the
+    basis, withdrawal must be as easy as giving it, which is the trap in choosing consent casually.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: GDPR-Art7
+  title: Conditions for consent
+  ref: Article 7
+  theme: Consent
+  objective: Where consent is the lawful basis, the controller can demonstrate that the data subject consented,
+    that the request was clearly distinguishable, intelligible and easy to withdraw, and that withdrawal
+    is honoured.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Consent record showing who consented, when, and to what wording
+  - Screenshot or copy of the consent request as presented
+  - Evidence withdrawal was processed and processing stopped, with the date
+  guidance: Consent is the weakest basis for most business processing and the hardest to evidence. Prefer
+    contract or legitimate interests where they genuinely apply.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art12
+  title: Transparent information and modalities for rights
+  ref: Article 12
+  theme: Transparency and rights
+  objective: Information and communications about processing are concise, transparent and in plain language,
+    and requests to exercise rights are handled without undue delay.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Privacy notice as published, in the languages it is offered
+  - Rights request procedure with the response deadline stated
+  - Rights request log showing receipt and response dates for recent requests
+  guidance: The practical test is whether a non-lawyer can understand the notice in one reading. Handle
+    rights requests through one documented channel so the log exists.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art13
+  title: Information provided where data is collected from the subject
+  ref: Article 13
+  theme: Information to data subjects
+  objective: Where personal data is collected directly from the data subject, the required information
+    is provided at the time of collection.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Collection-point notice or layered notice shown at each intake form
+  - Map of collection points to the notice displayed at each
+  - Copy of the full notice covering identity, purposes, basis, recipients, retention and rights
+  guidance: Just-in-time layered notices convert better and satisfy this more reliably than a single buried
+    policy page.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art14
+  title: Information provided where data is not collected from the subject
+  ref: Article 14
+  theme: Information to data subjects
+  objective: Where personal data is obtained from a third party, the required information is provided
+    to the data subject within the statutory period, or a documented exemption applies.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - List of sources providing personal data, with the notice issued to the subject per source
+  - Record of when that notice was sent relative to receipt of the data
+  - Note on any exemption relied on and its justification
+  guidance: This is the obligation organisations forget when they buy a lead list or receive data from
+    a client as a processor. It is a recurring finding in audits.
+  maps_to:
+  - A.5.34
+  - A.5.14
+- id: GDPR-Art15
+  title: Right of access
+  ref: Article 15
+  theme: Data subject rights
+  objective: A data subject can obtain confirmation of whether their data is processed, and a copy of
+    that data together with the required supplementary information.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access request procedure describing identification and scope
+  - Completed access response for a recent request, redacted as needed for the record
+  - Evidence the response met the statutory deadline
+  guidance: Identity verification belongs here, because access is also an account-takeover path. Verify
+    proportionately and record what was requested and supplied.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art16
+  title: Right to rectification
+  ref: Article 16
+  theme: Data subject rights
+  objective: Inaccurate personal data is rectified without undue delay on request, and incomplete data
+    is completed where relevant.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Rectification procedure covering verification and propagation to recipients
+  - Completed rectification record for a recent request
+  - Evidence correction was propagated to systems and to third parties holding the same data
+  guidance: Propagation is the part that fails. Record which downstream systems and recipients were notified
+    and when.
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: GDPR-Art17
+  title: Right to erasure
+  ref: Article 17
+  theme: Data subject rights
+  objective: Personal data is erased without undue delay where a ground for erasure applies, and the erasure
+    is reflected in systems holding the data and communicated to recipients.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Erasure procedure with the grounds and the retention exceptions listed
+  - Completed erasure record showing systems covered and the date
+  - Evidence backups and archives are handled according to a stated policy
+  guidance: 'The interesting question is always backups. State your position: erased on restore cycle,
+    or excluded from restore scope, with the reasoning recorded.'
+  maps_to:
+  - A.8.10
+  - A.5.33
+- id: GDPR-Art18
+  title: Right to restriction of processing
+  ref: Article 18
+  theme: Data subject rights
+  objective: Where a data subject contests accuracy, lawfulness or the controller's legitimate interests,
+    processing is restricted while the question is resolved, and the restriction is technically enforced.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Restriction procedure describing how a restriction is applied and lifted
+  - Evidence the restriction is enforced in the systems holding the data
+  - Completed restriction record for a recent request
+  guidance: A restriction that exists only as a note in a ticket is not a restriction. Identify the technical
+    flag or state that suppresses processing.
+  maps_to:
+  - A.5.34
+  - A.8.10
+- id: GDPR-Art20
+  title: Right to data portability
+  ref: Article 20
+  theme: Data subject rights
+  objective: Where processing is based on consent or contract and is carried out by automated means, the
+    data subject can receive their data in a structured, commonly used and machine-readable format.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Portability procedure and the export format offered
+  - Sample export produced by the actual system
+  - Evidence the export covers the data supplied by the subject and the observed data
+  guidance: A CSV that requires manual assembly does not meet this reliably. Automate the export once
+    and the evidence is the export itself.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art21
+  title: Right to object
+  ref: Article 21
+  theme: Data subject rights
+  objective: A data subject can object to processing based on legitimate interests or performed for a
+    public task, and to direct marketing at any time without conditions, with processing stopped on objection.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Objection procedure, including the unconditional stop for direct marketing
+  - Evidence marketing preferences are honoured across channels
+  - Completed objection record for a recent request
+  guidance: Marketing objection must be absolute and immediate. One suppression list consulted by every
+    sending system is the simplest reliable implementation.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art22
+  title: Automated individual decision-making
+  ref: Article 22
+  theme: Automated decisions
+  objective: Decisions based solely on automated processing that produce legal or similarly significant
+    effects are not taken unless permitted, and where permitted the data subject can obtain human intervention,
+    express a view and contest the decision.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Inventory of automated decisions and whether each produces significant effects
+  - Safeguards implemented, such as human review or contest mechanism
+  - Evidence a data subject can reach and use the contest path
+  guidance: Most scoring and ranking features are not solely automated once a human can override, which
+    is worth documenting explicitly rather than asserting.
+  maps_to:
+  - A.5.34
+  - A.8.11
+- id: GDPR-Art24
+  title: Responsibility of the controller
+  ref: Article 24
+  theme: Accountability
+  objective: The controller implements appropriate technical and organisational measures to ensure and
+    demonstrate compliance, proportionate to the processing and reviewed and updated as needed.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Data protection policy approved and dated
+  - Compliance measures inventory mapped to the processing activities they cover
+  - Record of the last management review of those measures
+  guidance: 'This is accountability with a paper trail. The measures inventory is what an auditor asks
+    for: not what you do, but the mapping from obligation to measure.'
+  maps_to:
+  - A.5.34
+  - A.5.1
+- id: GDPR-Art25
+  title: Data protection by design and by default
+  ref: Article 25
+  theme: Data protection by design
+  objective: Data protection is built into the design of processing and into system defaults, so that
+    only necessary personal data is processed by default in terms of amount, extent, storage and accessibility.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Design standard or checklist applied at project inception
+  - Evidence of defaults in a shipped feature, such as a private-by-default setting
+  - Example where a privacy review changed a design decision, with the record
+  guidance: Defaults are the operative phrase. A privacy setting that exists but is off by default does
+    not satisfy this however well documented it is.
+  maps_to:
+  - A.5.34
+  - A.8.25
+  - A.8.11
+- id: GDPR-Art28
+  title: Processor obligations
+  ref: Article 28
+  theme: Processors
+  objective: Processing on behalf of a controller is governed by a written contract that binds the processor
+    to act only on instruction and to meet the required security, assistance, deletion and audit obligations,
+    with sub-processor authorisation.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Signed processor agreement containing every required clause
+  - Sub-processor list with location and the mechanism for authorisation
+  - Evidence of the security measures the processor commits to
+  guidance: 'Both sides of the relationship need this document: as controller you need it from suppliers,
+    as processor you must offer it to clients. It is the single most-requested document in European procurement.'
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - A.5.21
+  - A.5.34
+- id: GDPR-Art30
+  title: Records of processing activities
+  ref: Article 30
+  theme: Records
+  objective: A record of processing activities is maintained in writing, covering purposes, categories
+    of data and subjects, recipients, transfers, retention and security measures, and made available to
+    the supervisory authority on request.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Record of processing activities with every required field populated per activity
+  - Named owner and review date for the record
+  - Version history showing it was updated after a change to processing
+  guidance: Produce this once and it serves the lawful-basis record, the data inventory and most client
+    questionnaires. Keep it current rather than perfect.
+  maps_to:
+  - A.5.34
+  - A.5.9
+  - A.5.13
+- id: GDPR-Art32
+  title: Security of processing
+  ref: Article 32
+  theme: Security of processing
+  objective: Appropriate technical and organisational measures protect personal data against accidental
+    or unlawful destruction, loss, alteration, disclosure or access, considering the state of the art,
+    costs and the risks of the processing.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Security measures document mapped to the risks identified for each processing activity
+  - Evidence of encryption and access control in place on systems holding personal data
+  - Record of the last review of measures against current threats
+  guidance: This is the article that carries the encryption and resilience expectation. Map measures to
+    the specific processing risk rather than listing generic controls.
+  maps_to:
+  - A.8.24
+  - A.8.10
+  - A.8.11
+  - A.8.12
+  - A.8.13
+  - A.5.34
+- id: GDPR-Art33
+  title: Notification of a breach to the supervisory authority
+  ref: Article 33
+  theme: Breach notification
+  objective: A personal data breach is notified to the supervisory authority without undue delay and where
+    feasible within 72 hours of becoming aware, unless the breach is unlikely to result in a risk, with
+    the required content and any phased notification documented.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Breach response procedure with the 72-hour clock and the decision criteria
+  - Breach register recording each incident, the assessment and the notification decision
+  - Completed notification or a documented decision not to notify, with reasoning
+  guidance: The clock starts at awareness, not at confirmation. Record the awareness timestamp for every
+    candidate so the deadline can be reconstructed.
+  maps_to:
+  - A.5.24
+  - A.5.25
+  - A.5.26
+  - A.5.34
+- id: GDPR-Art34
+  title: Communication of a breach to the data subject
+  ref: Article 34
+  theme: Breach notification
+  objective: Where a breach is likely to result in a high risk to the rights and freedoms of data subjects,
+    they are informed without undue delay in clear and plain language, unless an exemption applies.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Criteria used to decide whether the high-risk threshold is met
+  - Template for data subject notification written in plain language
+  - Record of a decision to notify or not, with the reasoning
+  guidance: Write the notification template before you need it. Drafting a clear breach letter during
+    the incident is where organisations either overstate or understate.
+  maps_to:
+  - A.5.26
+  - A.5.34
+- id: GDPR-Art35
+  title: Data protection impact assessment
+  ref: Article 35
+  theme: Impact assessment
+  objective: Where processing is likely to result in a high risk, an assessment of the impact of the processing
+    on data protection is carried out before processing begins, covering the systematic description, necessity,
+    risks and the measures addressing them.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Impact assessment for each qualifying processing activity, dated before the activity began
+  - Criteria used to decide that an assessment was required
+  - Evidence the assessment's mitigation measures were implemented
+  guidance: Define your own trigger list, since the high-risk test is judgement. New technology, large-scale
+    special category data and systematic monitoring are the safe triggers.
+  maps_to:
+  - A.5.34
+  - A.8.25
+  - A.5.7
+- id: GDPR-Art37
+  title: Designation of the data protection officer
+  ref: Article 37
+  theme: Data protection officer
+  objective: A data protection officer is designated where processing is carried out by a public authority,
+    involves large-scale systematic monitoring, or involves large-scale special category data, and the
+    designation is published and notified.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.headcount_num >= 250
+  weight: 2.0
+  evidence:
+  - Designation letter or appointment record for the officer
+  - Assessment of whether the designation obligation applies, with reasoning
+  - Evidence of publication of the contact details and notification to the supervisory authority
+  guidance: Where the obligation does not apply, record why. A documented negative is far stronger than
+    silence if a regulator or client asks.
+  maps_to:
+  - A.5.2
+  - A.5.34
+- id: GDPR-Art38
+  title: Position of the data protection officer
+  ref: Article 38
+  theme: Data protection officer
+  objective: The data protection officer is involved properly and in a timely manner in all data protection
+    matters, reports to the highest management level, and is free from instructions on the exercise of
+    the role.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.headcount_num >= 250
+  weight: 2.0
+  evidence:
+  - Reporting line documented in the organisation chart
+  - Evidence the officer is consulted on new processing, such as review records
+  - Statement that the role is not subject to instructions on its exercise
+  guidance: Independence is a structural property, so evidence it structurally. An officer who also runs
+    IT and reports to the IT manager does not meet this.
+  maps_to:
+  - A.5.2
+  - A.5.4
+- id: GDPR-Art39
+  title: Tasks of the data protection officer
+  ref: Article 39
+  theme: Data protection officer
+  objective: The data protection officer monitors compliance, informs and advises, provides advice on
+    impact assessments, cooperates with the supervisory authority and acts as its contact point.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.headcount_num >= 250
+  weight: 2.0
+  evidence:
+  - Role description listing the statutory tasks
+  - Evidence of activity, such as awareness sessions delivered or assessments reviewed
+  - Record of any contact with the supervisory authority
+  guidance: Evidence of activity matters more than the job description. Two dated outputs from the last
+    year is sufficient for a small organisation.
+  maps_to:
+  - A.5.2
+  - A.6.3
+  - A.5.34
+- id: GDPR-Art44
+  title: General principle for transfers
+  ref: Article 44
+  theme: Transfers
+  objective: Any transfer of personal data to a third country or international organisation meets the
+    conditions of the transfer chapter, so that the protection afforded by the regulation is not undermined.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Transfer register listing each destination country, the data involved and the transfer mechanism
+  - Evidence the mechanism is in force for each destination not covered by an adequacy decision
+  - Assessment of the legal position in the destination country where required
+  guidance: Hosting and support access both count as transfers. A cloud region outside the adequate list
+    makes every processing activity on it a transfer, whatever the contract says.
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - A.5.20
+- id: GDPR-Art45
+  title: Transfers on the basis of an adequacy decision
+  ref: Article 45
+  theme: Transfers
+  objective: Where data is transferred to a country covered by an adequacy decision, the decision relied
+    on is identified and recorded, and any subsequent change to that decision is monitored.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 2.0
+  evidence:
+  - Register entry identifying the adequacy decision relied on per destination
+  - Monitoring note showing how changes to adequacy decisions are tracked
+  - Record of the date the position was last reviewed
+  guidance: Adequacy can be withdrawn or restricted. Record the decision identifier, not just the country,
+    so you can tell what changed and when.
+  maps_to:
+  - A.5.31
+  - A.5.34
+- id: GDPR-Art46
+  title: Transfers subject to appropriate safeguards
+  ref: Article 46
+  theme: Transfers
+  objective: Where no adequacy decision applies, the transfer is covered by appropriate safeguards such
+    as standard contractual clauses, with a transfer impact assessment where required and any supplementary
+    measures documented.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 3.0
+  evidence:
+  - Signed standard contractual clauses or other safeguard instrument for the transfer
+  - Transfer impact assessment covering the destination's legal position
+  - Supplementary measures documented where the assessment found a gap
+  guidance: The clauses alone are no longer sufficient reasoning. The assessment of what the destination
+    authority can actually compel is the part reviewers look for.
+  maps_to:
+  - A.5.34
+  - A.5.19
+  - A.5.20
+- id: GDPR-Art47
+  title: Binding corporate rules
+  ref: Article 47
+  theme: Transfers
+  objective: Where intra-group transfers rely on binding corporate rules, the rules are approved by the
+    competent supervisory authority and apply to every group entity involved in the transfer.
+  applicability: conditional
+  condition: client.is_group_with_binding_corporate_rules
+  weight: 2.0
+  evidence:
+  - Approved binding corporate rules with the approving authority identified
+  - List of group entities covered by the rules
+  - Evidence the rules are binding on each covered entity
+  guidance: Only relevant to groups that have taken this route. Most small organisations will mark it
+    not applicable, which is a perfectly good answer if recorded.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: GDPR-Art49
+  title: Derogations for specific situations
+  ref: Article 49
+  theme: Transfers
+  objective: Where a transfer relies on a derogation rather than an adequacy decision or safeguard, the
+    specific derogation applies to the situation, is occasional and non-repetitive where that condition
+    attaches, and is documented.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 2.0
+  evidence:
+  - Record of each transfer relying on a derogation, naming the specific derogation
+  - Evidence the conditions of that derogation are met
+  - Note on why a safeguard instrument was not used
+  guidance: Derogations are a narrow escape route, not a strategy. Explicit consent or contractual necessity
+    are the usual ones, and both require a record.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art8
+  title: Conditions applicable to child consent
+  ref: Article 8
+  theme: Child consent
+  objective: Where information society services are offered directly to a child and consent is the basis
+    relied on, consent is obtained or authorised by the holder of parental responsibility, with reasonable
+    efforts to verify it given available technology.
+  applicability: conditional
+  condition: client.processes_children_data
+  weight: 2.0
+  evidence:
+  - Assessment of whether the service is offered directly to children in any market
+  - Age-verification or parental-consent mechanism as implemented
+  - Copy of the child-facing notice written in language a child can understand
+  guidance: The applicable age threshold varies by member state between 13 and 16, so record which markets
+    and which threshold you are applying rather than assuming 16.
+  maps_to:
+  - A.5.34
+- id: GDPR-Art19
+  title: Notification obligation regarding recipients
+  ref: Article 19
+  theme: Data subject rights
+  objective: The controller communicates any rectification, erasure or restriction of processing to each
+    recipient to whom the data was disclosed, unless this proves impossible or involves disproportionate
+    effort, and informs the data subject of those recipients on request.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - List of recipients per processing activity that would need notifying
+  - Record of a completed recipient notification for a recent rights request
+  - Statement of the approach where notification is considered disproportionate, with reasoning
+  guidance: Where a processor or third party holds a copy, the controller still owns this obligation.
+    Record which recipients receive change notifications and how.
+  maps_to:
+  - A.5.34
+  - A.5.19
+- id: GDPR-Art26
+  title: Joint controllers
+  ref: Article 26
+  theme: Joint controllers
+  objective: Where two or more controllers jointly determine the purposes and means of processing, they
+    have an arrangement that transparently allocates responsibilities, and the essence of it is available
+    to data subjects.
+  applicability: conditional
+  condition: client.is_joint_controller
+  weight: 2.0
+  evidence:
+  - Joint controller arrangement between the parties
+  - Evidence the essence is communicated, such as a section of the privacy notice
+  - Named contact point for data subjects in respect of the joint processing
+  guidance: Joint control is a factual test, not a contractual choice, so labelling a partner a processor
+    does not settle it. Document the arrangement where purposes are genuinely shared.
+  maps_to:
+  - A.5.34
+  - A.5.19
+- id: GDPR-Art27
+  title: Representatives of controllers not established in the Union
+  ref: Article 27
+  theme: Representatives
+  objective: A controller not established in the Union that offers goods or services to, or monitors,
+    data subjects in the Union designates a representative in a member state, and the representative's
+    details are published.
+  applicability: conditional
+  condition: client.offers_to_eu_without_establishment
+  weight: 3.0
+  evidence:
+  - Written designation of the representative and its acceptance
+  - Evidence the representative's details appear in the privacy notice and in communications
+  - Record of the member state in which the representative is established
+  guidance: This is the article that catches a Moroccan business selling directly to EU consumers. It
+    applies where the offering is targeted at the Union, not merely accessible from it.
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: GDPR-Art29
+  title: Processing under the authority of the controller or processor
+  ref: Article 29
+  theme: Processors
+  objective: Any person acting under the authority of the controller or processor who has access to personal
+    data processes it only on instructions from the controller, unless required to do so by Union or member
+    state law.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Confidentiality and instruction clauses in employment contracts and contractor agreements
+  - Access matrix showing which staff and contractors can reach personal data
+  - Evidence of instruction given or recorded for a processing activity
+  guidance: Access without an instruction boundary is the practical form of unauthorised processing. Tie
+    this to the access review so the two are evidenced together.
+  maps_to:
+  - A.6.3
+  - A.6.6
+  - A.5.15
+  - A.5.34
+- id: GDPR-Art31
+  title: Cooperation with the supervisory authority
+  ref: Article 31
+  theme: Supervisory authority
+  objective: The controller and processor cooperate with the supervisory authority on request, and the
+    contact route and responsible person are defined in advance.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Named contact and route for supervisory authority correspondence
+  - Record of any prior interaction with the authority and how it was handled
+  - Procedure for responding to an authority request within any stated deadline
+  guidance: An unanswered regulator letter is far more expensive than the original issue. Name a person,
+    not a general inbox.
+  maps_to:
+  - A.5.31
+  - A.5.34
+- id: GDPR-Art36
+  title: Prior consultation with the supervisory authority
+  ref: Article 36
+  theme: Impact assessment
+  objective: Where an impact assessment indicates a high risk that the controller cannot mitigate, the
+    supervisory authority is consulted before processing begins.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Criteria for deciding that prior consultation is required
+  - Record of the consultation where one was carried out, with the response
+  - Note on why consultation was not required, where the assessment concluded risk was mitigated
+  guidance: Consultation is only needed where mitigation fails, so a documented conclusion of 'risk mitigated'
+    is a valid and common answer.
+  maps_to:
+  - A.5.34
+  - A.5.31
+  - A.5.7
+- id: GDPR-Art48
+  title: Transfers or disclosures not authorised by Union law
+  ref: Article 48
+  theme: Transfers
+  objective: Transfers or disclosures not authorised by Union law are only recognised as valid where based
+    on an international agreement in force, and the organisation knows which of its transfers could be
+    affected by a third-country authority order.
+  applicability: conditional
+  condition: client.transfers_abroad or client.export_markets
+  weight: 2.0
+  evidence:
+  - Register entry for each destination relying on an international agreement
+  - Assessment of the risk of a third-country authority compelling disclosure
+  - Procedure for challenging or notifying an order where required
+  guidance: Relevant where a provider in a third country can be compelled to disclose data. Recording
+    the analysis is what distinguishes a considered position from an unexamined one.
+  maps_to:
+  - A.5.31
+  - A.5.34
+catalogue_type: curated
+category: privacy
+region: eu
+jurisdiction: European Union (Regulation 2016/679)

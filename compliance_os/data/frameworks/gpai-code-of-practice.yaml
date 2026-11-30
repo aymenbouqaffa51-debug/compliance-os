@@ -1,0 +1,19 @@
+id: gpai-code-of-practice
+name: General-Purpose AI Code of Practice (EU AI Act)
+version: '2025'
+locale: en
+authority: European Commission
+source_url: https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai
+description: Voluntary code of practice addressing transparency, copyright and safety obligations the
+  EU AI Act places on providers of general-purpose AI models. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: ai
+region: eu
+catalogue_type: reference
+sector: artificial intelligence
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: European Union (GPAI Code of Practice)

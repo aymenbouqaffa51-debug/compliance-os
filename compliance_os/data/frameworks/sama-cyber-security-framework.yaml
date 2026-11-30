@@ -1,0 +1,92 @@
+id: sama-cyber-security-framework
+name: SAMA Cyber Security Framework - domain-level selection
+version: '2017'
+locale: en
+authority: Saudi Central Bank (SAMA)
+source_url: https://rulebook.sama.gov.sa/en/cyber-security-framework-2
+description: Domain-level selection from the SAMA Cyber Security Framework for Saudi financial institutions,
+  covering leadership and governance, risk management and compliance, operations and technology, and third-party
+  cyber security.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: SAMA-LG
+  title: Cyber security leadership and governance
+  ref: 3.1
+  theme: 1 - Leadership and Governance
+  objective: 'The board and senior management own cyber security: a strategy is approved, roles are assigned,
+    and the security function has the authority and budget to act.'
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Board-approved cyber security strategy
+  - Organisation chart naming the accountable security role
+  - Budget or resourcing evidence for the current period
+  maps_to:
+  - A.5.1
+  - A.5.2
+  - MA05-20-04
+- id: SAMA-RC
+  title: Cyber security risk management and compliance
+  ref: 3.2
+  theme: 2 - Risk Management and Compliance
+  objective: Cyber risk is managed within the institution's risk framework with a stated appetite, and
+    regulatory obligations are tracked to evidence rather than to assertion.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Cyber risk appetite statement approved by the board
+  - Risk register with the cyber entries and their treatments
+  - Compliance tracking showing requirement and evidence per obligation
+  maps_to:
+  - A.5.8
+  - A.5.31
+  - A.5.36
+  - MA05-20-02
+- id: SAMA-OT
+  title: Cyber security operations and technology
+  ref: 3.3
+  theme: 3 - Operations and Technology
+  objective: Operational controls protect, detect and respond across the estate, including identity, asset
+    protection, monitoring and incident handling with regulatory notification.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 5.0
+  evidence:
+  - Control operation evidence for identity, asset and monitoring controls
+  - Incident register with SAMA notification records
+  - Monitoring coverage statement for critical systems
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - A.5.26
+  - MA05-20-06
+- id: SAMA-TP
+  title: Third-party cyber security
+  ref: 3.4
+  theme: 4 - Third-Party Cyber Security
+  objective: Outsourcing and cloud use are approved before they happen, the provider's security is assessed,
+    and the institution retains the ability to monitor and to exit.
+  applicability: conditional
+  condition: client.sector == "finance" or client.sector == "fintech"
+  weight: 4.5
+  evidence:
+  - Approval record for a current outsourcing or cloud arrangement
+  - Provider assessment result and its date
+  - Exit plan or reversibility commitment for the arrangement
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - A.5.23
+  - MA05-20-09
+category: financial
+region: mena
+catalogue_type: curated
+sector: financial services
+granularity: domain (4 SAMA domains, one control each)
+coverage_note: The SAMA framework is assessed on a maturity scale subdomain by subdomain across 32 subdomains.
+  This selection keeps one control per domain, so it reports domain coverage and not a SAMA maturity rating.
+jurisdiction: Saudi Central Bank (SAMA)

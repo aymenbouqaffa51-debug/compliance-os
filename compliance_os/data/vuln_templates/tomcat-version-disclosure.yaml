@@ -1,0 +1,28 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: tomcat-version-disclosure
+info:
+  name: Apache Tomcat version disclosed
+  severity: low
+  category: fingerprint
+  description: The response identifies Apache Tomcat through the Coyote connector banner, which discloses
+    the servlet container in use.
+  tags:
+  - banner
+  - tomcat
+http:
+- method: HEAD
+  path: /
+  match:
+  - kind: header
+    name: server
+    value: Apache-Coyote
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Set the connector's server attribute to a neutral value and keep Tomcat patched.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

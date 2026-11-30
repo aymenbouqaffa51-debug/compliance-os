@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: adminer-exposed
+info:
+  name: Adminer database client exposed
+  severity: medium
+  category: panel
+  description: 'Adminer is reachable on the public site, and the page discloses its version. It is
+    a single-file database client: one weak credential away from data access.'
+  tags:
+  - panel
+  - exposure
+  prerequisites: Adminer served at /adminer.php
+http:
+- method: GET
+  path: /adminer.php
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: Adminer
+  - kind: regex
+    value: Adminer\s+\d+\.\d+
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Remove Adminer from production or restrict it by source IP and require TLS.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

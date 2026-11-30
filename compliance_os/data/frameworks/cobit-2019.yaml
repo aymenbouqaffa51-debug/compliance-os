@@ -1,0 +1,19 @@
+id: cobit-2019
+name: COBIT 2019 - Framework for the Governance and Management of Enterprise IT
+version: '2019'
+locale: en
+authority: ISACA
+source_url: https://www.isaca.org/resources/cobit
+description: Governance and management framework with forty objectives across the governance and management
+  domains, plus design factors and performance goals. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: other
+region: global
+catalogue_type: reference
+sector: governance
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISACA

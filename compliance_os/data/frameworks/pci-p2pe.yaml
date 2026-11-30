@@ -1,0 +1,19 @@
+id: pci-p2pe
+name: PCI P2PE - Point-to-Point Encryption Standard
+version: '3.1'
+locale: en
+authority: PCI Security Standards Council
+source_url: https://www.pcisecuritystandards.org/document_library/
+description: Standard for point-to-point encryption solutions, defining device, application and decryption
+  environment requirements for reducing card data scope. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: financial
+region: us
+catalogue_type: reference
+sector: payments
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: PCI Security Standards Council

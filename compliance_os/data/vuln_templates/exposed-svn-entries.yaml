@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-svn-entries
+info:
+  name: Exposed Subversion .svn/entries
+  severity: medium
+  category: exposure
+  description: A legacy SVN working copy is served from the document root. The entries file lists
+    repository paths and the repository URL.
+  tags:
+  - exposure
+  - svn
+http:
+- method: GET
+  path: /.svn/entries
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: dir
+  - kind: regex
+    value: (?m)^[0-9]+$
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Deny /.svn/ at the web server. Prefer exporting the tree (svn export) rather than deploying
+  a working copy.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

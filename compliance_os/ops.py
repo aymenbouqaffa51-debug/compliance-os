@@ -18,13 +18,14 @@ import platform
 import re
 import shutil
 import sys
-import tempfile
 import zipfile
 from typing import Dict, List, Tuple
 
-from compliance_os import registry
+from compliance_os import (
+    export_safety,  # noqa: F401 (used for archive-name validation)
+    registry,
+)
 from compliance_os.models import SCHEMA_VERSION
-
 
 # --------------------------------------------------------------------- doctor
 MIN_PYTHON = (3, 10)
@@ -90,7 +91,7 @@ def doctor(workspace_root: str) -> Tuple[bool, List[str]]:
 
     # --- frameworks
     try:
-        ids = registry.framework_ids()
+        ids = registry.healthy_framework_ids()
         if ids:
             total = sum(len(registry.load_framework(f).controls) for f in ids)
             lines.append("[ok]      %d frameworks, %d controls" % (len(ids), total))
@@ -171,12 +172,16 @@ def offboard(workspace_root: str, slug: str, output_dir: str = "", keep_local: b
         "files": entries,
     }
 
+    # Member names are derived from filenames on disk, so they are validated
+    # before being written: a workspace file called ``..evil`` (or a slug-shaped
+    # name) must not turn the offboarding archive into a traversal on unpack.
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for dirpath, _dirnames, filenames in os.walk(client_dir):
             for fn in sorted(filenames):
                 full = os.path.join(dirpath, fn)
                 rel = os.path.relpath(full, client_dir)
-                zf.write(full, os.path.join(slug, rel))
+                arcname = "/".join(part for part in (slug, rel.replace(os.sep, "/")) if part)
+                export_safety.write_checked(zf, full, arcname)
 
     registry.atomic_write_text(manifest_path, json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 

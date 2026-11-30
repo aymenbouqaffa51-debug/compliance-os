@@ -1,0 +1,19 @@
+id: morocco-application-security-verification
+name: Morocco DGSSI Application Security Verification Reference
+version: '2022'
+locale: fr
+authority: DGSSI — Royaume du Maroc
+source_url: https://www.dgssi.gov.ma/fr/publications/referentiel-de-verification-de-la-securite-des-applications/
+description: Moroccan application security verification reference based on OWASP ASVS 4.0.3, with assurance
+  levels and functional and non-functional security testing guidance. Reference entry only.
+disclaimer: Reference catalogue entry only. The DGSSI reference states that it is based on OWASP ASVS
+  4.0.3; it must not be represented as the current OWASP ASVS edition or as a complete KratoSsec control
+  set.
+controls: []
+category: software
+region: morocco
+catalogue_type: reference
+granularity: reference
+sector: software
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: DGSSI — Royaume du Maroc

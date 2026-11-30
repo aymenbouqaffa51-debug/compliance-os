@@ -1,0 +1,19 @@
+id: jordan-pdpl-2023
+name: Jordan Personal Data Protection Law (Law No. 24 of 2023)
+version: '2023'
+locale: en
+authority: Hashemite Kingdom of Jordan
+source_url: https://www.modee.govjo/
+description: Jordanian personal data protection law covering lawful processing, data subject rights and
+  cross-border transfer. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: mena
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Hashemite Kingdom of Jordan

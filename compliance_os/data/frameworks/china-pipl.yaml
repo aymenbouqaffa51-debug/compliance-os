@@ -1,0 +1,178 @@
+id: china-pipl
+name: China Personal Information Protection Law (PIPL) - article-level selection
+version: '2021'
+locale: en
+authority: Standing Committee of the National People's Congress - People's Republic of China
+source_url: https://www.chinajusticeobserver.com/law/x/personal-information-protection-law-20210820
+description: Article-level selection from China's Personal Information Protection Law in force since November
+  2021, covering processing grounds, separate consent, individual rights, processor agreements, impact
+  assessment and cross-border provision.
+disclaimer: This file is an engineering summary authored for tooling. It is not legal advice and it is
+  not the text of the law. Check every item against the official text, and take qualified legal advice,
+  before relying on it.
+controls:
+- id: PIPL-Art6
+  title: Purpose limitation and necessity
+  ref: Art. 6
+  theme: Principles
+  objective: Personal information is processed for a clear and reasonable purpose, limited to the minimum
+    scope needed for that purpose, and not used for an unrelated purpose.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Purpose register per processing activity
+  - Statement of the minimum fields needed for each purpose
+  - Evidence a new purpose triggered a fresh assessment
+  maps_to:
+  - A.5.34
+  - A.5.9
+- id: PIPL-Art13
+  title: Grounds for processing
+  ref: Art. 13
+  theme: Lawful basis
+  objective: Each processing activity rests on one of the statutory grounds, recorded for the activity
+    and supported by the evidence that ground requires.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Ground recorded per processing activity
+  - Supporting evidence such as a contract clause or consent record
+  - Note on the separate-consent ground where it applies
+  maps_to:
+  - A.5.34
+  - A.5.31
+- id: PIPL-Art17
+  title: Notification to individuals
+  ref: Art. 17
+  theme: Transparency
+  objective: Individuals are told, before or at the point of collection, what is collected, why, how it
+    is processed, how long it is kept and how to exercise their rights.
+  applicability: all
+  weight: 2.5
+  evidence:
+  - Notice shown at each collection point
+  - Retention period stated for each data category
+  - Rights contact or channel as published
+  maps_to:
+  - A.5.34
+- id: PIPL-Art21
+  title: Entrusted processing
+  ref: Art. 21
+  theme: Processors
+  objective: Where processing is entrusted to another party, the arrangement is written, the purpose and
+    period are fixed, and the entrusted party is monitored.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Entrustment agreement with purpose, period and security duties
+  - Monitoring evidence for a current entrusted party
+  - Record of any sub-entrustment approved
+  maps_to:
+  - A.5.19
+  - A.5.20
+  - MA09-08-03
+- id: PIPL-Art24
+  title: Automated decision-making
+  ref: Art. 24
+  theme: Automated decisions
+  objective: Automated decisions that materially affect an individual are transparent and fair, and the
+    individual can obtain an explanation or refuse a decision made solely by automation.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Inventory of automated decisions that affect individuals
+  - Explanation or refusal route offered to the individual
+  - Evidence of a request handled through that route
+  maps_to:
+  - A.5.34
+  - A.8.16
+- id: PIPL-Art28
+  title: Sensitive personal information
+  ref: Art. 28
+  theme: Sensitive data
+  objective: Sensitive personal information is identified, given a specific purpose and necessity test,
+    and protected by stricter measures with separate consent where required.
+  applicability: conditional
+  condition: client.handles_sensitive_data or client.handles_cin
+  weight: 3.5
+  evidence:
+  - Inventory identifying the sensitive categories held
+  - Necessity statement for the sensitive categories collected
+  - Evidence of the separate consent obtained
+  maps_to:
+  - A.5.34
+  - A.5.12
+  - MA09-08-02
+- id: PIPL-Art39
+  title: Separate consent for cross-border provision
+  ref: Art. 39
+  theme: Transfers
+  objective: Before personal information is provided abroad, the individual is informed of the recipient,
+    the purpose and the channel, and separate consent is obtained.
+  applicability: conditional
+  condition: client.transfers_abroad
+  weight: 3.5
+  evidence:
+  - Transfer register naming recipient and purpose per flow
+  - Consent record supporting a current transfer
+  - Copy of the channel used, such as a standard contract or certification
+  maps_to:
+  - A.5.34
+  - A.5.14
+  - MA09-08-05
+- id: PIPL-Art44
+  title: Individual rights
+  ref: Art. 44
+  theme: Data subject rights
+  objective: An individual can know about, decide on, restrict and refuse the processing of their personal
+    information, and the routes to do so work.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Rights procedure covering access, correction, deletion and refusal
+  - Log showing requests received and resolved
+  - Evidence a refusal was honoured in processing
+  maps_to:
+  - A.5.34
+  - A.5.33
+- id: PIPL-Art55
+  title: Personal information protection impact assessment
+  ref: Art. 55
+  theme: Impact assessment
+  objective: Where the law requires it, an impact assessment is carried out before processing, and its
+    findings are reflected in the processing rather than filed.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Impact assessment for a triggering processing activity
+  - Evidence it was completed before processing began
+  - Record of how a finding changed the processing
+  maps_to:
+  - A.5.34
+  - A.5.8
+- id: PIPL-Art51
+  title: Security measures
+  ref: Art. 51
+  theme: Security
+  objective: Measures appropriate to the processing protect personal information against leakage, tampering
+    and loss, and the measures are reviewed as the processing changes.
+  applicability: all
+  weight: 3.5
+  evidence:
+  - Measure inventory mapped to each processing activity
+  - Evidence the measures operate, such as configuration or test results
+  - Record of the last review after a material change
+  maps_to:
+  - A.5.34
+  - A.8.8
+  - A.8.12
+  - MA09-08-06
+category: privacy
+region: apac
+catalogue_type: curated
+sector: privacy
+granularity: article (10 articles of the PIPL)
+coverage_note: PIPL is read with the Implementing Regulations and a growing body of standards. This selection
+  keeps ten articles that create an operational duty; it is not the law's text, and the Chinese official
+  text prevails over any translation.
+jurisdiction: China (Personal Information Protection Law)

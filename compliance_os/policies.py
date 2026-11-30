@@ -313,7 +313,9 @@ def _facts(client: Client, domain: str = "") -> Dict[str, str]:
         "COMPANY": client.legal_name,
         "DOMAIN": domain or client.contact_email.split("@")[-1] if "@" in (client.contact_email or "") else "example.com",
         "HOSTING_REGION": client.hosting_region or "eu-west-3",
-        "HOSTING_COUNTRY": client.hosting_country or "France",
+        # Not recorded is stated as not recorded; a policy is signed by a human
+        # and an invented hosting State in it is a false statement.
+        "HOSTING_COUNTRY": client.hosting_country or "not recorded",
         "SIGNATORY": client.contact_name or "(to complete)",
         "RC": client.rc or "(to complete)",
         "ICE": client.ice or "(to complete)",

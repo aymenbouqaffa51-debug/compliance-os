@@ -1,0 +1,32 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: traefik-dashboard-exposed
+info:
+  name: Traefik dashboard API exposed
+  severity: medium
+  category: panel
+  description: The Traefik raw data API is public. It discloses every router rule, backend service
+    URL and internal hostname in the edge configuration.
+  tags:
+  - panel
+  - exposure
+http:
+- method: GET
+  path: /api/rawdata
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: '"routers"'
+  - kind: body_contains
+    value: '"services"'
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Put the dashboard behind authentication (basic auth or an SSO middleware) or disable
+  the API in production.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

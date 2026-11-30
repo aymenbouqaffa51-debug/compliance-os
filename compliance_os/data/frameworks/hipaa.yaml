@@ -1,0 +1,175 @@
+id: hipaa
+name: HIPAA — Health Insurance Portability and Accountability Act
+version: 2013 Omnibus
+locale: en
+authority: U.S. Department of Health & Human Services (OCR)
+source_url: https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html
+description: Obligations de la Security Rule (45 CFR 164.308, 164.310, 164.312), de la Privacy Rule et
+  de la Breach Notification Rule. La sélection couvre les normes et les spécifications de mise en œuvre
+  applicables à une entreprise technologique traitant des données de santé pour un client américain.
+disclaimer: HIPAA ne délivre pas de certification. Ce fichier est une reformulation des exigences réglementaires
+  pour l'évaluation, sans reproduction du texte du CFR.
+controls:
+- id: HIPAA-308a1
+  title: Gestion de la sécurité et analyse de risque
+  ref: HIPAA-308a1
+  theme: 164.308(a)(1) — Administrative safeguards
+  objective: Une analyse de risque documentée est réalisée et mise à jour, et un plan de gestion des risques
+    la suit. Les mesures de sécurité sont proportionnées au risque identifié et revues au moins annuellement.
+  weight: 4.5
+  evidence:
+  - Analyse de risque documentée et datée
+  - Plan de gestion des risques avec échéances
+  - Preuve de revue annuelle
+  maps_to:
+  - A.5.8
+  - MA05-20-02
+- id: HIPAA-308a3
+  title: Formation et sensibilisation du personnel
+  ref: HIPAA-308a3
+  theme: 164.308(a)(5) — Administrative safeguards
+  objective: Le personnel reçoit une formation sur les procédures de sécurité et les menaces courantes,
+    avec une sensibilisation aux malwares et une politique de gestion des identifiants. La formation est
+    tracée et renouvelée.
+  weight: 3.0
+  evidence:
+  - Programme de formation avec contenu
+  - Registre de participation
+  - Preuve de renouvellement
+  maps_to:
+  - A.6.3
+- id: HIPAA-308a4
+  title: Contrôles d'accès et gestion des habilitations
+  ref: HIPAA-308a4
+  theme: 164.308(a)(4) — Administrative safeguards
+  objective: L'accès aux informations de santé protégées est autorisé selon une procédure documentée,
+    et les habilitations sont revues périodiquement puis révoquées au départ.
+  weight: 4.0
+  evidence:
+  - Procédure d'autorisation d'accès
+  - Preuve de revue périodique des habilitations
+  - Preuve de révocation au départ
+  maps_to:
+  - A.5.18
+  - A.8.2
+  - MA05-20-11
+- id: HIPAA-308a6
+  title: Évaluation périodique et contrats d'associés
+  ref: HIPAA-308a6
+  theme: 164.308(a)(8), 164.314 — Administrative safeguards
+  objective: Une évaluation technique et non technique est réalisée périodiquement, et chaque associé
+    commercial est couvert par un accord écrit imposant les mêmes obligations de sécurité.
+  weight: 4.0
+  evidence:
+  - Rapport d'évaluation périodique
+  - Accords d'associé commercial signés
+  - Registre des associés avec données traitées
+  maps_to:
+  - A.5.19
+  - A.5.36
+  - MA09-08-03
+- id: HIPAA-310a1
+  title: Contrôles d'accès physiques aux installations
+  ref: HIPAA-310a1
+  theme: 164.310(a)(1) — Physical safeguards
+  objective: L'accès physique aux installations contenant des systèmes d'information est limité aux personnes
+    autorisées, avec des procédures de validation, de maintenance et de contrôle des visiteurs.
+  weight: 3.5
+  evidence:
+  - Politique de contrôle d'accès physique
+  - Journal des accès et registre des visiteurs
+  - Procédure de maintenance des installations
+  maps_to:
+  - A.7.2
+  - A.7.6
+  - MA05-20-11
+- id: HIPAA-310d2
+  title: Élimination des supports et réutilisation
+  ref: HIPAA-310d2
+  theme: 164.310(d)(2) — Physical safeguards
+  objective: Les supports contenant des informations de santé protégées sont effacés ou détruits avant
+    réutilisation ou mise au rebut, et la méthode est documentée.
+  weight: 4.0
+  evidence:
+  - Procédure d'effacement ou de destruction
+  - Certificat ou journal d'effacement
+  maps_to:
+  - A.8.10
+  - A.7.14
+  - MA09-08-07
+- id: HIPAA-312a1
+  title: Contrôle d'accès logique et identification unique
+  ref: HIPAA-312a1
+  theme: 164.312(a)(1)-(2) — Technical safeguards
+  objective: Chaque utilisateur dispose d'un identifiant unique, l'accès est limité au strict nécessaire,
+    et une procédure d'urgence permet l'accès en cas de sinistre. Les sessions sont fermées automatiquement.
+  weight: 4.5
+  evidence:
+  - Preuve d'identifiants uniques (pas de compte partagé)
+  - Configuration de verrouillage de session
+  - Procédure d'accès d'urgence
+  maps_to:
+  - A.5.16
+  - A.8.5
+  - MA05-20-11
+- id: HIPAA-312b
+  title: Journalisation et audit des accès
+  ref: HIPAA-312b
+  theme: 164.312(b) — Technical safeguards
+  objective: Les accès et modifications des informations de santé protégées sont journalisés, et les journaux
+    sont revus régulièrement pour détecter un accès inapproprié.
+  weight: 4.0
+  evidence:
+  - Configuration de journalisation des accès aux dossiers
+  - Preuve de revue périodique des journaux
+  - Durée de conservation des journaux
+  maps_to:
+  - A.8.15
+  - A.8.16
+  - MA05-20-06
+- id: HIPAA-312c
+  title: Intégrité des données
+  ref: HIPAA-312c
+  theme: 164.312(c)(1) — Technical safeguards
+  objective: Des mécanismes protègent les informations de santé protégées contre la modification ou la
+    destruction non autorisée, avec une capacité de détection de l'altération.
+  weight: 4.0
+  evidence:
+  - Mécanisme de contrôle d'intégrité
+  - Preuve de détection d'altération
+  maps_to:
+  - A.8.15
+- id: HIPAA-312e
+  title: Chiffrement en transit et au repos
+  ref: HIPAA-312e
+  theme: 164.312(e)(1), 164.312(a)(2)(iv) — Technical safeguards
+  objective: Les informations de santé protégées sont chiffrées en transit sur les réseaux publics et
+    au repos, avec une gestion documentée des clés.
+  weight: 4.5
+  evidence:
+  - Preuve de TLS en transit
+  - Preuve de chiffrement au repos
+  - Procédure de gestion des clés
+  maps_to:
+  - A.8.24
+  - MA09-08-06
+- id: HIPAA-404
+  title: Notification de violation
+  ref: HIPAA-404
+  theme: 164.400-414 — Breach notification
+  objective: 'Une procédure de notification de violation existe : évaluation du risque, notification aux
+    personnes concernées, à l''autorité fédérale et, le cas échéant, aux médias, dans les délais réglementaires.'
+  weight: 4.5
+  evidence:
+  - Procédure de notification avec délais
+  - Registre des incidents évalués
+  - Modèle de notification
+  maps_to:
+  - A.5.5
+  - A.5.26
+  - MA05-20-07
+granularity: standard
+category: privacy
+catalogue_type: curated
+region: us
+jurisdiction: US Department of Health and Human Services

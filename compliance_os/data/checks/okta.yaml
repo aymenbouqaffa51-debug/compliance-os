@@ -1,0 +1,516 @@
+# Okta checks.
+#
+# Separate file from Entra for the reason stated in entra.yaml: `source` is per-file by
+# design so a check cannot drift from its collector.
+#
+# MFA NOTE -- the mistake this file is written to avoid
+# -----------------------------------------------------
+# In Okta, every Okta-managed user has `credentials.provider.type == "OKTA"` whether or
+# not they ever enrolled a second factor. Reading that provider and calling it "MFA
+# enrolled" reports 100% for a tenant where nobody has a factor. So the collector reads
+# each user's actual factors, and when that read is not available for every active user
+# it returns None for the enrolment facts -- which the engine reports as UNKNOWN rather
+# than PASS.
+
+source: okta
+collector: collect_okta
+checks:
+- id: OKTA-01
+  title: Okta active users have a second factor
+  field: mfa.registered_users_pct
+  operator: gte
+  value: 100
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.5
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Same reasoning as IDP-01, applied to the Okta estate. A user with no enrolled factor can
+    sign in with a password alone, and because Okta usually fronts every application, that one password
+    reaches all of them.
+
+    '
+  remediation: 'Enforce an authentication policy requiring a second factor for all users, and reset enrolment
+    for accounts that never completed it.
+
+    '
+- id: OKTA-02
+  title: Deprovisioned accounts are actually deactivated
+  field: lifecycle.suspended_or_deprovisioned
+  operator: gte
+  value: 1
+  severity: low
+  controls:
+  - A.5.18
+  - A.7.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Informational counter, not a failure condition. It exists so the leaver process is observable:
+    if this stays at zero across quarters while headcount changes, the offboarding workflow is not running.
+
+    '
+  remediation: 'Ensure HR-driven deprovisioning is wired to Okta lifecycle management, and review the
+    suspended-account count each quarter as evidence the process executes.
+
+    '
+- id: OKTA-03
+  title: An authentication policy requires a second factor
+  field: mfa.policy_enforced
+  operator: is_true
+  severity: critical
+  controls:
+  - A.5.17
+  - A.5.15
+  - CC6.1
+  maps_to:
+  - MA05-20-11
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Enrolment without a policy requiring 2FA is voluntary MFA: a user can choose the password-only
+    path at the login prompt. It is also easy to misread the factorMode setting, since 1FA still means
+    a factor is evaluated -- just the password.
+
+    '
+  remediation: 'Edit the org-wide authentication policy so the default rule requires 2FA, and make any
+    password-only rule an explicit, documented exception scoped to a group.
+
+    '
+- id: OKTA-04
+  title: Administrators have phishing-resistant authenticators
+  field: mfa.phishing_resistant_users_pct
+  operator: gte
+  value: 100
+  severity: high
+  controls:
+  - A.5.15
+  - A.5.17
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Push fatigue and real-time OTP relay both defeat an ordinary second factor. A FIDO2 or WebAuthn
+    authenticator is bound to the origin, so an adversary-in-the-middle page cannot relay the assertion
+    to the real IdP.
+
+    '
+  remediation: 'Enrol at least two WebAuthn/security-key authenticators per administrator, then set the
+    admin authentication policy to require them and keep the backup key in a separate physical location.
+
+    '
+- id: OKTA-05
+  title: Session lifetime is bounded at 12 hours or less
+  field: mfa.policy_session_hours
+  operator: lte
+  value: 12
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.5
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Okta''s session lifetime decides how long a stolen session cookie stays valid. The default
+    is generous enough that a shared or unattended device remains an authenticated session for most of
+    a working day.
+
+    '
+  remediation: 'Set Max session lifetime to 12 hours or less on the authentication policy, and lower it
+    further for administrative applications.
+
+    '
+- id: OKTA-06
+  title: An idle-session timeout is configured
+  field: mfa.policy_idle_minutes
+  operator: lte
+  value: 60
+  severity: medium
+  controls:
+  - A.5.17
+  - A.8.20
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An idle timeout is the control that ends a session when a person walks away with the browser
+    still open. Session lifetime alone does not help within the first hours of a shift.
+
+    '
+  remediation: 'Set Max session idle time to 60 minutes or less for administrative apps and a documented
+    value for general apps.
+
+    '
+- id: OKTA-07
+  title: Super administrator count is minimal
+  field: admins.super_admin_count
+  operator: lte
+  value: 4
+  severity: high
+  controls:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An Okta super admin can reset any user''s factors, disable policies and export directory
+    data. It is the highest-value account in most estates, and tenants accumulate holders because the
+    role is the easiest way to unblock a colleague.
+
+    '
+  remediation: 'Reduce to a small named set, move day-to-day work to scoped admin roles (User Administrator,
+    App Administrator), and require phishing-resistant authenticators on the remaining super admins.
+
+    '
+- id: OKTA-08
+  title: The administrator inventory is readable
+  field: admins.admin_count
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.15
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Zero administrators is a permission problem in the collector or an API version gap, not
+    a tenant with no admins. Reported so that failure is visible rather than reading as a perfectly least-privileged
+    org.
+
+    '
+  remediation: 'Confirm the API token can read the IAM assignments endpoint for this org, then re-run
+    the collector.
+
+    '
+- id: OKTA-09
+  title: The super administrator list is enumerated
+  field: admins.super_admins
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.15
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A read-back of who holds the role, so a permission or API-shape problem is distinguishable
+    from a clean tenant. The list is also what an access review needs in order to have a conversation.
+
+    '
+  remediation: 'If this reports UNKNOWN, confirm the assignments endpoint is available on this Okta tenant''s
+    API version and that the token has the role-read scope.
+
+    '
+- id: OKTA-10
+  title: No active user has been dormant for more than 90 days
+  field: users.dormant_90d
+  operator: len_eq
+  value: 0
+  severity: medium
+  controls:
+  - A.5.18
+  - A.7.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Because Okta fronts every downstream application, a dormant-but-active Okta user is a working
+    key to everything that user could reach, held by nobody who is watching it.
+
+    '
+  remediation: 'Review the listed accounts, deactivate leavers, and schedule the rest for a documented
+    owner review. Wire HR termination events to Okta so the step does not depend on memory.
+
+    '
+- id: OKTA-11
+  title: Dormant accounts are listed for early review
+  field: users.dormant_60d
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.18
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The 60-day list is where a mistake is still cheap to fix. Its value is that the conversation
+    happens before the account becomes a finding.
+
+    '
+  remediation: 'If this reports UNKNOWN, the user read did not include lastLogin for the active set; confirm
+    the token''s user-read scope and re-run.
+
+    '
+- id: OKTA-12
+  title: The active user population is non-zero
+  field: users.active
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An org reporting users but zero ACTIVE accounts is either mid-migration or reading a status
+    vocabulary that does not match. Informational, but it prevents a silently empty population from rendering
+    as full compliance elsewhere.
+
+    '
+  remediation: 'Confirm the collector is pointing at the production Okta org and that the status field
+    is being read for each user.
+
+    '
+- id: OKTA-13
+  title: No OAuth client secret expires within 90 days
+  field: apps.client_secrets_expiring_90d
+  operator: len_eq
+  value: 0
+  severity: high
+  controls:
+  - A.5.17
+  - A.5.16
+  - A.8.32
+  maps_to:
+  - CC6.1
+  - CC8.1
+  - MA05-20-05
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'An expiring OAuth secret is an outage with a deadline, and the renewal happens under time
+    pressure by whoever is on call. It is the least-reviewed credential change in most organisations,
+    which is exactly why it is worth tracking.
+
+    '
+  remediation: 'Track expiry dates in automation, rotate at 90 days remaining, and prefer certificate-based
+    or key-based client authentication where the integration allows it.
+
+    '
+- id: OKTA-14
+  title: Third-party app consent requires administrator approval
+  field: apps.requires_admin_consent
+  operator: is_true
+  severity: high
+  controls:
+  - A.5.19
+  - A.5.31
+  - A.8.20
+  maps_to:
+  - CC9.2
+  - MA05-20-09
+  frameworks:
+  - gdpr
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A user-granted OAuth consent hands an unvetted vendor a durable token to company data. Requiring
+    admin consent makes each new integration a decision with a named approver instead of a click in a
+    popup.
+
+    '
+  remediation: 'Set consent_method to REQUIRED on OAuth app integrations (or enforce it org-wide), and
+    review the approved app list against the vendor register quarterly.
+
+    '
+- id: OKTA-15
+  title: The application inventory is readable
+  field: apps.total
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.19
+  maps_to:
+  - CC9.2
+  - MA05-20-09
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Every Okta application is a downstream system the tenant can authenticate into, so the inventory
+    is the shortest path to a vendor register. A read-back makes a permissions failure visible.
+
+    '
+  remediation: 'If this reports UNKNOWN, grant okta.apps.read to the API token and re-run.
+
+    '
+- id: OKTA-16
+  title: Deprovisioned accounts are counted for the leaver process
+  field: users.suspended
+  operator: exists
+  severity: info
+  controls:
+  - A.5.18
+  - A.7.1
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A read-back distinct from OKTA-02: total suspended/deprovisioned users across the whole
+    directory rather than a single counted fact, so the leaver process can be trended quarter over quarter.
+
+    '
+  remediation: 'Review the trend each quarter: a flat count while headcount grows means the offboarding
+    automation has stopped firing.
+
+    '
+- id: OKTA-17
+  title: Every active user has been assigned a factor type
+  field: users.without_mfa
+  operator: len_eq
+  value: 0
+  severity: critical
+  controls:
+  - A.5.17
+  - A.8.5
+  maps_to:
+  - MA05-20-11
+  - MA09-08-09
+  frameworks:
+  - iso-27001-2022
+  - iso-42001
+  - loi-05-20
+  - loi-09-08
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'The named list behind OKTA-01: the percentage says how big the gap is, this says whose accounts
+    it is. An operator can act on names and cannot act on a number.
+
+    '
+  remediation: 'Contact the listed users, confirm they can enrol a factor, and add enrolment to the onboarding
+    checklist so the gap does not reopen with the next hire.
+
+    '
+- id: OKTA-18
+  title: The MFA enrolment sample is large enough to be meaningful
+  field: mfa.total_users
+  operator: gt
+  value: 0
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'A percentage of zero users is 0 by convention and meaningless as evidence. This read-back
+    makes the denominator visible so a percentage-based pass can be judged.
+
+    '
+  remediation: 'If this is zero while active users exist, the factor read failed for every user; confirm
+    okta.users.read plus per-user factor scope and re-run.
+
+    '
+- id: OKTA-19
+  title: The authentication policy inventory is readable
+  field: mfa.policy_enforced
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  - A.5.15
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 30
+  rationale: 'Distinguishes "no policy requires 2FA" from "the policy API was not readable". Without it,
+    a token missing okta.policies.read would silently fail OKTA-03 open.
+
+    '
+  remediation: 'Grant okta.policies.read to the API token, then re-run so the 2FA policy check has an
+    opinion.
+
+    '
+- id: OKTA-20
+  title: The organisation URL is recorded for audit
+  field: lifecycle.suspended_or_deprovisioned
+  operator: exists
+  severity: info
+  controls:
+  - A.5.9
+  maps_to:
+  - MA05-20-11
+  frameworks:
+  - iso-27001-2022
+  - loi-05-20
+  - soc2-tsc
+  cadence_days: 90
+  rationale: 'A read-back so the collector proves it reached a directory at all. A run against a typo''d
+    org URL returns 404s that look like empty results, and this is the cheapest way to notice.
+
+    '
+  remediation: 'Confirm OKTA_ORG_URL points at the production tenant (not a preview or sandbox org), then
+    re-run.
+
+    '

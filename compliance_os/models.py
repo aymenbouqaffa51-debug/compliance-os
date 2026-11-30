@@ -9,11 +9,9 @@ that the same control can be evidenced differently for two clients.
 from __future__ import annotations
 
 import datetime as _dt
-import json
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
-
 
 # Maturity states, in ascending order. Not every state applies to every control.
 STATE_NOT_ASSESSED = "not_assessed"
@@ -76,10 +74,58 @@ class Control:
     weight: float = 1.0
     guidance: str = ""
 
+    @staticmethod
+    def _norm_evidence(raw) -> List[str]:
+        """Coerce evidence entries to plain strings.
+
+        Evidence lines are rendered into client-facing reports and joined into
+        the questionnaire search blob. A hand-authored framework that writes a
+        mapping instead of a string ({"Statement of key custody": "..."})
+        previously crashed that join with "expected str instance, dict found"
+        and took the whole endpoint down. One malformed line should cost one
+        line, not the page.
+        """
+        out: List[str] = []
+        for item in (raw or []):
+            if isinstance(item, str):
+                out.append(item)
+            elif isinstance(item, dict):
+                out.append("; ".join("%s: %s" % (k, v) for k, v in item.items()))
+            elif isinstance(item, (list, tuple)):
+                out.append(", ".join(str(x) for x in item))
+            elif item is None:
+                continue
+            else:
+                out.append(str(item))
+        return out
+
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "Control":
         known = {f for f in cls.__dataclass_fields__}
-        return cls(**{k: v for k, v in d.items() if k in known})
+        kw = {k: v for k, v in d.items() if k in known}
+        # Normalise evidence/maps_to at the single point where a control is
+        # built from YAML. Both fields are iterated downstream (report render,
+        # questionnaire blob join), so a mapping written where a string was
+        # intended previously raised "expected str instance, dict found" and
+        # took the endpoint down. Coercing here fixes every consumer at once.
+        kw["evidence"] = cls._norm_evidence(kw.get("evidence"))
+        kw["maps_to"] = [str(x) for x in (kw.get("maps_to") or [])]
+
+        # YAML is not typed the way a citation is. `ref: 8.2` parses as a FLOAT
+        # 8.2, and `ref: 9.2.1` parses as a string -- so two controls in the same
+        # file can have different types for the same field. Every downstream
+        # consumer joins these into a search blob and renders them into reports,
+        # where a float raises "expected str instance, float found" and kills the
+        # request. Coerce every textual field here, once.
+        # `fname`, not `field`: `field` is imported from dataclasses at module scope and
+        # shadowing it here would break any later use in this function.
+        for fname in ("id", "title", "ref", "theme", "objective",
+                      "applicability", "condition", "guidance"):
+            val = kw.get(fname)
+            if val is not None and not isinstance(val, str):
+                kw[fname] = str(val)
+
+        return cls(**kw)
 
 
 @dataclass
@@ -92,6 +138,15 @@ class Framework:
     source_url: str = ""
     description: str = ""
     disclaimer: str = ""
+    # Catalogue metadata. These were authored in YAML and then DROPPED by from_dict, so
+    # no consumer could filter on them: the library showed one undifferentiated list and
+    # the public facts endpoint reported every record as 'global'. Defaults are the
+    # conservative values ('other' / 'global' / 'reference') so a record that predates the
+    # metadata pass still loads instead of raising.
+    category: str = "other"
+    region: str = "global"
+    jurisdiction: str = ""
+    catalogue_type: str = ""
     controls: List[Control] = field(default_factory=list)
 
     @classmethod
@@ -106,6 +161,13 @@ class Framework:
             source_url=d.get("source_url", ""),
             description=d.get("description", ""),
             disclaimer=d.get("disclaimer", ""),
+            category=d.get("category") or "other",
+            region=d.get("region") or "global",
+            jurisdiction=d.get("jurisdiction") or "",
+            # Derived when the file does not state it: a record with controls is an
+            # assessment, one without is a reference standard.
+            catalogue_type=d.get("catalogue_type")
+            or ("curated" if ctrls else "reference"),
             controls=ctrls,
         )
 
@@ -184,7 +246,12 @@ class Client:
     address: str = ""
     signatory_title: str = ""
     hosting_region: str = "eu-west-3"
-    hosting_country: str = "France"
+    # NO COUNTRY DEFAULT. "France" here meant every Client built without an
+    # explicit hosting country was recorded as hosting in France, and the Loi
+    # 09-08 transfer analysis then reported "on the CNDP list, no authorisation
+    # needed" as an established fact. Empty means not recorded, and every
+    # consumer (dossier, agent, policies) now says so instead of guessing.
+    hosting_country: str = ""
     # Things that change which controls apply
     handles_personal_data: bool = True
     handles_sensitive_data: bool = False   # CNDP art.1 sensitive categories
@@ -195,6 +262,19 @@ class Client:
     has_cloud: bool = True
     has_source_code: bool = True
     has_employees: bool = True
+    # GDPR chapter V / Loi 09-08 art.5 -- data leaving the jurisdiction. Also
+    # derived from export_markets in scoring._client_ns, but an explicit flag lets
+    # a client record a processor transfer without listing an export market.
+    transfers_abroad: bool = False
+    # GDPR special articles. Each gates one article, so absence over-charged every
+    # client by default.
+    offers_to_eu_without_establishment: bool = False   # art.27 representative
+    processes_children_data: bool = False              # art.8
+    is_joint_controller: bool = False                  # art.26
+    is_group_with_binding_corporate_rules: bool = False  # art.47
+    # PCI DSS: a card-present terminal puts physical controls in scope. SaaS that
+    # only handles e-commerce redirects does not.
+    accepts_card_present_payments: bool = False
     engagement: str = "readiness_check"    # readiness_check | readiness_program | retainer
     notes: str = ""
 

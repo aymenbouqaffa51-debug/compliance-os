@@ -1,0 +1,19 @@
+id: iso-27034
+name: ISO/IEC 27034-1 - Application security
+version: '2011'
+locale: en
+authority: International Organization for Standardization / International Electrotechnical Commission
+source_url: https://www.iso.org/standard/56743.html
+description: Framework for integrating security into the application lifecycle through organisational
+  normative libraries, application requirements and evidence of trust. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: software
+region: global
+catalogue_type: reference
+sector: application security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: ISO/IEC (international standard)

@@ -1,0 +1,31 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: jira-version-exposure
+info:
+  name: Atlassian Jira version exposed
+  severity: low
+  category: fingerprint
+  description: The Jira login page discloses the build number in the ajs-version-number meta tag,
+    which pins the instance to a known vulnerability range.
+  tags:
+  - atlassian
+  - banner
+http:
+- method: GET
+  path: /login.jsp
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: ajs-version-number
+  - kind: body_contains
+    value: jira
+controls:
+- ISO-A.8.8
+- SOC2-CC7.1
+remediation: Keep Jira patched and restrict administrative surfaces to the internal network.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

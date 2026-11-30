@@ -1,0 +1,19 @@
+id: south-korea-pipa
+name: South Korea Personal Information Protection Act (PIPA)
+version: '2020'
+locale: en
+authority: Personal Information Protection Commission - Republic of Korea
+source_url: https://www.pipc.go.kr/
+description: Korean personal information protection act as consolidated in 2020, covering lawful basis,
+  pseudonymised data and cross-border transfer. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: privacy
+region: apac
+catalogue_type: reference
+sector: privacy
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: Personal Information Protection Commission - Republic of Korea

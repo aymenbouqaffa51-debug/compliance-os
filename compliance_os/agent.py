@@ -28,7 +28,6 @@ reachable or on a CNDP transfer authorisation being granted.
 from __future__ import annotations
 
 import json
-import os
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -46,25 +45,75 @@ __all__ = [
 # --------------------------------------------------------------------- models
 @dataclass
 class Citation:
-    """A reference to a fact the answer relies on."""
+    """A reference to a fact the answer relies on, with a LINK to where it lives.
 
-    kind: str            # control | score | monitor | policy | questionnaire | client
+    WHY `href` EXISTS
+    A citation that names a control but cannot be opened makes the user do the work of finding
+    it, and in practice they stop checking. Then the answer is trusted because it LOOKS sourced.
+    A clickable reference is what makes "cite your sources" mean something: every claim must land
+    the reader on the register row it came from.
+
+    `href` is a PATH, never a full URL: the answer is rendered in whatever host the tenant uses,
+    and baking an origin into stored citations would break when the deployment moves. It is also
+    built from ids only -- no user-supplied text -- so a citation cannot become an open redirect.
+    """
+
+    kind: str            # control | score | monitor | policy | questionnaire | client | ...
     ref: str             # e.g. "A.8.24", "iso-27001-2022", "PER-01"
     label: str = ""
+    #: Relative path to the register row, e.g. "/clients/abc/controls/A.8.24".
+    href: str = ""
 
     def to_dict(self) -> Dict[str, str]:
-        return {"kind": self.kind, "ref": self.ref, "label": self.label}
+        return {
+            "kind": self.kind, "ref": self.ref, "label": self.label, "href": self.href,
+        }
+
+
+#: Register routes for each citation kind. One table, so every citation for the same kind
+#: points at the same page -- three hand-written spellings is how a link 404s.
+CITATION_HREFS = {
+    "score": "/clients/{client}/frameworks/{ref}",
+    "control": "/clients/{client}/controls/{ref}",
+    "monitor": "/clients/{client}/monitoring?check={ref}",
+    "policy": "/clients/{client}/policies/{ref}",
+    "questionnaire": "/clients/{client}/questionnaires/{ref}",
+    "risk": "/clients/{client}/risks/{ref}",
+    "finding": "/clients/{client}/security-testing?finding={ref}",
+    "training": "/clients/{client}/training?record={ref}",
+    "incident": "/clients/{client}/incidents/{ref}",
+    "access_review": "/clients/{client}/access-reviews/{ref}",
+}
+
+
+def citation_href(kind: str, ref: str, client_id: str) -> str:
+    """The register path for one citation, or "" when the kind has no page.
+
+    Returning "" (not a guessed URL) matters: a link to a page that does not exist is worse than
+    no link, because the reader clicks once, gets a 404, and stops trusting every other citation.
+    """
+    template = CITATION_HREFS.get(kind)
+    if not template or not client_id or not ref:
+        return ""
+    return template.format(client=client_id, ref=ref)
 
 
 @dataclass
 class ContextBundle:
     """Everything the agent is allowed to know about one client."""
 
+    #: The stable workspace id. Citations build register links from this, never from the slug:
+    #: a slug can be renamed, and a stored citation must still resolve afterwards.
+    client_id: str = ""
     client_slug: str = ""
     legal_name: str = ""
     sector: str = ""
     headcount: str = ""
-    hosting_country: str = "France"
+    # EMPTY MEANS NOT RECORDED, never "France". A default here is a legal claim: the
+    # transfer handler reads this to decide which Loi 09-08 / CNDP position to state,
+    # so a default silently answers "on the adequacy list, no authorisation needed"
+    # for a client whose hosting was never established. Missing is reported missing.
+    hosting_country: str = ""
     is_public_entity: bool = False
     is_iiv: bool = False
     handles_cin: bool = False
@@ -235,7 +284,9 @@ def _answer_gaps(ctx: ContextBundle) -> AgentAnswer:
                 "assessment register, not an audit: %d control(s) are still unassessed, "
                 "so the true position may be worse than this." % (ctx.legal_name, ctx.unassessed_count)
             ),
-            citations=[Citation("score", s["framework_id"], s["framework_name"]) for s in ctx.scores],
+            citations=[Citation("score", s["framework_id"], s["framework_name"],
+                                 citation_href("score", s["framework_id"], ctx.client_id))
+                     for s in ctx.scores],
             intent="gaps",
             follow_ups=["What is still unassessed?", "Are we ready for an ISO 27001 audit?"],
         )
@@ -249,7 +300,8 @@ def _answer_gaps(ctx: ContextBundle) -> AgentAnswer:
         lines.append("- **%s** %s (%s; weight %s; %s; due %s)" % (
             g.get("id", ""), g.get("title", ""), g.get("framework", ""),
             g.get("weight", ""), owner, due))
-        cits.append(Citation("control", g.get("id", ""), g.get("title", "")))
+        cits.append(Citation("control", g.get("id", ""), g.get("title", ""),
+                             citation_href("control", g.get("id", ""), ctx.client_id)))
 
     if len(ranked) > 8:
         lines.append("- ...and %d more" % (len(ranked) - 8))
@@ -273,19 +325,35 @@ def _answer_readiness(ctx: ContextBundle) -> AgentAnswer:
             follow_ups=["What are my biggest gaps right now?"],
         )
 
-    cits = [Citation("score", s["framework_id"], s["framework_name"]) for s in ctx.scores]
+    cits = [Citation("score", s["framework_id"], s["framework_name"],
+                         citation_href("score", s["framework_id"], ctx.client_id))
+             for s in ctx.scores]
     lines = ["Readiness for %s:" % ctx.legal_name, ""]
     for s in ctx.scores:
-        lines.append("- **%s**: %s -- %s (%d gap, %d partial, %d unassessed)" % (
-            s["framework_name"], _fmt_pct(s.get("pct")), s.get("verdict", ""),
-            s.get("gaps", 0), s.get("partials", 0), s.get("unassessed", 0)))
+        score_label = (
+            _fmt_pct(s.get("pct"))
+            if s.get("score_available", s.get("pct") is not None) and s.get("pct") is not None
+            else "Not assessed"
+        )
+        lines.append("- **%s**: %s -- %s (%d gap, %d partial, %d not assessed; %d/%d assessed)" % (
+            s["framework_name"], score_label, s.get("verdict", ""),
+            s.get("gaps", 0), s.get("partials", 0), s.get("unassessed", 0),
+            s.get("assessed", 0), s.get("applicable", 0)))
     lines.append("")
 
-    worst = min(ctx.scores, key=lambda s: s.get("pct") or 0)
-    best = max(ctx.scores, key=lambda s: s.get("pct") or 0)
-    lines.append("Strongest: **%s** at %s. Weakest: **%s** at %s." % (
-        best["framework_name"], _fmt_pct(best.get("pct")),
-        worst["framework_name"], _fmt_pct(worst.get("pct"))))
+    available_scores = [
+        item for item in ctx.scores
+        if item.get("score_available", item.get("pct") is not None)
+        and item.get("pct") is not None
+    ]
+    if available_scores:
+        worst = min(available_scores, key=lambda item: float(item["pct"]))
+        best = max(available_scores, key=lambda item: float(item["pct"]))
+        lines.append("Strongest assessed framework: **%s** at %s. Lowest assessed: **%s** at %s." % (
+            best["framework_name"], _fmt_pct(best.get("pct")),
+            worst["framework_name"], _fmt_pct(worst.get("pct"))))
+    else:
+        lines.append("No readiness percentage is available yet: no in-scope control has a valid human assessment.")
 
     total_gaps = sum(s.get("gaps", 0) for s in ctx.scores)
     if total_gaps:
@@ -333,7 +401,8 @@ def _answer_monitors(ctx: ContextBundle) -> AgentAnswer:
                 f.get("check_id", ""), f.get("title", ""),
                 json.dumps(f.get("observed")) if f.get("observed") is not None else "n/a",
                 f.get("severity", "")))
-            cits.append(Citation("monitor", f.get("check_id", ""), f.get("title", "")))
+            cits.append(Citation("monitor", f.get("check_id", ""), f.get("title", ""),
+                             citation_href("monitor", f.get("check_id", ""), ctx.client_id)))
     lines.append("")
     lines.append(
         "These are observations, not control verdicts. A failing check means the fact "
@@ -360,7 +429,8 @@ def _answer_drift(ctx: ContextBundle) -> AgentAnswer:
     for d in ctx.monitor_drift[:10]:
         lines.append("- **%s** %s (%s)" % (
             d.get("check_id", ""), d.get("title", ""), d.get("drift", "regression")))
-        cits.append(Citation("monitor", d.get("check_id", ""), d.get("title", "")))
+        cits.append(Citation("monitor", d.get("check_id", ""), d.get("title", ""),
+                             citation_href("monitor", d.get("check_id", ""), ctx.client_id)))
     lines.append("")
     lines.append(
         "A regression means the control was working and now is not. Treat these as "
@@ -390,7 +460,8 @@ def _answer_policies(ctx: ContextBundle) -> AgentAnswer:
     for p in ctx.policy_current:
         lines.append("- **%s** v%s -- %d acknowledged" % (
             p.get("title", ""), p.get("version", 1), p.get("acknowledgement_count", 0)))
-        cits.append(Citation("policy", p.get("policy_id", ""), p.get("title", "")))
+        cits.append(Citation("policy", p.get("policy_id", ""), p.get("title", ""),
+                             citation_href("policy", p.get("policy_id", ""), ctx.client_id)))
     lines.append("")
     if ctx.policy_ack_total == 0:
         lines.append(
@@ -412,9 +483,39 @@ def _answer_transfer(ctx: ContextBundle) -> AgentAnswer:
     """Hosting and cross-border transfer position, from the canonical CNDP list."""
     from compliance_os import cndp
 
-    pos = cndp.transfer_position(ctx.hosting_country)
+    country = (ctx.hosting_country or "").strip()
+
+    # NO COUNTRY RECORDED IS NOT A COUNTRY. This previously read
+    # `facts.get("hosting_country", "France")`, so a client whose hosting location
+    # had never been established was told, in the same confident voice used for a
+    # verified fact, that their data sat in France and needed no transfer
+    # authorisation. That is a legal position fabricated by a default value. The
+    # honest answer to "are we allowed to host there?" when nobody recorded "there"
+    # is "nothing is recorded".
+    if not country:
+        return AgentAnswer(
+            text=chr(10).join([
+                "No hosting country is recorded for %s, so there is no transfer "
+                "position to report." % (ctx.legal_name or "this client"),
+                "",
+                "This is not a formality. Under Loi 09-08 the transfer analysis depends "
+                "entirely on the destination State: EU/EEA States, the UK, Switzerland "
+                "and Canada are on the CNDP list (deliberation 236-2015) and need no "
+                "authorisation, while most other destinations need an F118 "
+                "authorisation or a documented derogation.",
+                "",
+                "Record the hosting country on the client, then ask again. Until then, "
+                "answering this question would mean guessing the one fact that decides "
+                "the answer.",
+            ]),
+            intent="transfer",
+            grounded=False,
+            follow_ups=["What does Law 05-20 require of us?"],
+        )
+
+    pos = cndp.transfer_position(country)
     lines = [
-        "Client data is recorded as hosted in **%s**." % ctx.hosting_country,
+        "Client data is recorded as hosted in **%s**." % country,
         "",
         "- On the CNDP adequacy list (deliberation 236-2015): **%s**" % pos["on_list_text"],
         "- Transfer basis: %s" % pos["transfer_basis"],
@@ -423,9 +524,9 @@ def _answer_transfer(ctx: ContextBundle) -> AgentAnswer:
     ]
     if pos["on_list"]:
         lines.append(
-            "France, Germany and Finland are all on the list, so EU hosting needs no "
-            "transfer authorisation. That is also the cheapest hosting option, which "
-            "makes it the default for a Moroccan service provider."
+            "EU/EEA States, the United Kingdom, Switzerland and Canada are on the list, "
+            "so hosting there needs no transfer authorisation. That is also the cheapest "
+            "hosting option, which makes it the default for a Moroccan service provider."
         )
     elif pos["known"]:
         lines.append(
@@ -440,7 +541,7 @@ def _answer_transfer(ctx: ContextBundle) -> AgentAnswer:
         )
     return AgentAnswer(
         text=chr(10).join(lines),
-        citations=[Citation("client", "hosting_country", ctx.hosting_country)],
+        citations=[Citation("client", "hosting_country", country)],
         intent="transfer",
         follow_ups=["What does Law 05-20 require of us?"],
     )
@@ -481,7 +582,7 @@ def _answer_law0520(ctx: ContextBundle) -> AgentAnswer:
         text=chr(10).join(lines),
         citations=[Citation("client", "scope", "Law 05-20 applicability")],
         intent="law0520",
-        follow_ups=["Are we allowed to host client data in France?"],
+        follow_ups=["Where is our data hosted, and does that need a CNDP authorisation?"],
     )
 
 
@@ -519,7 +620,7 @@ def _answer_dataprotection(ctx: ContextBundle) -> AgentAnswer:
     )
     return AgentAnswer(
         text=chr(10).join(lines), citations=cits, intent="dataprotection",
-        follow_ups=["Are we allowed to host client data in France?"],
+        follow_ups=["Where is our data hosted, and does that need a CNDP authorisation?"],
     )
 
 
@@ -595,7 +696,9 @@ def _answer_fallback(ctx: ContextBundle, question: str) -> AgentAnswer:
                  "monitors, policies, or data transfer.")
     return AgentAnswer(
         text=chr(10).join(lines),
-        citations=[Citation("score", s["framework_id"], s["framework_name"]) for s in ctx.scores],
+        citations=[Citation("score", s["framework_id"], s["framework_name"],
+                                 citation_href("score", s["framework_id"], ctx.client_id))
+                     for s in ctx.scores],
         intent="unknown", grounded=False,
         follow_ups=SUGGESTED_QUESTIONS[:3],
     )
@@ -626,62 +729,66 @@ def answer_question(question: str, ctx: ContextBundle) -> AgentAnswer:
 
 # --------------------------------------------------------------- LLM polish
 def polish_with_llm(answer: AgentAnswer, question: str, ctx: ContextBundle) -> AgentAnswer:
-    """Optionally rewrite the composed answer with an LLM.
+    """Optionally rewrite the composed answer using the configured AI provider.
 
-    The LLM sees the FACTS and the composed answer, and is told to rewrite only.
-    If anything fails -- no key, timeout, malformed response -- the deterministic
-    answer is returned unchanged. A polish step must never be able to break the
-    product or introduce an unsupported claim.
+    TWO BUGS FIXED HERE, both of the same kind: documentation that did not match
+    runtime behaviour.
+
+    1. This function read ``COMPLIANCE_LLM_API_KEY`` / ``OPENAI_API_KEY`` and posted
+       straight to ``api.openai.com``. ``compliance_os/ai_provider.py`` -- the module
+       the docs tell operators to configure, with Groq / Gemini / Cerebras /
+       OpenRouter / Ollama support -- was imported by nothing. So a customer who set
+       ``AI_PROVIDER=ollama`` to keep data on their own infrastructure silently got
+       no polish at all, and one who set ``AI_PROVIDER=groq`` was ignored. For a
+       product whose selling point is Moroccan data residency, that is not a
+       cosmetic mismatch: the documented privacy control did not exist.
+
+    2. The citation guard was a second, weaker reimplementation. It compared control
+       IDs with a hand-written regex and accepted the rewrite if the invented token
+       merely appeared *anywhere* in the original text. ``ai_provider.enforce_citations``
+       already does this properly against the citation list.
+
+    Behaviour is unchanged when nothing is configured: the deterministic answer is
+    returned as-is, and any provider failure is swallowed. A polish step must never
+    be able to break the product or introduce an unsupported claim.
     """
-    api_key = os.environ.get("COMPLIANCE_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY")
-    if not api_key:
+    from compliance_os import ai_provider
+
+    if not ai_provider.available():
         return answer
 
-    base_url = os.environ.get("COMPLIANCE_LLM_BASE_URL", "https://api.openai.com/v1")
-    model = os.environ.get("COMPLIANCE_LLM_MODEL", "gpt-4o-mini")
+    citations = [{"ref": c.ref, "note": getattr(c, "note", "")}
+                 for c in answer.citations]
 
-    system = (
-        "You rewrite a compliance status summary for a professional audience. "
-        "RULES: (1) Use ONLY the facts in the provided answer. (2) Never add a claim "
-        "that is not already present. (3) Never soften a gap into a pass. (4) Keep "
-        "every citation id exactly as written. (5) Be concise and direct. "
-        "(6) Do not add a greeting or a sign-off."
-    )
-    payload = json.dumps({
-        "model": model,
-        "temperature": 0.2,
-        "max_tokens": 700,
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": "QUESTION: %s\n\nANSWER TO REWRITE:\n%s" % (
-                question, answer.text)},
-        ],
-    }).encode("utf-8")
-
-    import urllib.error
-    import urllib.request
-    req = urllib.request.Request(
-        base_url.rstrip("/") + "/chat/completions", data=payload,
-        headers={"Content-Type": "application/json",
-                 "Authorization": "Bearer " + api_key},
-        method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        text = body["choices"][0]["message"]["content"].strip()
-        if not text or len(text) < 20:
-            return answer
-        # Guard: the rewrite must not invent a citation id.
-        known = {c.ref for c in answer.citations}
-        mentioned = set(re.findall(r"\b[A-Z]{2,5}-\d+\b|\bA\.\d+\.\d+\b|\bCC\d\.\d\b", text))
-        invented = mentioned - known
-        if invented and not any(i in answer.text for i in invented):
-            return answer   # rewrite introduced new refs: reject it
-        answer.text = text
-        answer.used_llm = True
-        return answer
+        # ``ai_provider.polish`` takes the grounded text plus its citations and
+        # owns the prompt. That matters: the module documents that only structured,
+        # non-personal data leaves the process -- passing evidence bodies or personal
+        # data here would create a cross-border transfer under Loi 09-08 with no
+        # documented basis. Keeping the prompt inside that module is what makes the
+        # boundary enforceable in one place.
+        text = ai_provider.polish(
+            answer.text,
+            citations,
+            facts={"intent": answer.intent, "grounded": answer.grounded},
+        )
     except Exception:
+        # No key, timeout, malformed response, provider 5xx: keep the grounded text.
         return answer
+
+    if not text or len(text.strip()) < 20:
+        return answer
+    text = text.strip()
+
+    # The guardrail: a rewrite may not invent a reference the grounded answer did
+    # not have. If it does, discard the rewrite rather than shipping a fabricated
+    # citation into a document an auditor will read.
+    if not ai_provider.enforce_citations(answer.text, text, citations):
+        return answer
+
+    answer.text = text
+    answer.used_llm = True
+    return answer
 
 
 # ------------------------------------------------------------- context build

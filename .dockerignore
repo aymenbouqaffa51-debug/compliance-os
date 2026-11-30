@@ -1,0 +1,84 @@
+# Build-context exclusions.
+#
+# WHY THIS FILE DID NOT EXIST, AND WHY IT MATTERS
+# ----------------------------------------------
+# Without it, `docker build` sends the ENTIRE repository to the daemon on every
+# build. In this tree that includes `.git` (full history, and every secret ever
+# committed), `.venv` (a local interpreter with absolute paths that do not exist in
+# the image), local SQLite databases (customer data), and any `.env` file sitting in
+# the working copy.
+#
+# Two consequences, both real:
+#   1. **Leakage.** A build cache or a `docker history` on the build host would have
+#      the `.env` and the database. Excluding them from the CONTEXT is the only way to
+#      guarantee they never enter a layer.
+#   2. **Speed.** The context was ~1.4 GB with the venv; the image itself is a fraction
+#      of that.
+#
+# Everything the images actually need is copied by explicit path in each Dockerfile,
+# so an over-broad exclusion cannot break a build -- it would fail loudly on a missing
+# COPY, which is the safe direction.
+
+# ---- version control -------------------------------------------------------
+.git
+.gitignore
+.github
+
+# ---- local Python ----------------------------------------------------------
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# ---- local Node ------------------------------------------------------------
+node_modules
+**/node_modules
+.next
+**/.next
+npm-debug.log*
+
+# ---- runtime data that must never enter an image ---------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+backups/
+logs/
+*.log
+.credential_key
+
+# ---- secrets ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.prod.example
+*.pem
+*.key
+
+# ---- artefacts -------------------------------------------------------------
+dist/
+build/
+release/
+kratossec-*.zip
+*.tar.gz
+
+# ---- test-only trees not needed at runtime ---------------------------------
+tests/
+.workstreams/
+workstreams/
+
+# Terraform state/plans and local cloud credentials
+.terraform
+**/.terraform
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+terraform.tfvars
+backend.hcl

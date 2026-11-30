@@ -267,7 +267,6 @@ def upgrade() -> None:
         batch_op.create_index(batch_op.f('ix_policy_acknowledgements_policy_document_id'), ['policy_document_id'], unique=False)
         batch_op.create_index(batch_op.f('ix_policy_acknowledgements_tenant_id'), ['tenant_id'], unique=False)
 
-    # ### end Alembic commands ###
 
 
 def downgrade() -> None:
@@ -334,4 +333,3 @@ def downgrade() -> None:
 
     op.drop_table('audit_logs')
     op.drop_table('tenants')
-    # ### end Alembic commands ###

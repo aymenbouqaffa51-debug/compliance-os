@@ -1,0 +1,501 @@
+id: soc-1
+name: SOC 1 — Controls relevant to financial reporting (SSAE 18 / ISAE 3402)
+version: SSAE 18 / ISAE 3402
+locale: en
+authority: AICPA (SSAE 18) / IAASB (ISAE 3402)
+source_url: https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services
+description: 'A selection of the controls an organisation reports on when its services affect a customer''s
+  financial reporting. The structure follows the five COSO components, with emphasis on the IT general
+  controls that decide whether the numbers are complete and accurate: change management, access, job scheduling,
+  backups and incident handling. Use it when customers or their accountants ask for assurance over a service
+  that touches their ledger, billing or payroll.'
+disclaimer: This file does not reproduce AICPA or IAASB text under copyright. Each entry is an operational
+  restatement written for assessment. SOC 1 is an attestation performed by a licensed firm, not a certification,
+  and it is restricted in use to the entity and its auditors. This file is not an opinion and cannot be
+  presented as one.
+controls:
+- id: SOC1-CE-1
+  title: Integrity and ethical values are expected of the people who touch financial data
+  ref: COSO CE.1
+  theme: Control environment
+  objective: The organisation sets out the conduct it expects from staff who prepare, review or release
+    financial data, and departure from it is addressed.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Signed code of conduct covering all staff in the reporting path
+  - Conflict of interest declarations for the finance and billing roles
+  - Register of conduct exceptions and how each was resolved
+  guidance: The population matters more than the document. Check that the signed list covers the people
+    who can change a number, including engineers who can alter billing logic.
+  maps_to:
+  - A.5.1
+  - A.6.4
+- id: SOC1-CE-2
+  title: The board or an equivalent body oversees internal control over financial reporting
+  ref: COSO CE.2
+  theme: Control environment
+  objective: A governing body independent of management reviews the design and operation of the controls
+    that produce the financial numbers, at planned intervals.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Terms of reference or charter showing oversight of financial reporting controls
+  - Minutes of the reviews held in the period, with the matters considered
+  - Record of management actions requested and their status
+  guidance: For a small company the body may be a single non-executive director. What matters is that
+    the review happens and is minuted, not the size of the body.
+  maps_to:
+  - A.5.2
+  - A.5.1
+- id: SOC1-CE-3
+  title: Organisational structure and reporting lines support reliable reporting
+  ref: COSO CE.3
+  theme: Control environment
+  objective: Responsibilities for preparing, approving and releasing financial data are defined, and the
+    reporting lines show who is accountable to whom.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Organisation chart for the reporting function with named roles
+  - Written description of the approval chain for the financial outputs in scope
+  - Job descriptions or appointment records for the roles that approve releases
+  guidance: The approval chain is the control. Draw it for one real output, from source data to the customer
+    or the ledger, and check each approval happened.
+  maps_to:
+  - A.5.2
+  - A.5.4
+- id: SOC1-CE-4
+  title: Competence of personnel performing financial reporting controls
+  ref: COSO CE.4
+  theme: Control environment
+  objective: The people who perform the reporting controls have the knowledge to perform them, and the
+    organisation can show how that was established.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Competence criteria for each role performing a reporting control
+  - Training or qualification records for the individuals in those roles
+  - Review record where performance of a control was assessed
+  guidance: Keep the evidence tied to the control. A general training transcript does not show the person
+    can perform the specific reconciliation they are responsible for.
+  maps_to:
+  - A.6.3
+- id: SOC1-CE-5
+  title: Accountability for control performance is assigned and enforced
+  ref: COSO CE.5
+  theme: Control environment
+  objective: Each control over financial reporting has a named performer and a named reviewer, and missed
+    performance is identified and followed up.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Control matrix listing the performer and reviewer for each control
+  - Evidence of performance for the period, such as signed reconciliations
+  - Log of controls missed or performed late, with the follow-up action
+  guidance: The reviewer must be someone other than the performer. Where one person does both, record
+    it as a compensating arrangement rather than presenting it as segregation.
+  maps_to:
+  - A.5.2
+  - A.8.2
+- id: SOC1-RA-1
+  title: Financial reporting objectives are specified
+  ref: COSO RA.1
+  theme: Risk assessment
+  objective: The organisation states which financial reporting assertions its service affects, such as
+    completeness, accuracy and authorisation, so the controls can be designed against them.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Document stating the assertions affected and the outputs in scope
+  - Mapping of each control to the assertion it addresses
+  - Record of the last review of the assertions against the service description
+  guidance: Start from the assertions, not the controls. A control set built without them cannot show
+    that anything in particular is addressed.
+  maps_to:
+  - A.5.31
+  - A.5.9
+- id: SOC1-RA-2
+  title: Risks to reliable financial reporting are identified and assessed
+  ref: COSO RA.2
+  theme: Risk assessment
+  objective: The risks that could make the reported numbers wrong, including fraud and unauthorised change,
+    are identified and assessed for likelihood and effect.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Risk register covering the reporting risks, with likelihood and effect recorded
+  - Consideration of fraud risk recorded explicitly, including management override
+  - Record of the last reassessment and what triggered it
+  guidance: Management override is the fraud risk assessors look for first. State whether a single person
+    could post an entry or alter a number without a second pair of eyes.
+  maps_to:
+  - A.5.31
+  - A.5.25
+- id: SOC1-RA-3
+  title: Significant changes are assessed for their effect on controls
+  ref: COSO RA.3
+  theme: Risk assessment
+  objective: Changes to systems, processes or the organisation are assessed for whether they alter the
+    controls over financial reporting, before the change takes effect.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Change procedure step requiring a control impact assessment
+  - Completed assessment for the last significant change, such as a billing system migration
+  - Record of controls added or retired as a result
+  guidance: System migrations are where controls quietly disappear. Compare the control matrix before
+    and after, and record what was dropped and why.
+  maps_to:
+  - A.8.32
+  - A.5.31
+- id: SOC1-CA-1
+  title: Segregation of duties across preparation, approval and release
+  ref: COSO CA.1
+  theme: Control activities
+  objective: The duties of preparing, approving and releasing financial data are separated, so no single
+    person can both create and authorise an output.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Segregation of duties matrix by role, with the conflicting combinations marked
+  - System permission export showing the assignments actually in force
+  - Record of compensating controls where a combination cannot be separated
+  guidance: Compare the matrix with the permission export. The matrix shows intent; the export shows who
+    can actually approve their own work today.
+  maps_to:
+  - A.5.15
+  - A.8.2
+- id: SOC1-CA-2
+  title: Change management for systems affecting financial reporting
+  ref: COSO CA.2
+  theme: Control activities
+  objective: Changes to the systems that produce financial data are authorised, tested and approved before
+    release, and the released version matches what was approved.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Change tickets for the period showing request, approval, testing and release
+  - Test evidence for three sampled changes, linked to the ticket
+  - Comparison of the released artefact with the approved version
+  guidance: Sample three changes and follow each end to end. A population with approvals but no test evidence
+    is the most common SOC 1 exception.
+  maps_to:
+  - A.8.32
+  - A.8.29
+  - A.8.25
+- id: SOC1-CA-3
+  title: Controls over interfaces and data transfers between systems
+  ref: COSO CA.3
+  theme: Control activities
+  objective: Data moving between systems that feed financial reporting is transferred completely and accurately,
+    and failures or rejected records are detected and resolved.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Interface inventory naming source, target and frequency per transfer
+  - Reconciliation or record-count control performed for the period, with the results
+  - Exception log for failed or rejected records, with the resolution
+  guidance: The exception log is what proves the control operates. A reconciliation that always matches
+    and has no exception history may not be running at all.
+  maps_to:
+  - A.8.16
+  - A.5.14
+- id: SOC1-CA-4
+  title: Job scheduling and monitoring of automated processing
+  ref: COSO CA.4
+  theme: Control activities
+  objective: Scheduled jobs that produce financial data run when expected, their failure is detected and
+    escalated, and a missed or failed run is re-executed with a record.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Scheduler configuration listing the jobs, their schedules and the alerting in place
+  - Job success and failure history for the period
+  - Evidence of a failed run being detected, escalated and re-executed
+  guidance: Alerting to a shared mailbox nobody owns is not detection. Show the person who received the
+    alert and what they did.
+  maps_to:
+  - A.8.16
+  - A.8.15
+- id: SOC1-CA-5
+  title: Access to financial systems is authorised, restricted and reviewed
+  ref: COSO CA.5
+  theme: Control activities
+  objective: Access to the systems that produce financial data is granted on approval, limited to what
+    the role needs, and reviewed at a defined interval.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Access request and approval records for new grants in the period
+  - User access review performed in the period, with each account confirmed or removed
+  - Permission export from each in-scope system
+  guidance: The access review is the control auditors test hardest. Keep the review file with the reviewer
+    name and date, and the removals it produced.
+  maps_to:
+  - A.5.15
+  - A.5.18
+  - A.8.2
+- id: SOC1-CA-6
+  title: Privileged access to financial systems is limited and monitored
+  ref: COSO CA.6
+  theme: Control activities
+  objective: Privileged accounts that can alter financial data or its processing logic are few, are attributable
+    to individuals, and their activity is logged.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - List of privileged accounts with the individual each belongs to
+  - Approval record for privileged access granted in the period
+  - Sample of privileged activity logs for the period
+  guidance: Count the accounts that can change a posted number directly in the database. That list is
+    usually shorter than expected and easier to control than the application permissions.
+  maps_to:
+  - A.8.2
+  - A.5.18
+  - A.8.15
+- id: SOC1-CA-7
+  title: Backups and restoration for financial data
+  ref: COSO CA.7
+  theme: Control activities
+  objective: Financial data and its configuration are backed up, the backups are protected, and restoration
+    has been demonstrated so the data can be recovered if lost.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Backup configuration and schedule for each in-scope system
+  - Backup job history for the period
+  - Restoration test record with the date and the data recovered
+  guidance: Restore into a separate environment and reconcile a control total. A restore that completes
+    without a reconciliation proves the copy ran, not that the data is usable.
+  maps_to:
+  - A.8.13
+  - A.8.14
+- id: SOC1-CA-8
+  title: Reconciliation and review of outputs before release
+  ref: COSO CA.8
+  theme: Control activities
+  objective: Financial outputs are reconciled to source and reviewed by someone other than the preparer
+    before they are released or posted.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Signed or system-recorded reconciliation for each output in the period
+  - Reviewer identity and date recorded against each review
+  - Exception list from the reconciliations and how each was cleared
+  guidance: Review evidence must show who reviewed and when. A tick in a spreadsheet cell with no name
+    is not evidence of review.
+  maps_to:
+  - A.8.16
+  - A.5.28
+- id: SOC1-CA-9
+  title: Physical and environmental protection for the processing environment
+  ref: COSO CA.9
+  theme: Control activities
+  objective: The equipment and facilities that process financial data are protected from unauthorised
+    physical access and from environmental failure.
+  applicability: conditional
+  condition: not client.has_cloud
+  weight: 1.0
+  evidence:
+  - Physical access list for the processing space, with the authorisation for each person
+  - Access log for the period
+  - Environmental monitoring or maintenance record for the equipment
+  guidance: Where the estate is entirely in a public cloud this is evidenced by the provider report. Mark
+    it not applicable rather than claiming it operates.
+  maps_to:
+  - A.7.1
+  - A.7.4
+- id: SOC1-IC-1
+  title: Relevant financial reporting information is identified and captured
+  ref: COSO IC.1
+  theme: Information and communication
+  objective: The information needed to operate the reporting controls, including transaction data, reference
+    data and control results, is identified and captured completely.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Inventory of the information used by each reporting control, with the source system
+  - Sample showing a control's inputs are retained and retrievable for the period
+  - Record of a change to an input source and how the controls were updated
+  guidance: Retention is the practical test. If a control result cannot be produced for a month six months
+    ago, the control cannot be evidenced for the audit period.
+  maps_to:
+  - A.5.9
+  - A.5.33
+- id: SOC1-IC-2
+  title: Internal communication of reporting responsibilities and control changes
+  ref: COSO IC.2
+  theme: Information and communication
+  objective: The people who perform reporting controls are told about their responsibilities and about
+    changes that affect how a control is performed.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Control responsibility documentation issued to each performer
+  - Communication sent when a control was changed, with the date and recipients
+  - Confirmation of receipt or understanding from the performers
+  guidance: Send the change notice to the person doing the control, not only to their manager. The performer
+    is where the control actually runs.
+  maps_to:
+  - A.5.1
+  - A.6.3
+- id: SOC1-IC-3
+  title: Communication with customers and their auditors on control matters
+  ref: COSO IC.3
+  theme: Information and communication
+  objective: Customers are told about matters affecting the financial information the service provides,
+    including significant control failures and changes to the service.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Contract clause or procedure defining what is communicated and when
+  - Record of notifications sent in the period
+  - Named contact for customer auditor enquiries
+  guidance: Agree the notification threshold in the contract. Without it, every judgement about whether
+    to notify becomes an argument during the audit.
+  maps_to:
+  - A.5.24
+  - A.5.14
+- id: SOC1-IC-4
+  title: Incident handling for events affecting financial reporting
+  ref: COSO IC.4
+  theme: Information and communication
+  objective: Incidents that affect financial data or its processing are recorded, resolved, and assessed
+    for whether the reported numbers were affected.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Incident register covering the period, with the financial impact field completed
+  - Post-incident note for the most significant incident, with the correction applied
+  - Evidence that affected outputs were re-run or corrected where required
+  guidance: The financial impact assessment is the step that gets skipped. Ask for the last incident and
+    whether anyone checked the numbers afterwards.
+  maps_to:
+  - A.5.25
+  - A.5.26
+  - A.5.27
+- id: SOC1-MO-1
+  title: Ongoing monitoring of control performance
+  ref: COSO MO.1
+  theme: Monitoring
+  objective: Control performance is monitored through the period, so a control that stops operating is
+    detected before the period end rather than during the audit.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Monitoring activity description, such as a monthly control dashboard
+  - Results of the monitoring for the period
+  - Follow-up record for a control found not to be operating
+  guidance: Monthly monitoring is what turns a period-end scramble into a routine. Keep the monthly evidence
+    even when nothing was wrong.
+  maps_to:
+  - A.8.16
+- id: SOC1-MO-2
+  title: Evaluation of control deficiencies and their remediation
+  ref: COSO MO.2
+  theme: Monitoring
+  objective: Where a control is designed poorly or does not operate, the deficiency is evaluated for severity
+    and remediated, and the remediation is checked.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Deficiency log with the severity assessment and the reasoning
+  - Remediation action with an owner and a due date
+  - Evidence the remediation was tested after implementation
+  guidance: Record the severity reasoning, not only the label. That reasoning is what supports the conclusion
+    that the deficiency did not reach the reported numbers.
+  maps_to:
+  - A.5.27
+  - A.5.28
+- id: SOC1-MO-3
+  title: Independent review of the control environment over financial reporting
+  ref: COSO MO.3
+  theme: Monitoring
+  objective: Someone independent of the reporting function reviews the controls and their evidence at
+    planned intervals, and the results are reported to management.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Review plan with scope, criteria and interval
+  - Report from the last review, with the reviewer and their independence stated
+  - Management response to each finding
+  guidance: Internal audit or an external reviewer both work. What must be clear is that the reviewer
+    does not own the process being reviewed.
+  maps_to:
+  - A.5.28
+- id: SOC1-CA-10
+  title: User access removal on termination or role change
+  ref: COSO CA.5
+  theme: Control activities
+  objective: Access to the financial systems is removed promptly when a person leaves or changes role,
+    and the removal is evidenced with a date.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Leaver checklist showing removal from each in-scope system with a timestamp
+  - Reconciliation of the leaver list against the system user lists for the period
+  - Record for one recent leaver, followed end to end
+  guidance: Test removal by timestamp against the termination date. A quarterly cleanup is a compensating
+    control, not a timely removal.
+  maps_to:
+  - A.5.18
+  - A.5.16
+  - A.6.5
+- id: SOC1-CA-11
+  title: Authorisation of manual journal entries and adjustments
+  ref: COSO CA.1
+  theme: Control activities
+  objective: Manual entries and adjustments that affect reported figures are supported, authorised by
+    someone other than the preparer, and recorded.
+  applicability: all
+  weight: 3.0
+  evidence:
+  - Journal entry listing for the period with preparer and approver per entry
+  - Supporting documentation for a sample of entries
+  - Record of any entry posted without prior approval and the retrospective review
+  guidance: Sample the largest and the most unusual entries, not a random draw. Manual entries posted
+    late in the period are where the risk sits.
+  maps_to:
+  - A.8.2
+  - A.5.28
+- id: SOC1-RA-4
+  title: Service commitments and system requirements are described
+  ref: COSO RA.1
+  theme: Risk assessment
+  objective: The organisation documents the commitments it makes to customers about the service and the
+    internal requirements needed to meet them, as the basis for the controls reported.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - Service description document stating the commitments made to customers
+  - List of internal system requirements derived from those commitments
+  - Record of the last review confirming the description matches the service delivered
+  guidance: This document is what an auditor reads first. If it describes a service you no longer run,
+    everything after it is questionable.
+  maps_to:
+  - A.5.31
+  - A.5.20
+- id: SOC1-CA-12
+  title: Third-party service organisations affecting financial reporting are monitored
+  ref: COSO CA.1
+  theme: Control activities
+  objective: Where part of the processing is performed by another organisation, that organisation's controls
+    are identified, obtained and reviewed, and any gaps are addressed by the organisation or disclosed
+    to its customers.
+  applicability: all
+  weight: 2.0
+  evidence:
+  - List of service organisations whose controls are relied on for financial reporting
+  - Current assurance report or equivalent evidence from each, with its coverage period
+  - Complementary control matrix showing which controls the organisation performs itself
+  guidance: Read the coverage period. A report that ended before your audit period leaves a gap, and a
+    bridge letter is what closes it.
+  maps_to:
+  - A.5.19
+  - A.5.22
+  - A.5.21
+catalogue_type: curated
+category: financial
+region: us
+jurisdiction: AICPA (United States attestation standard)

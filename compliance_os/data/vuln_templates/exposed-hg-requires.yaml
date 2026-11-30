@@ -1,0 +1,29 @@
+# Read-only detection template. One request per line of intent:
+# GET/HEAD only, no bodies, no banned keys. See SCANNER_SAFETY_MODEL.md.
+id: exposed-hg-requires
+info:
+  name: Exposed Mercurial .hg/requires
+  severity: medium
+  category: exposure
+  description: A Mercurial repository metadata directory is served. Its requires file confirms a repository
+    store is present and discloses the storage format in use.
+  tags:
+  - exposure
+  - mercurial
+http:
+- method: GET
+  path: /.hg/requires
+  match:
+  - kind: status
+    status: 200
+  - kind: body_contains
+    value: revlogv1
+controls:
+- ISO-A.8.12
+- SOC2-CC6.1
+remediation: Deny /.hg/ at the web server or deploy with `hg archive`.
+references: []
+author: KratoSsec
+source: first-party
+version: '1'
+safety: read_only

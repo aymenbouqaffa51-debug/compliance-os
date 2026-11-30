@@ -1,0 +1,18 @@
+id: openssf-scorecard
+name: OpenSSF Scorecard
+version: '5.0'
+locale: en
+authority: OpenSSF
+source_url: https://scorecard.dev/
+description: Automated checks for security practices in open-source projects. Reference entry only.
+disclaimer: Reference catalogue record only. KratoSsec does not ship a complete control set, assessment
+  mapping, certification determination, or legal applicability opinion for this entry. Consult the issuing
+  body and qualified advisers before relying on it.
+controls: []
+category: software
+region: global
+catalogue_type: reference
+sector: security
+granularity: reference
+coverage_note: 'Reference-only entry: no curated assessment controls are included in this release.'
+jurisdiction: OpenSSF
